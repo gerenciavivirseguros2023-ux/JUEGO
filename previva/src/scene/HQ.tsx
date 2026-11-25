@@ -86,7 +86,7 @@ export default function HQ() {
     }
   }, [tutorialSeen, profile, say]);
 
-  useInteractable({ id: 'hq-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la ciudad', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('city', { x: HQ_DOOR[0], z: HQ_DOOR[1] + 2.5, yaw: 0 }); } }, []);
+  useInteractable({ id: 'hq-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la ciudad', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('city', { x: HQ_DOOR[0] + 3.6, z: HQ_DOOR[1] + 2.6, yaw: 0 }); } }, []);
 
   const vivaTalk = useMemo(() => () => {
     say({

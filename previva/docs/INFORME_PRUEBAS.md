@@ -1,5 +1,17 @@
 # Informe de pruebas — PREVIVA
 
+## Versión 2.8 — Mejoras tras jugar la versión publicada en Firebase (25 de noviembre de 2026)
+
+- **Prueba de juego en https://previva-neg.web.app:** el menú cargó en 1,3 s, el Centro en 0,3 s y la ciudad en 1,5 s, sin errores de consola ni de red.
+- **Problemas encontrados y corregidos:**
+  - el logo del menú tardaba en aparecer (254 KB → 21 KB, con precarga);
+  - el mapa no mostraba el metro, el centro comercial, la escuela de conducción ni las aseguradoras (agregados con viaje rápido y leyenda);
+  - las etiquetas del mapa se superponían;
+  - el creador de personaje no ofrecía los cabellos rizado y rapado ni la barba;
+  - al salir del Centro, el jugador aparecía de frente a la fuente y chocaba con ella;
+  - la bienvenida de VIVA no mencionaba las novedades.
+- **Resultados:** prueba de punta a punta **76/76**; pruebas unitarias **43/43**.
+
 ## Versión 2.7 — Viaje de un minuto y locales visitables (24 de noviembre de 2026)
 
 - **Resultados:** prueba de punta a punta **76/76**; pruebas unitarias **43/43**; revisión de marcas OK.

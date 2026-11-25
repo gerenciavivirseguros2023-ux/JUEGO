@@ -76,11 +76,12 @@ export function CharacterCreator() {
           <label>Tono de piel</label>{sw('skin', SKINS)}
           <label>Cabello</label>{sw('hair', HAIRS)}
           <div className="seg">
-            {(['corto', 'largo', 'recogido'] as const).map((h) => <button key={h} className={'btn ' + (look.hairStyle === h ? 'primary' : '')} onClick={() => setLook({ ...look, hairStyle: h })}>{h}</button>)}
+            {(['corto', 'largo', 'recogido', 'rizado', 'rapado'] as const).map((h) => <button key={h} className={'btn ' + (look.hairStyle === h ? 'primary' : '')} onClick={() => setLook({ ...look, hairStyle: h })}>{h}</button>)}
           </div>
           <label>Camisa</label>{sw('shirt', SHIRTS)}
           <label>Pantalón</label>{sw('pants', PANTS)}
           <label className="check"><input type="checkbox" checked={look.vest} onChange={(e) => setLook({ ...look, vest: e.target.checked })} /> Chaleco reflectivo</label>
+          {look.body !== 'f' && <label className="check"><input type="checkbox" checked={!!look.beard} onChange={(e) => setLook({ ...look, beard: e.target.checked })} /> Barba</label>}
           <div className="row end">
             <button className="btn" onClick={() => setScreen('menu')}>Volver</button>
             <button className="btn primary big" onClick={() => newGame({ name: name.trim(), specialty, appearance: look })}>Comenzar aventura</button>

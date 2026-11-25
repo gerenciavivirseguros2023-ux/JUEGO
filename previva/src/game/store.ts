@@ -374,7 +374,7 @@ export const useGame = create<GameState>()(
 );
 
 export function defaultSpawn(scene: SceneId) {
-  if (scene === 'city') return { x: 0, z: 18, yaw: 0 };
+  if (scene === 'city') return { x: 3.6, z: 14.6, yaw: 0 };
   if (scene === 'hq') return { x: 0, z: 7.5, yaw: Math.PI };
   if (scene === 'aseguradora') return { x: 0, z: 4.5, yaw: Math.PI };
   if (scene === 'metro') return { x: -1.5, z: -26, yaw: 0 };

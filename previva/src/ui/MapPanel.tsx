@@ -9,6 +9,7 @@ import { world } from '../game/world';
 import { travelToSector } from './Panels';
 import { HQ_STATIONS } from '../scene/HQ';
 import { BRAND } from '../game/brand';
+import { METRO_STATIONS, stationStreetSpawn, MALL_DOOR } from '../game/metro';
 
 export function MapPanel() {
   const scene = useGame((s) => s.scene);
@@ -26,7 +27,7 @@ function CityMap() {
   const S = CITY_HALF;
   return (
     <>
-      <p className="note">Toca un sector desbloqueado para viajar a su entrada (viaje rápido accesible). La estrella es el Centro Vivir Seguros.</p>
+      <p className="note">Toca un lugar para viajar a él (viaje rápido accesible). La estrella es el Centro Vivir Seguros.</p>
       <svg viewBox={`${-S} ${-S} ${2 * S} ${2 * S}`} className="map-svg" role="img" aria-label="Mapa de la ciudad">
         <rect x={-S} y={-S} width={2 * S} height={2 * S} fill="#7fb069" />
         {ROADS.map((r) => <g key={r}><rect x={-S} y={r - 5} width={2 * S} height={10} fill="#555" /><rect x={r - 5} y={-S} width={10} height={2 * S} fill="#555" /></g>)}
@@ -52,14 +53,58 @@ function CityMap() {
             <g key={m.id} style={{ cursor: 'pointer' }} onClick={() => { closePanel(); void goScene('city', { x: m.giver.x + Math.sin(m.giver.face) * 2, z: m.giver.z + Math.cos(m.giver.face) * 2, yaw: m.giver.face + Math.PI }); }}>
               <circle cx={m.giver.x} cy={m.giver.z} r={5} fill={st === 'completed' ? '#2e7d32' : '#f2b705'} stroke="#fff" strokeWidth={1.5} />
               <text x={m.giver.x} y={m.giver.z + 2.5} textAnchor="middle" fontSize={7} fontWeight={700} fill="#1b1b1b">{st === 'completed' ? '✓' : '!'}</text>
-              <text x={m.giver.x} y={m.giver.z - 7} textAnchor="middle" fontSize={5.5} fill="#fff" stroke="#000" strokeWidth={0.4}>{def.missionName}</text>
+              <MapLabel x={m.giver.x} y={m.giver.z - 8} text={def.missionName} color="#f2b705" />
             </g>
           );
         })}
+        {/* metro elevado (Línea 1) y estaciones */}
+        <line x1={-90} y1={-S} x2={-90} y2={S} stroke="#c62828" strokeWidth={3} strokeDasharray="6 3" />
+        {METRO_STATIONS.map((st) => (
+          <g key={st.id} style={{ cursor: 'pointer' }} onClick={() => { closePanel(); void goScene('city', stationStreetSpawn(st.id)); }}>
+            <circle cx={-90} cy={st.z} r={5.5} fill="#fff" stroke="#c62828" strokeWidth={2} />
+            <text x={-90} y={st.z + 2.3} textAnchor="middle" fontSize={6} fontWeight={800} fill="#c62828">M</text>
+            <MapLabel x={-90} y={st.z + 12} text={st.name} />
+          </g>
+        ))}
+        {/* centro comercial */}
+        <g style={{ cursor: 'pointer' }} onClick={() => { closePanel(); void goScene('city', { x: MALL_DOOR.x, z: MALL_DOOR.z + 2.4, yaw: Math.PI }); }}>
+          <rect x={-69} y={-124} width={66} height={22} fill="#0b6b3a" stroke="#fff" strokeWidth={1} />
+          <text x={-36} y={-111} textAnchor="middle" fontSize={7} fill="#fff">🛍 C.C. Guayacán Plaza</text>
+        </g>
+        {/* escuela de conducción y aseguradoras */}
+        <g style={{ cursor: 'pointer' }} onClick={() => { closePanel(); void goScene('city', { x: 16.6, z: 35.2, yaw: 0 }); }}>
+          <circle cx={16.6} cy={37.2} r={5} fill="#ef6c00" stroke="#fff" strokeWidth={1.5} />
+          <text x={16.6} y={39.6} textAnchor="middle" fontSize={6.5}>🚗</text>
+          <MapLabel x={16.6} y={30} text="Escuela de conducción" />
+        </g>
+        <g style={{ cursor: 'pointer' }} onClick={() => { closePanel(); void goScene('city', { x: 21, z: 38.2, yaw: 0 }); }}>
+          <rect x={10} y={46} width={24} height={26} rx={3} fill="#1e5aa8" opacity={0.85} stroke="#fff" strokeWidth={1} />
+          <text x={22} y={58} textAnchor="middle" fontSize={6} fill="#fff">$ Aseguradoras</text>
+          <text x={22} y={66} textAnchor="middle" fontSize={5} fill="#fff">(ficticias)</text>
+        </g>
         {world.objective && <circle cx={world.objective.x} cy={world.objective.z} r={4} fill="none" stroke="#f2c94c" strokeWidth={2} />}
         <circle cx={world.player.x} cy={world.player.z} r={4} fill="#fff" stroke="#000" />
       </svg>
+      <div className="map-legend">
+        <span><i style={{ background: '#c62828' }} /> Metro (M = estación)</span>
+        <span><i style={{ background: '#f2b705' }} /> Misión urbana</span>
+        <span><i style={{ background: '#ef6c00' }} /> Escuela de conducción</span>
+        <span><i style={{ background: '#1e5aa8' }} /> Aseguradoras</span>
+        <span><i style={{ background: '#0b6b3a' }} /> Centro comercial</span>
+        <span><i style={{ background: '#9e9e9e' }} /> Sector bloqueado</span>
+      </div>
     </>
+  );
+}
+
+/** Etiqueta legible sobre el mapa (con fondo). */
+function MapLabel({ x, y, text, color = '#ffffff' }: { x: number; y: number; text: string; color?: string }) {
+  const w = text.length * 3.1 + 6;
+  return (
+    <g pointerEvents="none">
+      <rect x={x - w / 2} y={y - 5} width={w} height={7.5} rx={2} fill="rgba(0,0,0,0.65)" />
+      <text x={x} y={y} textAnchor="middle" fontSize={5.4} fontWeight={600} fill={color}>{text}</text>
+    </g>
   );
 }
 

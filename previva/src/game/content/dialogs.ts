@@ -7,6 +7,7 @@ export const VIVA = {
     'Tu misión como Explorador de Riesgos es visitar empresas de la ciudad, identificar peligros, valorar riesgos, proponer controles y reconocer qué seguros podrían ayudar con las consecuencias económicas.',
     'Recuerda siempre esto: primero se previene. Un seguro nunca reemplaza la obligación de proteger a las personas.',
     'Te recomiendo empezar por la Sala de Entrenamiento (a tu izquierda). Allí practicarás el método de seis etapas sin afectar tu puntaje.',
+    'En la ciudad también puedes aprender a conducir con el instructor, tomar el metro elevado, visitar el centro comercial y conocer las aseguradoras. Abre el mapa con la tecla M para viajar a cualquier lugar.',
     'Luego revisa el Panel de Misiones o sal a la ciudad: el Hotel Mirador del Café te está esperando. ¡Contigo siempre!',
   ],
   again: [
