@@ -1,0 +1,142 @@
+import type { SectorDef } from '../../types';
+import { c, ins, COMMON_REGS } from '../helpers';
+
+const transporte: SectorDef = {
+  id: 'transporte',
+  name: 'Transporte',
+  missionName: 'Ruta Segura',
+  company: 'Logística Andina Express S.A.S. (ficticia)',
+  economicSector: 'Transporte de carga y logística',
+  kind: 'yard',
+  depth: 26,
+  corridor: 6,
+  wallColor: '#8b9aa8',
+  floorColor: '#7f7f7f',
+  accent: '#1e88e5',
+  rooms: [
+    { id: 'patio', name: 'Patio de maniobras', side: 'north', width: 20, floor: '#6f6f6f', props: [{ type: 'cone', x: -7, z: 3 }] },
+    { id: 'bodega', name: 'Bodega de despacho', side: 'north', width: 14, floor: '#9a8d7a', props: [{ type: 'shelfTall', x: 0, z: -4 }] },
+    { id: 'taller', name: 'Taller', side: 'south', width: 14, floor: '#76726c', props: [{ type: 'toolRack', x: 4, z: 4 }] },
+    { id: 'despacho', name: 'Oficina de despacho y conductores', side: 'south', width: 20, floor: '#8f9b8a', props: [{ type: 'cabin', x: 5, z: 3 }] },
+  ],
+  npcs: [
+    { id: 'gerente', name: 'Carlos Benítez', role: 'Gerente de operaciones', room: 'despacho', x: -2, z: 0, shirt: '#1e88e5', manager: true, lines: [] },
+    { id: 'conductor', name: 'Don Fabio', role: 'Conductor', room: 'patio', x: 3, z: 1, shirt: '#c0392b', lines: ['Anoche manejé doce horas seguidas para entregar a tiempo.'] },
+  ],
+  intro: ['Soy Carlos Benítez. Movemos carga por todo el país.', 'Revisa el patio, la bodega, el taller y la oficina de despacho. Vuelve conmigo al terminar.'],
+  outro: ['Gracias. Actualizaremos nuestro Plan Estratégico de Seguridad Vial y revisaremos las pólizas de la flota.'],
+  minRequired: 6,
+  decision: {
+    prompt: '¿Cuál afirmación es correcta sobre los seguros en transporte?',
+    options: [
+      { text: 'El SOAT cubre los daños del camión y la mercancía.', good: false, feedback: 'Incorrecto. El SOAT atiende a víctimas (lesiones y muerte) dentro de topes legales; no cubre vehículos ni mercancías.' },
+      { text: 'El SOAT es obligatorio; los seguros de automóviles, transporte de mercancías y RC voluntaria son complementarios y dependen de lo contratado.', good: true, feedback: 'Correcto. Distinguir obligatorios y voluntarios es clave.' },
+      { text: 'Con una buena póliza no se necesita mantenimiento.', good: false, feedback: 'Incorrecto. El mantenimiento es prevención y muchas pólizas lo exigen.' },
+    ],
+  },
+  insuranceDistractors: ['accidentes-escolares', 'trc', 'hogar', 'rc-profesional'],
+  learning: [
+    'SOAT: obligatorio. Automóviles, transporte de mercancías y RC voluntaria: complementarios.',
+    'La fatiga del conductor es un riesgo crítico de seguridad vial.',
+    'El Plan Estratégico de Seguridad Vial es exigible a las organizaciones que cumplen los criterios de la Ley 1503 de 2011 y la Ley 2050 de 2020.',
+  ],
+  regulations: [...COMMON_REGS, 'Ley 1503 de 2011 y Ley 2050 de 2020: Plan Estratégico de Seguridad Vial.', 'Decreto 1079 de 2015 (Decreto Único Reglamentario del Sector Transporte).'],
+  badge: 'Ruta Segura',
+  unlockAfter: ['construccion', 'colegio'],
+  spots: [
+    {
+      id: 't1', room: 'despacho', x: 3, z: -2, hazard: true, category: 'psicosocial',
+      props: [{ type: 'board', x: 0, z: 0, label: 'TURNOS 14 h' }],
+      title: 'Programación de conductores con jornadas excesivas y sin descansos',
+      decoy: 'Tablero de cumpleaños del personal',
+      expected: { p: 3, c: 3 },
+      explanation: 'La fatiga y la somnolencia son factores críticos de accidentes de tránsito graves.',
+      controls: [
+        c('t1a', 'Rediseñar la programación respetando jornadas y descansos', 'administrativo', true),
+        c('t1b', 'Sistema de monitoreo de tiempos de conducción y alertas de fatiga', 'ingenieria', true),
+        c('t1c', 'Dar bebidas energizantes a los conductores', 'inadecuado', false),
+      ],
+      insurance: [
+        ins('soat', 'Obligatorio: atiende víctimas de accidentes de tránsito dentro de los topes legales.'),
+        ins('autos', 'Voluntario: daños al vehículo y RC frente a terceros según amparos.'),
+        ins('arl', 'Accidentes del conductor en ejercicio de su trabajo.'),
+      ],
+    },
+    {
+      id: 't2', room: 'taller', x: -3, z: 0, hazard: true, category: 'mecanico',
+      props: [{ type: 'truck', x: 0, z: 0 }, { type: 'bareTire', x: 1.6, z: 1.5 }],
+      title: 'Camión con llantas lisas y frenos pendientes de revisión, programado para salir',
+      decoy: 'Camión en lavado de rutina',
+      expected: { p: 2, c: 3 },
+      explanation: 'Fallas mecánicas pueden causar accidentes con terceros y pérdida de la carga.',
+      controls: [
+        c('t2a', 'No despachar el vehículo hasta repararlo', 'eliminacion', true),
+        c('t2b', 'Inspección preoperacional y mantenimiento preventivo documentado', 'administrativo', true),
+      ],
+      insurance: [
+        ins('autos', 'El mal estado del vehículo puede afectar coberturas según la póliza.'),
+        ins('rce', 'Responsabilidad frente a terceros, si no está amparada en la póliza de automóviles.'),
+      ],
+    },
+    {
+      id: 't3', room: 'bodega', x: 3, z: 1, hazard: true, category: 'locativo',
+      props: [{ type: 'pallet', x: 0, z: 0 }, { type: 'boxes', x: 0, z: 0 }, { type: 'boxes', x: 0.3, z: 0.1 }],
+      title: 'Carga mal estibada y sin amarres sobre la estiba de despacho',
+      decoy: 'Estiba vacía lista para usar',
+      expected: { p: 2, c: 2 },
+      explanation: 'La carga mal asegurada puede caer, lesionar trabajadores o dañarse durante el viaje.',
+      controls: [
+        c('t3a', 'Procedimiento de estiba, amarre y verificación antes del despacho', 'administrativo', true),
+        c('t3b', 'Usar elementos de sujeción y embalaje adecuados', 'ingenieria', true),
+      ],
+      insurance: [ins('transporte-mercancias', 'El embalaje inadecuado suele ser una exclusión.')],
+    },
+    {
+      id: 't4', room: 'patio', x: -3, z: -2, hazard: true, category: 'transito',
+      props: [{ type: 'forklift', x: 0, z: 0 }],
+      title: 'Montacargas circulando sin separación de zona peatonal',
+      decoy: 'Montacargas estacionado y apagado',
+      expected: { p: 2, c: 3 },
+      explanation: 'El atropellamiento por montacargas es un riesgo grave en bodegas y patios.',
+      controls: [
+        c('t4a', 'Demarcar y separar rutas peatonales y de equipos', 'ingenieria', true),
+        c('t4b', 'Operadores capacitados, límites de velocidad y alarmas', 'administrativo', true),
+      ],
+      insurance: [ins('arl', 'Lesiones de trabajadores.'), ins('rce', 'Lesiones a visitantes o terceros.')],
+    },
+    {
+      id: 't5', room: 'despacho', x: -6, z: 2.5, hazard: true, category: 'publico',
+      props: [{ type: 'computer', x: 0, z: 0, solid: false }, { type: 'desk', x: 0, z: 0 }],
+      title: 'Rutas y horarios de carga de alto valor compartidos por chat abierto',
+      decoy: 'Computador con el sistema de nómina',
+      expected: { p: 2, c: 2 },
+      explanation: 'Divulgar rutas facilita el hurto de mercancía y pone en riesgo a los conductores.',
+      controls: [
+        c('t5a', 'Comunicaciones cifradas y acceso restringido a la información de rutas', 'ingenieria', true),
+        c('t5b', 'Monitoreo satelital y protocolos de seguridad en ruta', 'administrativo', true),
+      ],
+      insurance: [ins('transporte-mercancias', 'Podría amparar el hurto de la carga según condiciones y garantías de seguridad.'), ins('ciber', 'Incidentes de información, según la póliza.')],
+    },
+    {
+      id: 't6', room: 'taller', x: 3, z: -3, hazard: true, category: 'ambiental',
+      props: [{ type: 'fuelDrums', x: 0, z: 0 }, { type: 'oilStain', x: 1, z: 0.8, solid: false }],
+      title: 'Aceites usados almacenados sin contención y con derrames al suelo',
+      decoy: 'Tambores de agua para lavado',
+      expected: { p: 2, c: 2 },
+      explanation: 'Los aceites usados son residuos peligrosos que contaminan el suelo y el agua.',
+      controls: [
+        c('t6a', 'Almacenamiento con dique de contención y techo', 'ingenieria', true),
+        c('t6b', 'Entrega a gestor autorizado y kit antiderrames', 'administrativo', true),
+      ],
+      insurance: [ins('ambiental', 'Contaminación súbita y accidental, según la oferta y exclusiones.')],
+    },
+    {
+      id: 'td1', room: 'patio', x: 6, z: -2, hazard: false, category: 'transito',
+      props: [{ type: 'sign', x: 0, z: 0, label: 'VEL. MÁX 10 km/h' }],
+      title: 'Buena práctica: límite de velocidad interno señalizado',
+      decoy: 'Peligro: señal mal ubicada',
+      expected: { p: 1, c: 1 }, explanation: 'La señalización interna de velocidad es una buena práctica.', controls: [], insurance: [],
+    },
+  ],
+};
+export default transporte;

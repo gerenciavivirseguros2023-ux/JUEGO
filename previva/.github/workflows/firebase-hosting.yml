@@ -1,0 +1,40 @@
+# Publica PREVIVA en Firebase Hosting (plan Spark) cada vez que se sube un cambio a la rama main.
+# Requiere en GitHub (Settings → Secrets and variables → Actions):
+#   - Secreto  FIREBASE_SERVICE_ACCOUNT : contenido completo del archivo JSON de la cuenta de servicio
+#   - Variable FIREBASE_PROJECT_ID      : ID del proyecto de Firebase (por ejemplo previva-vs)
+name: Publicar en Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  compilar_y_publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Revisión de marcas (sin logos ni nombres de aseguradoras)
+        run: node tests/check-brands.mjs
+      - name: Compilar
+        run: npm run build
+      - name: Publicar en Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live

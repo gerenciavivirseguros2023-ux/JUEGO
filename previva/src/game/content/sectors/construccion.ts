@@ -1,0 +1,163 @@
+import type { SectorDef } from '../../types';
+import { c, ins, COMMON_REGS } from '../helpers';
+
+const construccion: SectorDef = {
+  id: 'construccion',
+  name: 'Construcción',
+  missionName: 'Obra Segura',
+  company: 'Constructora Altos del Río S.A.S. (ficticia)',
+  economicSector: 'Construcción de edificaciones',
+  kind: 'yard',
+  depth: 26,
+  corridor: 6,
+  wallColor: '#a0a4a8',
+  floorColor: '#b39b7d',
+  accent: '#f5a400',
+  rooms: [
+    { id: 'acceso', name: 'Acceso y campamento', side: 'north', width: 14, floor: '#a89a86', props: [{ type: 'cabin', x: -3, z: -3 }] },
+    { id: 'estructura', name: 'Estructura en altura', side: 'north', width: 18, floor: '#9c9184', props: [{ type: 'buildingFrame', x: 0, z: -3 }] },
+    { id: 'materiales', name: 'Acopio de materiales', side: 'north', width: 12, floor: '#a08a6e', props: [{ type: 'pallet', x: -3, z: -3 }, { type: 'rebar', x: 2, z: -3 }] },
+    { id: 'maquinaria', name: 'Zona de maquinaria', side: 'south', width: 18, floor: '#977d61', props: [{ type: 'mixer', x: 5, z: 3 }] },
+    { id: 'perimetro', name: 'Perímetro y andén público', side: 'south', width: 14, floor: '#b9b2a6', props: [{ type: 'cone', x: 4, z: 3 }] },
+    { id: 'oficina', name: 'Oficina de obra', side: 'south', width: 12, floor: '#8f9b8a', props: [{ type: 'cabin', x: 0, z: 3 }] },
+  ],
+  npcs: [
+    { id: 'residente', name: 'Arq. Paula Rendón', role: 'Residente de obra', room: 'acceso', x: 3, z: 0, shirt: '#f5a400', helmet: true, manager: true, lines: [] },
+    { id: 'oficial', name: 'Don Wilson', role: 'Maestro de obra', room: 'estructura', x: 5, z: 2, shirt: '#3e6fb0', helmet: true, lines: ['Vamos atrasados con la losa del cuarto piso.', 'Algunos muchachos dicen que el arnés estorba.'] },
+  ],
+  intro: [
+    'Soy Paula Rendón, residente de obra. Necesitamos identificar riesgos antes de la próxima fase.',
+    'Revisa la estructura en altura, el acopio de materiales, la maquinaria, el perímetro con el andén público y la oficina de obra.',
+    'Vuelve conmigo al terminar.',
+  ],
+  outro: ['Gracias. Incluiremos estas medidas en el plan de trabajo y revisaremos las pólizas exigidas por el contrato.'],
+  minRequired: 6,
+  decision: {
+    prompt: 'El contratante pide la póliza de cumplimiento. El maestro dice: "Con esa póliza ya estamos protegidos si alguien se cae". ¿Qué respondes?',
+    options: [
+      { text: 'Cierto, cumplimiento cubre todo.', good: false, feedback: 'Incorrecto. La póliza de cumplimiento protege al beneficiario del contrato frente al incumplimiento; no protege a los trabajadores ante caídas.' },
+      { text: 'No. Las caídas se previenen con el programa de protección contra caídas; los trabajadores deben estar afiliados a la ARL; cumplimiento garantiza obligaciones contractuales.', good: true, feedback: 'Correcto. Cada instrumento tiene un propósito distinto.' },
+      { text: 'Solo hay que comprar más pólizas.', good: false, feedback: 'Más pólizas no reducen el riesgo de caída. Prevenir es la prioridad.' },
+    ],
+  },
+  insuranceDistractors: ['hogar', 'accidentes-escolares', 'ciber', 'salud'],
+  learning: [
+    'El trabajo en alturas exige un programa de protección contra caídas, personal capacitado y permisos.',
+    'Todo riesgo construcción ampara daños a la obra; no reemplaza la gestión de la seguridad.',
+    'La póliza de cumplimiento protege al contratante, no al contratista ni a los trabajadores.',
+  ],
+  regulations: [...COMMON_REGS, 'Resolución 4272 de 2021: requisitos mínimos de seguridad para trabajo en alturas.', 'NSR-10: Reglamento Colombiano de Construcción Sismo Resistente.'],
+  badge: 'Constructor Seguro',
+  unlockAfter: ['mina'],
+  spots: [
+    {
+      id: 'c1', room: 'estructura', x: -4, z: 1, hazard: true, category: 'alturas',
+      props: [{ type: 'scaffold', x: 0, z: 0 }, { type: 'workerNoHarness', x: 0, z: 0.2, solid: false }],
+      title: 'Trabajador en andamio a más de 2 m sin barandas ni sistema de protección contra caídas',
+      decoy: 'Andamio en montaje, sin personas expuestas',
+      expected: { p: 3, c: 3 },
+      explanation: 'Las caídas de altura son una de las principales causas de accidentes graves y mortales en construcción.',
+      controls: [
+        c('c1a', 'Detener la tarea hasta instalar barandas, rodapiés y plataformas completas', 'ingenieria', true),
+        c('c1b', 'Programa de protección contra caídas, permiso de trabajo y coordinador de alturas', 'administrativo', true),
+        c('c1c', 'Sistema personal de protección contra caídas certificado con punto de anclaje', 'epp', true),
+        c('c1d', 'Pedir que trabaje con más cuidado', 'inadecuado', false),
+      ],
+      insurance: [
+        ins('arl', 'Obligatoria para los trabajadores; atiende el accidente de trabajo.'),
+        ins('accidentes-personales', 'Puede complementar para contratistas o personal no cubierto, según la póliza.'),
+      ],
+      reference: 'Resolución 4272 de 2021.',
+    },
+    {
+      id: 'c2', room: 'perimetro', x: -2, z: 0, hazard: true, category: 'publico',
+      props: [{ type: 'fallingDebris', x: 0, z: 0, solid: false }, { type: 'pedestrian', x: 1.5, z: 1, solid: false }],
+      title: 'Sin malla perimetral: riesgo de caída de objetos sobre peatones del andén',
+      decoy: 'Andén despejado con poco tránsito',
+      expected: { p: 2, c: 3 },
+      explanation: 'Los objetos que caen desde la obra pueden lesionar a terceros.',
+      controls: [
+        c('c2a', 'Instalar malla perimetral, marquesinas y cerramiento', 'ingenieria', true),
+        c('c2b', 'Plan de manejo de tránsito peatonal con desvío señalizado', 'administrativo', true),
+        c('c2c', 'Colocar un cono en el andén', 'inadecuado', false),
+      ],
+      insurance: [
+        ins('rce', 'Podría responder por lesiones a terceros si se establece responsabilidad.'),
+        ins('trc', 'Puede incluir un amparo de RC frente a terceros durante la obra, si se contrata.'),
+      ],
+    },
+    {
+      id: 'c3', room: 'maquinaria', x: -3, z: -1, hazard: true, category: 'mecanico',
+      props: [{ type: 'excavator', x: 0, z: 0 }],
+      title: 'Retroexcavadora operando sin delimitación de su radio de giro',
+      decoy: 'Máquina apagada para mantenimiento',
+      expected: { p: 2, c: 3 },
+      explanation: 'Las personas dentro del radio de giro pueden ser golpeadas o atrapadas.',
+      controls: [
+        c('c3a', 'Delimitar físicamente el radio de operación', 'ingenieria', true),
+        c('c3b', 'Operador certificado, señalero y comunicación definida', 'administrativo', true),
+        c('c3c', 'Chaleco reflectivo como única medida', 'epp', false),
+      ],
+      insurance: [
+        ins('trc', 'La maquinaria de obra puede ampararse si se incluye; revise el valor asegurado.'),
+        ins('arl', 'Lesiones de trabajadores por golpe o atrapamiento.'),
+      ],
+    },
+    {
+      id: 'c4', room: 'materiales', x: 3, z: 2, hazard: true, category: 'biomecanico',
+      props: [{ type: 'cementBags', x: 0, z: 0 }],
+      title: 'Manipulación manual de bultos pesados sin ayudas mecánicas',
+      decoy: 'Bultos bien apilados, sin manipulación',
+      expected: { p: 3, c: 2 },
+      explanation: 'El levantamiento repetido de cargas pesadas causa lesiones de espalda.',
+      controls: [
+        c('c4a', 'Usar ayudas mecánicas (carretillas, montacargas) para el transporte', 'ingenieria', true),
+        c('c4b', 'Capacitación en manipulación de cargas y pausas activas', 'administrativo', true),
+        c('c4c', 'Faja lumbar como única medida', 'epp', false, 'La evidencia sobre fajas es limitada y no reemplaza ayudas mecánicas.'),
+      ],
+      insurance: [ins('arl', 'Desórdenes musculoesqueléticos calificados como laborales.')],
+    },
+    {
+      id: 'c5', room: 'estructura', x: 5, z: -1, hazard: true, category: 'natural',
+      props: [{ type: 'trench', x: 0, z: 0, solid: false }],
+      title: 'Excavación profunda sin entibado próxima a la estructura, con lluvias pronosticadas',
+      decoy: 'Zanja superficial para tubería',
+      expected: { p: 2, c: 3 },
+      explanation: 'Un derrumbe de la excavación puede atrapar trabajadores y dañar la obra.',
+      controls: [
+        c('c5a', 'Entibado o taludes diseñados por ingeniería', 'ingenieria', true),
+        c('c5b', 'Inspección antes de cada turno y suspender trabajos con lluvia', 'administrativo', true),
+        c('c5c', 'Cubrir con plástico y continuar', 'inadecuado', false),
+      ],
+      insurance: [
+        ins('trc', 'Podría amparar daños a la obra por eventos súbitos, según deducibles y exclusiones.'),
+        ins('arl', 'Atrapamiento de trabajadores.'),
+      ],
+    },
+    {
+      id: 'c6', room: 'oficina', x: -3, z: -1, hazard: true, category: 'continuidad',
+      props: [{ type: 'desk', x: 0, z: 0 }, { type: 'board', x: 0, z: -1.6, label: 'PÓLIZAS: ¿VIGENTES?' }],
+      title: 'Pólizas exigidas por el contrato vencidas y sin control de vigencias',
+      decoy: 'Archivo de planos sin relevancia',
+      expected: { p: 2, c: 2 },
+      explanation: 'El contratista puede incumplir obligaciones contractuales y quedar sin protección financiera ante un siniestro.',
+      controls: [
+        c('c6a', 'Matriz de vigencias de pólizas y alertas de renovación', 'administrativo', true),
+        c('c6b', 'Revisión con el intermediario antes de cada fase contractual', 'administrativo', true),
+      ],
+      insurance: [
+        ins('cumplimiento', 'Garantiza al contratante el cumplimiento de obligaciones del contrato.'),
+        ins('trc', 'Revisar vigencia y valor asegurado de la obra en cada etapa.'),
+        ins('rce', 'Revisar límites frente a terceros.'),
+      ],
+    },
+    {
+      id: 'cd1', room: 'acceso', x: -3, z: 3, hazard: false, category: 'alturas',
+      props: [{ type: 'ppeRack', x: 0, z: 0 }],
+      title: 'Buena práctica: punto de entrega de EPP y charla de seguridad antes del turno',
+      decoy: 'Peligro: estantería mal anclada',
+      expected: { p: 1, c: 1 }, explanation: 'Las charlas diarias y el EPP adecuado son buenos complementos.', controls: [], insurance: [],
+    },
+  ],
+};
+export default construccion;

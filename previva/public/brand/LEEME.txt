@@ -1,0 +1,15 @@
+CARPETA DE LOGOS OFICIALES DE VIVIR SEGUROS
+===========================================
+Archivos actuales (entregados por Vivir Seguros, 18-11-2026): logo-fondo-claro.png (horizontal),
+logo-vertical.png (vertical con círculo) y logo-ltda-neg.png (versión "Vivir Seguros Ltda N.E.G", archivada).
+Solo se eliminó el fondo exterior blanco y se redujo el tamaño; no se redibujaron.
+
+Coloque aquí ÚNICAMENTE los logotipos oficiales entregados por Vivir Seguros,
+SIN redibujarlos, recortarlos ni deformarlos. Nombres esperados:
+
+  logo-fondo-claro.png   -> variante para fondos blancos/claros (p. ej. "Logo vivir seguros 2.png" o "LOGO VIVIR para Word.jpg" convertido a PNG sin alterar)
+  logo-fondo-oscuro.png  -> variante para fondos verdes/oscuros (si el manual de marca la define)
+
+Si un archivo no existe, el juego muestra el nombre "Vivir Seguros" en texto plano
+(no un logo redibujado). Tras copiar los archivos ejecute: npm run build
+Está PROHIBIDO añadir logotipos o marcas de compañías aseguradoras.

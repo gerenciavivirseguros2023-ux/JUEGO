@@ -1,0 +1,151 @@
+import type { SectorDef } from '../../types';
+import { c, ins, COMMON_REGS } from '../helpers';
+
+const colegio: SectorDef = {
+  id: 'colegio',
+  name: 'Colegio',
+  missionName: 'Comunidad Educativa Protegida',
+  company: 'Institución Educativa Nuevo Horizonte (ficticia)',
+  economicSector: 'Educación',
+  kind: 'building',
+  depth: 24,
+  corridor: 4,
+  wallColor: '#f3ecd2',
+  floorColor: '#c8c0a8',
+  accent: '#3a7bd5',
+  rooms: [
+    { id: 'aula', name: 'Aula de clase', side: 'north', width: 14, floor: '#c9a77c', props: [{ type: 'schoolDesks', x: 0, z: 0 }, { type: 'blackboard', x: 0, z: -4.6 }] },
+    { id: 'laboratorio', name: 'Laboratorio', side: 'north', width: 12, floor: '#b9c4c9', props: [{ type: 'counterSteel', x: 0, z: -4 }] },
+    { id: 'rectoria', name: 'Rectoría', side: 'north', width: 10, floor: '#8a7660', props: [{ type: 'desk', x: 0, z: -2 }] },
+    { id: 'patio', name: 'Patio y zona de juegos', side: 'south', width: 22, floor: '#9fbf7f', props: [{ type: 'tree', x: -8, z: 3 }, { type: 'bench', x: 6, z: 3.5 }] },
+    { id: 'salida', name: 'Portería y ruta escolar', side: 'south', width: 14, floor: '#a9a9a9', props: [] },
+  ],
+  npcs: [
+    { id: 'rectora', name: 'Mg. Liliana Pardo', role: 'Rectora', room: 'rectoria', x: 2, z: 1, shirt: '#7b3f8c', manager: true, lines: [] },
+    { id: 'docente', name: 'Profesor Andrés', role: 'Docente de ciencias', room: 'laboratorio', x: -2, z: 0, shirt: '#ffffff', lines: ['Los reactivos llegaron y los dejamos donde había espacio.'] },
+    { id: 'estudiante', name: 'Sofía', role: 'Representante estudiantil', room: 'patio', x: 2, z: -2, shirt: '#3a7bd5', lines: ['El columpio de la esquina suena raro desde hace semanas.'] },
+  ],
+  intro: [
+    'Soy Liliana Pardo, rectora. Queremos una comunidad educativa protegida.',
+    'Revisa aula, laboratorio, patio, portería y la ruta escolar. Al terminar, vuelve a rectoría.',
+  ],
+  outro: ['Gracias. Presentaremos el informe al comité de gestión del riesgo escolar y a las familias.'],
+  minRequired: 6,
+  decision: {
+    prompt: 'Un padre de familia pregunta: "¿Si el colegio tiene seguro estudiantil, ya no hace falta arreglar el columpio?"',
+    options: [
+      { text: 'Correcto, el seguro paga si un niño se lesiona.', good: false, feedback: 'Incorrecto. El seguro no evita la lesión del estudiante y tiene condiciones. El juego debe retirarse y repararse.' },
+      { text: 'El columpio se retira de uso de inmediato y se repara. El seguro estudiantil es un complemento que depende de lo contratado.', good: true, feedback: 'Correcto. Proteger a los estudiantes es prevenir.' },
+    ],
+  },
+  insuranceDistractors: ['autos', 'trc', 'rotura-maquinaria', 'manejo'],
+  learning: [
+    'El seguro de accidentes estudiantiles es en general voluntario; verifique lo que aplica a cada institución.',
+    'Los docentes y trabajadores del colegio están cubiertos por el sistema de riesgos laborales aplicable a su vinculación.',
+    'El transporte escolar debe prestarse por empresas habilitadas con las pólizas exigidas por la reglamentación.',
+  ],
+  regulations: [...COMMON_REGS, 'Decreto 1079 de 2015 (Sector Transporte), en lo relativo al transporte escolar.'],
+  badge: 'Protector Escolar',
+  unlockAfter: ['mina'],
+  spots: [
+    {
+      id: 'e1', room: 'patio', x: 7, z: -1, hazard: true, category: 'mecanico',
+      props: [{ type: 'swing', x: 0, z: 0 }],
+      title: 'Columpio con cadena oxidada y anclaje flojo',
+      decoy: 'Columpio nuevo pintado recientemente',
+      expected: { p: 2, c: 2 },
+      explanation: 'Un juego infantil deteriorado puede romperse y causar caídas y golpes a los estudiantes.',
+      controls: [
+        c('e1a', 'Retirar de uso de inmediato el juego deteriorado', 'eliminacion', true),
+        c('e1b', 'Reparar o reemplazar y crear un plan de mantenimiento con inspecciones', 'administrativo', true),
+        c('e1c', 'Superficie amortiguadora bajo los juegos', 'ingenieria', true),
+      ],
+      insurance: [
+        ins('accidentes-escolares', 'Podría atender gastos por accidente del estudiante, según lo contratado.'),
+        ins('rce', 'Podría responder ante reclamaciones si se establece responsabilidad de la institución.'),
+      ],
+    },
+    {
+      id: 'e2', room: 'laboratorio', x: 3, z: -3.6, hazard: true, category: 'quimico',
+      props: [{ type: 'chemicals', x: 0, z: 0 }],
+      title: 'Reactivos químicos sin etiquetar, en estante alto y sin llave',
+      decoy: 'Botellas de agua para los estudiantes',
+      expected: { p: 2, c: 3 },
+      explanation: 'Las sustancias sin rotular y al alcance de estudiantes pueden causar intoxicaciones o quemaduras.',
+      controls: [
+        c('e2a', 'Sustituir reactivos peligrosos por alternativas menos peligrosas cuando sea posible', 'sustitucion', true),
+        c('e2b', 'Gabinete con llave, compatibilidad química y etiquetado según el Sistema Globalmente Armonizado', 'ingenieria', true),
+        c('e2c', 'Fichas de seguridad e instrucciones para docentes', 'administrativo', true),
+      ],
+      insurance: [
+        ins('accidentes-escolares', 'Para estudiantes afectados, según la póliza.'),
+        ins('arl', 'Para docentes y personal vinculado afectados durante su labor.'),
+      ],
+    },
+    {
+      id: 'e3', room: 'aula', x: -5.5, z: -3.6, hazard: true, category: 'electrico',
+      props: [{ type: 'powerStrip', x: 0, z: 0, solid: false }, { type: 'computer', x: 0.4, z: -0.2, solid: false }],
+      title: 'Toma eléctrica sin tapa y multitomas al alcance de los estudiantes',
+      decoy: 'Cargador de celular desconectado',
+      expected: { p: 2, c: 2 },
+      explanation: 'Los niños pueden tener contacto con partes energizadas.',
+      controls: [
+        c('e3a', 'Instalar tapas y tomas con protección por personal calificado', 'ingenieria', true),
+        c('e3b', 'Revisión periódica de instalaciones eléctricas', 'administrativo', true),
+      ],
+      insurance: [ins('accidentes-escolares', 'Según la póliza contratada.'), ins('incendio', 'Daños materiales por cortocircuito.')],
+    },
+    {
+      id: 'e4', room: 'salida', x: 3, z: 1, hazard: true, category: 'transito',
+      props: [{ type: 'bus', x: 0, z: 0, rot: Math.PI / 2 }],
+      title: 'Ruta escolar informal sin verificación de habilitación, revisión técnico-mecánica ni pólizas',
+      decoy: 'Bus de la ruta oficial con todos los documentos',
+      expected: { p: 2, c: 3 },
+      explanation: 'El transporte escolar no habilitado expone a los estudiantes a accidentes y deja vacíos de protección.',
+      controls: [
+        c('e4a', 'Contratar solo empresas habilitadas y verificar documentos y pólizas exigidas', 'administrativo', true),
+        c('e4b', 'Zona segura de ascenso y descenso con acompañante', 'ingenieria', true),
+      ],
+      insurance: [
+        ins('soat', 'Obligatorio para el vehículo; atiende víctimas de accidentes de tránsito dentro de los topes legales.'),
+        ins('rc-transporte-pasajeros', 'Las empresas de transporte habilitadas deben contar con las pólizas de RC exigidas.'),
+        ins('accidentes-escolares', 'Puede complementar según lo contratado y si incluye trayectos.'),
+      ],
+    },
+    {
+      id: 'e5', room: 'patio', x: -3, z: -1.5, hazard: true, category: 'natural',
+      props: [{ type: 'board', x: 0, z: 0, label: 'SIMULACRO: SIN FECHA' }],
+      title: 'Sin punto de encuentro señalizado ni simulacros en el año',
+      decoy: 'Cartelera informativa de actividades culturales',
+      expected: { p: 2, c: 3 },
+      explanation: 'Ante un sismo o incendio, la evacuación desordenada aumenta las lesiones.',
+      controls: [
+        c('e5a', 'Plan escolar de gestión del riesgo con roles, rutas y punto de encuentro', 'administrativo', true),
+        c('e5b', 'Simulacros periódicos con la comunidad educativa', 'administrativo', true),
+        c('e5c', 'Señalización de rutas de evacuación', 'ingenieria', true),
+      ],
+      insurance: [ins('terremoto', 'Para la infraestructura, según la póliza.'), ins('accidentes-escolares', 'Para estudiantes lesionados, según lo contratado.')],
+    },
+    {
+      id: 'e6', room: 'rectoria', x: -3, z: -3.5, hazard: true, category: 'informacion',
+      props: [{ type: 'fileBoxes', x: 0, z: 0 }],
+      title: 'Expedientes de estudiantes con datos sensibles en cajas abiertas',
+      decoy: 'Libros de la biblioteca',
+      expected: { p: 2, c: 2 },
+      explanation: 'Los datos de menores de edad son especialmente sensibles (Ley 1581 de 2012).',
+      controls: [
+        c('e6a', 'Archivo con llave y control de acceso', 'ingenieria', true),
+        c('e6b', 'Política de tratamiento de datos y capacitación del personal', 'administrativo', true),
+      ],
+      insurance: [ins('ciber', 'Si los datos se digitalizan, podría cubrir respuesta a incidentes según la póliza.'), ins('rce', 'Reclamaciones de terceros, según exclusiones.')],
+    },
+    {
+      id: 'ed1', room: 'aula', x: 5, z: 3, hazard: false, category: 'incendio',
+      props: [{ type: 'evacMap', x: 0, z: 0 }],
+      title: 'Buena práctica: plano de evacuación en el aula y salida despejada',
+      decoy: 'Peligro: cartel suelto',
+      expected: { p: 1, c: 1 }, explanation: 'Buena práctica de preparación ante emergencias.', controls: [], insurance: [],
+    },
+  ],
+};
+export default colegio;
