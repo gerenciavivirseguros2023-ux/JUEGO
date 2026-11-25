@@ -1,0 +1,1681 @@
+diff --git a/README.md b/README.md
+index 682427e..fc73d38 100644
+--- a/README.md
++++ b/README.md
+@@ -80,6 +80,13 @@ npm run preview    # servir dist/ localmente
+   - Personas con facciones naturales.
+ - **Metro y centro comercial** (v2.6–2.7): viaje de un minuto viendo la ciudad por la ventana; locales visitables (tiendas, aseguradoras ficticias y consultorios).
+   Antes (v2.6): se aborda el metro elevado y se viaja entre 3 estaciones; el Centro Comercial Guayacán Plaza tiene interior de dos niveles con locales, plazoleta de comidas y un punto de asesoría Vivir Seguros.
++- **Siniestros y asesoría** (v3.0):
++  - Accidente de tránsito en la vía pública con todo el procedimiento: dónde empiezan a actuar el SOAT y el seguro de autos, y qué pasa si estaban vencidos o no existían.
++  - Siniestros de cada misión en su escenario.
++  - SOAT falso con verificación en el RUNT.
++  - Agencia con 5 clientes.
++  - Simulacro de sismo (Ley 675).
++  - Microseguros y "Mi protección personal".
+ - **Método de 6 etapas** en cada misión: Explorar → Identificar → Valorar → Prevenir → Proteger → Informar.
+ - **Puntaje 0–100** por misión (aprobación 80), XP, niveles, insignias y zonas desbloqueables.
+ - **Informe por empresa** imprimible y descargable como HTML autónomo, con logo (si está
+diff --git a/docs/INFORME_PRUEBAS.md b/docs/INFORME_PRUEBAS.md
+index fe4aedb..a4acece 100644
+--- a/docs/INFORME_PRUEBAS.md
++++ b/docs/INFORME_PRUEBAS.md
+@@ -1,5 +1,20 @@
+ # Informe de pruebas — PREVIVA
+ 
++## Versión 3.0 — Siniestros y asesoría (25 de noviembre de 2026)
++
++- **Resultados:** prueba de punta a punta **86/86**; pruebas unitarias **50/50**, con 7 nuevas del motor de siniestros (deducible, infraseguro, exclusión, garantía, alcohol, ADRES); revisión de marcas OK.
++- **Verificaciones nuevas:**
++  - siniestro de cada misión en su escenario (hotel y mina);
++  - agencia con 5 clientes;
++  - protección personal;
++  - accidente de tránsito completo: SOAT y ADRES, liquidación comparada, insignia;
++  - SOAT falso detectado en el RUNT;
++  - simulacro de sismo con evacuación y liquidación por Ley 675.
++- **Limitaciones:**
++  - Valores ilustrativos.
++  - Las normas citadas deben validarse con el área jurídica; el texto del Código de Comercio no se pudo consultar desde el entorno.
++  - Los siniestros de las demás misiones usan el mismo motor, pero en el navegador solo se probaron el del hotel y el de la mina.
++
+ ## Versión 2.9 — Realismo fotográfico (25 de noviembre de 2026)
+ 
+ - **Cambios:**
+diff --git a/docs/REDISENO_VISUAL.md b/docs/REDISENO_VISUAL.md
+index 8afd2da..10d5417 100644
+--- a/docs/REDISENO_VISUAL.md
++++ b/docs/REDISENO_VISUAL.md
+@@ -285,3 +285,75 @@ Seis compañías inventadas, cada una con su color y un portafolio que represent
+   - **Tiendas:** droguería (medicamentos con fórmula y riesgos de una farmacia), ropa (probadores, riesgo de incendio, multirriesgo y lucro cesante), óptica (gafas de seguridad, regla 20-20-20), celulares (protección de datos, ciberseguro) y panadería (quemaduras, ARL, multirriesgo).
+   - **Aseguradoras ficticias:** Ceiba, Arrayán y Orquídea. El asesor abre la oficina de esa aseguradora: SOAT, seguro de autos, portafolio y comparador.
+   - **Consultorios:** medicina general (EPS, seguros complementarios y reporte de accidentes a la ARL), odontológico (bioseguridad y RC profesional) y laboratorio clínico (riesgo biológico y ARL).
++
++
++## 12. Versión 3.0 — Siniestros y asesoría (el seguro en acción)
++
++**Motor de siniestros** (`src/game/claims.ts`): liquida cada pérdida según la póliza.
++- **Estado:** al día, vencida (sin contrato vigente, no paga) o inexistente.
++- **Exclusiones**, por ejemplo conducir bajo efecto del alcohol.
++- **Garantías incumplidas**, por ejemplo extintores o cerraduras.
++- **Infraseguro:** regla proporcional cuando el valor asegurado es menor que el real.
++- **Deducible:** porcentaje con un mínimo.
++- **Quién paga si no hay seguro:** el responsable, los propietarios o la ADRES con recobro.
++- Valores ilustrativos en pesos.
++
++**1. Siniestro vial en la vía pública** (`src/scene/accidentScene.tsx`, avenida norte). Un carro choca con un motociclista domiciliario, que queda herido en la calzada. El procedimiento se hace en el sitio:
++1. Asegurar la escena: luces de parqueo y triángulos.
++2. Verificar heridos sin moverlos (con heridos ya no es un choque simple).
++3. Llamar al 123.
++4. Llega la ambulancia: **aquí empieza a actuar el SOAT**, que paga la atención de la víctima sin importar la culpa. Si no hay SOAT o está vencido, atiende la ADRES y luego cobra al propietario.
++5. Llega el agente de tránsito: IPAT, alcoholemia y verificación del SOAT en el RUNT.
++6. Aviso a la aseguradora: **aquí empieza a actuar el seguro de autos** (asistencia, grúa, responsabilidad civil y daños), con pruebas y sin aceptar responsabilidad en el sitio.
++7. Liquidación comparada entre seis escenarios: todo al día, SOAT vencido, sin seguro de autos, seguro de autos vencido, sin ningún seguro y conductor con alcohol. Incluye las consecuencias legales de cada uno.
++
++Se encuentra en el mapa como **"Siniestro vial (práctica)"** y se puede repetir. Insignia: **Gestor de Siniestros**.
++
++**2. Siniestros de las misiones** (`src/game/content/missionClaims.ts`). Desde el informe de cada misión, "¿Y si ocurre el siniestro?" muestra el evento **en su escenario**, con fuego, humo o polvo y sacudida en el lugar del peligro.
++- **Los eventos, uno por misión (13):**
++  - incendio en la cocina del hotel;
++  - derrumbe en la mina;
++  - caída de altura en la obra;
++  - columpio roto en el colegio;
++  - volcamiento del camión;
++  - incendio en la bodega de la fábrica;
++  - caída de un paciente en la clínica;
++  - hurto en el comercio;
++  - alcantarilla destapada;
++  - corto circuito en el evento;
++  - ruta escolar informal;
++  - arco de fútbol que se vuelca;
++  - atropellamiento de un reciclador.
++- **Cómo se liquida:**
++  - Los seguros que el jugador eligió en la misión se consideran contratados; los demás aparecen como "No tiene".
++  - Si propuso controles para ese peligro, la pérdida se reduce (valor de la prevención) y se cumple la garantía.
++  - Se puede comparar con las pólizas vencidas.
++
++**3. SOAT falso y vencimiento.** Un vendedor callejero ofrece un "SOAT barato".
++- Los documentos del vehículo y el agente del retén lo verifican en el RUNT: no registra, no hay cobertura, hay multa e inmovilización, y puede haber consecuencias penales.
++- El SOAT legítimo muestra que es vigente por un año y que debe renovarse.
++
++**4. Agencia Vivir Seguros.** El asesor senior Hernán Ruiz, en el Centro, presenta cinco clientes:
++- una familia con apartamento en propiedad horizontal;
++- una tienda de barrio (infraseguro);
++- un transportador (el SOAT no cubre la carga);
++- una copropiedad (Ley 675);
++- una asociación de recicladores (ARL colectiva y microseguros).
++
++El jugador elige los ramos imprescindibles y los recomendables y responde una pregunta clave. Insignia: **Asesor Integral**.
++
++**5. Simulacro de sismo.** Desde el mapa:
++1. La ciudad tiembla, con sacudida de cámara y polvo.
++2. El jugador aplica "agáchate, cúbrete y sujétate" y evacúa al punto de encuentro.
++3. Liquidación de la copropiedad: bienes comunes obligatorios (Ley 675), infraseguro, deducible de terremoto y seguro de hogar.
++
++**6. Microseguros.** Aparecen en el caso de los recicladores, en el siniestro del reciclador y en los diálogos: accidentes personales, exequias y vida grupo de bajo costo.
++
++**7. Mi protección personal.** Desde la pausa o el mapa, el jugador arma su protección (lo obligatorio y lo voluntario, con costo mensual ilustrativo) y simula un año de imprevistos con y sin seguros.
++
++**Normas citadas (validar con el área jurídica):**
++- ADRES y el recobro al propietario de un vehículo sin SOAT (Decreto 780 de 2016).
++- Choque simple sin heridos y uso del IPAT (Ley 2251 de 2022 y circular del Ministerio de Transporte).
++- Ley 675 de 2001, art. 15.
++- Código de Comercio: aviso oportuno del siniestro, demostración de la ocurrencia y la cuantía, plazo de pago e infraseguro. No se pudo consultar el texto oficial desde el entorno de desarrollo; los artículos se presentan como principios generales.
++- Ley 1696 de 2013 (alcohol).
+diff --git a/package.json b/package.json
+index 9996312..92246e1 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "previva",
+   "private": true,
+-  "version": "2.9.0",
++  "version": "3.0.0",
+   "type": "module",
+   "description": "PREVIVA — videojuego web 3D educativo de riesgos y seguros desarrollado para Vivir Seguros",
+   "scripts": {
+diff --git a/src/App.tsx b/src/App.tsx
+index d18aeda..826bc16 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -14,6 +14,7 @@ import {
+ } from './ui/Panels';
+ import { TextMode } from './ui/TextMode';
+ import { exitCar } from './scene/PlayerCar';
++import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
+ import { DriveHUD, InfractionBanner, DriveTouch, DocsPanel, SegurosPanel, RetenPanel, DriveReportPanel, InsurersPanel, MetroDestPanel, MetroRideHUD } from './ui/DrivingUI';
+ import { MissionBanner, ObjectiveSubtitle, HelpBox, useContextHelp } from './ui/MissionUI';
+ import { PRACTICE_SPOTS } from './game/content/practice';
+@@ -114,6 +115,15 @@ function ActivePanel() {
+     case 'seguros': return <SegurosPanel />;
+     case 'insurers': return <InsurersPanel />;
+     case 'metroDest': return <MetroDestPanel />;
++    case 'accHeridos': return <AccHeridosPanel />;
++    case 'accLlamar': return <AccLlamarPanel />;
++    case 'accSoat': return <AccSoatPanel />;
++    case 'accAviso': return <AccAvisoPanel />;
++    case 'siniestroVial': return <SiniestroVialPanel />;
++    case 'claimSim': return <ClaimSimPanel />;
++    case 'sismo': return <SismoPanel />;
++    case 'agencia': return <AgenciaPanel />;
++    case 'proteccion': return <ProteccionPanel />;
+     case 'reten': return <RetenPanel />;
+     case 'driveReport': return <DriveReportPanel />;
+     default: return null;
+diff --git a/src/game/claims.test.ts b/src/game/claims.test.ts
+new file mode 100644
+index 0000000..71c02fe
+--- /dev/null
++++ b/src/game/claims.test.ts
+@@ -0,0 +1,49 @@
++import { describe, it, expect } from 'vitest';
++import { settle, totals } from './claims';
++import { accidentLosses } from './content/accident';
++import { MISSION_CLAIMS } from './content/missionClaims';
++import { CLIENT_CASES } from './content/advisory';
++import { INSURANCE_BY_ID } from './content/insurance';
++
++const base = { id: 'x', label: 'Daños', line: 'incendio', who: 'Empresa', amount: 100 };
++
++describe('motor de siniestros', () => {
++  it('póliza vencida o inexistente: no paga', () => {
++    expect(settle(base, 'vencida').paid).toBe(0);
++    expect(settle(base, 'sin').retained).toBe(100);
++  });
++  it('deducible por porcentaje con mínimo', () => {
++    const s = settle({ ...base, deductible: { pct: 0.1, min: 20 } }, 'vigente');
++    expect(s.paid).toBe(80);
++  });
++  it('infraseguro: regla proporcional', () => {
++    const s = settle({ ...base, sumInsured: 500, realValue: 1000 }, 'vigente');
++    expect(s.paid).toBe(50);
++  });
++  it('exclusión y garantía incumplida: no paga', () => {
++    expect(settle({ ...base, exclusion: 'alcohol' }, 'vigente').paid).toBe(0);
++    expect(settle({ ...base, guarantee: { text: 'extintores', met: false } }, 'vigente').paid).toBe(0);
++    expect(settle({ ...base, guarantee: { text: 'extintores', met: true } }, 'vigente').paid).toBe(100);
++  });
++});
++
++describe('siniestro vial', () => {
++  it('con todo al día la aseguradora paga y sin seguros el responsable asume todo', () => {
++    const ok = totals(accidentLosses({ soat: 'vigente', autos: 'vigente', alcohol: false }).map(({ item, status }) => settle(item, status)));
++    const none = accidentLosses({ soat: 'sin', autos: 'sin', alcohol: false }).map(({ item, status }) => settle(item, status));
++    expect(ok.paid).toBeGreaterThan(ok.retained);
++    expect(none.filter((s) => s.item.line === 'soat').every((s) => !s.covered && /ADRES/.test(s.payer))).toBe(true);
++  });
++  it('el alcohol excluye el seguro de autos pero no el SOAT', () => {
++    const l = accidentLosses({ soat: 'vigente', autos: 'vigente', alcohol: true }).map(({ item, status }) => settle(item, status));
++    expect(l.filter((s) => s.item.line === 'autos').every((s) => !s.covered)).toBe(true);
++    expect(l.filter((s) => s.item.line === 'soat').every((s) => s.covered)).toBe(true);
++  });
++});
++
++describe('contenido de siniestros y asesoría', () => {
++  it('ramos válidos', () => {
++    for (const c of Object.values(MISSION_CLAIMS)) for (const l of c.losses) expect(INSURANCE_BY_ID[l.line], l.line).toBeTruthy();
++    for (const c of CLIENT_CASES) for (const o of c.options) expect(INSURANCE_BY_ID[o], o).toBeTruthy();
++  });
++});
+diff --git a/src/game/claims.ts b/src/game/claims.ts
+new file mode 100644
+index 0000000..9006ad2
+--- /dev/null
++++ b/src/game/claims.ts
+@@ -0,0 +1,68 @@
++// Motor de liquidación de siniestros (simulación educativa). Valores ilustrativos en pesos colombianos:
++// no son tarifas, topes ni condiciones reales de ninguna aseguradora.
++export type PolicyStatus = 'vigente' | 'vencida' | 'sin';
++
++export interface LossItem {
++  id: string;
++  label: string;
++  /** ramo de la biblioteca genérica que respondería */
++  line: string;
++  /** quién sufre la pérdida */
++  who: string;
++  amount: number;
++  /** valor asegurado (si es menor que el valor real hay infraseguro) */
++  sumInsured?: number;
++  realValue?: number;
++  deductible?: { pct: number; min: number };
++  /** exclusión que aplica en el escenario (si existe, no hay cobertura) */
++  exclusion?: string;
++  /** garantía de la póliza y si se cumplió */
++  guarantee?: { text: string; met: boolean };
++  /** quién paga si no hay póliza o está vencida */
++  uninsuredPayer?: string;
++  /** monto adicional que se cobra al responsable si no hay seguro (por ejemplo, el recobro de la ADRES) */
++  note?: string;
++}
++
++export interface Settlement {
++  item: LossItem;
++  status: PolicyStatus;
++  covered: boolean;
++  paid: number;
++  retained: number;
++  reasons: string[];
++  payer: string;
++}
++
++export const cop = (n: number) => '$' + Math.round(n).toLocaleString('es-CO');
++
++/** Liquida un ítem de pérdida según el estado de la póliza y sus condiciones. */
++export function settle(item: LossItem, status: PolicyStatus): Settlement {
++  const base: Settlement = { item, status, covered: false, paid: 0, retained: item.amount, reasons: [], payer: item.uninsuredPayer ?? 'El responsable, con su propio patrimonio' };
++  if (status === 'sin') { base.reasons.push('No existe póliza para este riesgo.'); return base; }
++  if (status === 'vencida') { base.reasons.push('La póliza estaba vencida el día del siniestro: no había contrato vigente y no hay cobertura.'); return base; }
++  if (item.exclusion) { base.reasons.push(`Exclusión: ${item.exclusion}`); base.payer = 'El asegurado (la póliza excluye este evento)'; return base; }
++  if (item.guarantee && !item.guarantee.met) { base.reasons.push(`Garantía incumplida: ${item.guarantee.text}`); base.payer = 'El asegurado (incumplió una garantía de la póliza)'; return base; }
++  let indemn = item.amount;
++  if (item.realValue && item.sumInsured && item.sumInsured < item.realValue) {
++    const prop = item.sumInsured / item.realValue;
++    indemn = item.amount * prop;
++    base.reasons.push(`Infraseguro: se aseguró ${cop(item.sumInsured)} de un valor real de ${cop(item.realValue)}; la indemnización se reduce en la misma proporción (${Math.round(prop * 100)} %).`);
++  }
++  if (item.deductible) {
++    const ded = Math.min(indemn, Math.max(item.deductible.pct * item.amount, item.deductible.min));
++    indemn -= ded;
++    base.reasons.push(`Deducible: ${Math.round(item.deductible.pct * 100)} % de la pérdida, mínimo ${cop(item.deductible.min)} (${cop(ded)}).`);
++  }
++  if (item.sumInsured) indemn = Math.min(indemn, item.sumInsured);
++  base.covered = true;
++  base.paid = Math.max(0, Math.round(indemn));
++  base.retained = item.amount - base.paid;
++  base.payer = base.retained > 0 ? 'La aseguradora paga; el asegurado asume la diferencia' : 'La aseguradora';
++  if (!base.reasons.length) base.reasons.push('Cubierto según las condiciones de la póliza.');
++  return base;
++}
++
++export function totals(list: Settlement[]) {
++  return list.reduce((a, s) => ({ paid: a.paid + s.paid, retained: a.retained + s.retained, loss: a.loss + s.item.amount }), { paid: 0, retained: 0, loss: 0 });
++}
+diff --git a/src/game/content/accident.ts b/src/game/content/accident.ts
+new file mode 100644
+index 0000000..187673f
+--- /dev/null
++++ b/src/game/content/accident.ts
+@@ -0,0 +1,49 @@
++// Siniestro vial en la vía pública: choque entre un carro particular y un motociclista domiciliario.
++// Procedimiento y liquidación educativos; valores ilustrativos. Validar con el área jurídica.
++import type { LossItem, PolicyStatus } from '../claims';
++
++export type AccidentStep = 'llegar' | 'asegurar' | 'heridos' | 'llamar' | 'ambulancia' | 'agente' | 'aviso' | 'liquidacion' | 'fin';
++export const ACCIDENT_ORDER: AccidentStep[] = ['llegar', 'asegurar', 'heridos', 'llamar', 'ambulancia', 'agente', 'aviso', 'liquidacion', 'fin'];
++
++/** Ubicación de la escena: calzada norte de la avenida z = -30, junto al andén. */
++export const ACCIDENT = { car: [8, -34.5] as [number, number], moto: [11.6, -34.3] as [number, number], victim: [12.8, -33.6] as [number, number], driver: [6.5, -36.4] as [number, number] };
++
++export const STEP_INFO: Record<AccidentStep, { title: string; text: string; insurance?: string }> = {
++  llegar: { title: 'Accidente en la vía', text: 'Un carro particular chocó con un motociclista domiciliario. Acércate y habla con el conductor.' },
++  asegurar: { title: '1. Asegurar la escena', text: 'Antes de ayudar, evita un segundo accidente: luces de parqueo encendidas y triángulos o conos detrás del vehículo. Interactúa con el baúl del carro.' },
++  heridos: { title: '2. Verificar si hay heridos', text: 'Revisa al motociclista sin moverlo. Si alguien está herido, ya no es un choque simple: los vehículos NO se mueven.' },
++  llamar: { title: '3. Pedir ayuda', text: 'Llama a la línea de emergencias 123 e informa: dirección, número de heridos y su estado.' },
++  ambulancia: { title: '4. Atención de la víctima', text: 'Llega la ambulancia. Habla con el paramédico.', insurance: 'AQUÍ EMPIEZA A ACTUAR EL SEGURO: el SOAT del vehículo involucrado paga la atención médica de la víctima desde el primer momento, sin importar quién tuvo la culpa.' },
++  agente: { title: '5. Autoridad de tránsito', text: 'Llega el agente de tránsito: como hay un herido, levanta el informe del accidente (IPAT), revisa documentos y hace la prueba de alcoholemia.' },
++  aviso: { title: '6. Aviso a la aseguradora', text: 'El conductor debe avisar a su aseguradora o a su asesor lo antes posible, con fotos, datos del tercero y el informe del agente.', insurance: 'El seguro de autos (voluntario) empieza a actuar con el aviso del siniestro: asistencia, grúa, responsabilidad civil frente al motociclista y daños del carro, según la póliza.' },
++  liquidacion: { title: '7. Reclamación y liquidación', text: 'Compara qué pasa si los seguros estaban al día, vencidos o si no existían.' },
++  fin: { title: 'Siniestro atendido', text: '¡Bien hecho!' },
++};
++
++export interface AccidentOptions { soat: PolicyStatus; autos: PolicyStatus; alcohol: boolean }
++
++/** Pérdidas del siniestro con el estado de las pólizas del vehículo. */
++export function accidentLosses(o: AccidentOptions): { item: LossItem; status: PolicyStatus }[] {
++  const adres = 'La ADRES atiende a la víctima y luego cobra la totalidad al propietario del vehículo (cobro coactivo)';
++  const drunk = o.alcohol ? 'conducir bajo el efecto del alcohol (exclusión habitual en el seguro de autos)' : undefined;
++  return [
++    { status: o.soat, item: { id: 'soat-medico', label: 'Atención médica, quirúrgica y hospitalaria del motociclista', line: 'soat', who: 'Víctima (motociclista)', amount: 18_500_000, uninsuredPayer: adres } },
++    { status: o.soat, item: { id: 'soat-transporte', label: 'Transporte de la víctima en ambulancia', line: 'soat', who: 'Víctima (motociclista)', amount: 650_000, uninsuredPayer: adres } },
++    { status: 'vigente', item: { id: 'arl', label: 'Incapacidad del motociclista (estaba trabajando como domiciliario)', line: 'arl', who: 'Víctima (trabajador)', amount: 2_900_000, note: 'Responde la ARL del trabajador si está afiliado; si no, el trabajador queda sin ingresos.' } },
++    { status: o.autos, item: { id: 'rc-moto', label: 'Daños a la moto del tercero (responsabilidad civil)', line: 'autos', who: 'Tercero (dueño de la moto)', amount: 4_800_000, deductible: { pct: 0.1, min: 900_000 }, exclusion: drunk, uninsuredPayer: 'El conductor responsable, de su bolsillo (o por demanda civil)' } },
++    { status: o.autos, item: { id: 'rc-perjuicios', label: 'Perjuicios a la víctima: ingresos dejados de recibir y daño moral', line: 'autos', who: 'Víctima (motociclista)', amount: 14_000_000, deductible: { pct: 0, min: 0 }, exclusion: drunk, uninsuredPayer: 'El conductor responsable, de su bolsillo (o por demanda civil)' } },
++    { status: o.autos, item: { id: 'danos-carro', label: 'Reparación del carro del conductor (pérdida parcial por daños)', line: 'autos', who: 'Conductor asegurado', amount: 9_200_000, deductible: { pct: 0.1, min: 1_500_000 }, exclusion: drunk, uninsuredPayer: 'El conductor, de su bolsillo' } },
++    { status: o.autos, item: { id: 'grua', label: 'Grúa y traslado del vehículo', line: 'autos', who: 'Conductor asegurado', amount: 450_000, exclusion: drunk, uninsuredPayer: 'El conductor, de su bolsillo' } },
++  ];
++}
++
++/** Consecuencias legales y administrativas (no son seguros). */
++export function accidentConsequences(o: AccidentOptions): string[] {
++  const out: string[] = [];
++  if (o.soat !== 'vigente') out.push(`${o.soat === 'vencida' ? 'SOAT vencido = conducir sin SOAT' : 'Conducir sin SOAT'}: multa e inmovilización del vehículo. La víctima igual es atendida (por la ADRES), pero el propietario debe devolver todo lo pagado.`);
++  if (o.autos !== 'vigente') out.push(`${o.autos === 'vencida' ? 'Con el seguro de autos vencido' : 'Sin seguro de autos'}, el conductor responde con su propio patrimonio por los daños y perjuicios causados: puede terminar en un proceso civil o en una conciliación.`);
++  if (o.alcohol) out.push('Conducir bajo el efecto del alcohol: sanciones según el grado (Ley 1696 de 2013), suspensión o cancelación de la licencia, y el seguro de autos puede no responder por la exclusión. Además, si hay lesiones, la situación penal se agrava.');
++  if (o.soat === 'vigente' && o.autos === 'vigente' && !o.alcohol) out.push('Con los seguros al día y conduciendo sobrio, las aseguradoras atienden a la víctima, al tercero y al vehículo. El conductor solo asume los deducibles.');
++  out.push('Recuerda: el seguro no evita el accidente. Respetar la velocidad, la distancia y la prelación es lo que realmente protege.');
++  return out;
++}
+diff --git a/src/game/content/advisory.ts b/src/game/content/advisory.ts
+new file mode 100644
+index 0000000..244255f
+--- /dev/null
++++ b/src/game/content/advisory.ts
+@@ -0,0 +1,107 @@
++// Contenido de asesoría: casos de clientes de la agencia, simulacro de sismo y protección personal.
++// Educativo y genérico; valores ilustrativos. No describe productos reales.
++import type { LossItem } from '../claims';
++
++export interface ClientCase {
++  id: string;
++  name: string;
++  profile: string;
++  needs: string[];
++  options: string[]; // ramos disponibles para elegir
++  required: string[]; // imprescindibles (obligatorios o esenciales)
++  recommended: string[]; // recomendables
++  notRelevant: string[]; // no aplican
++  question: { prompt: string; options: { text: string; ok: boolean; why: string }[] };
++  closing: string;
++}
++
++export const CLIENT_CASES: ClientCase[] = [
++  {
++    id: 'familia', name: 'Familia Gómez Rojas',
++    profile: 'Pareja con dos hijos. Apartamento propio en un conjunto (propiedad horizontal) con crédito hipotecario, un carro particular y empleos formales.',
++    needs: ['Proteger el carro y a terceros en la vía', 'Proteger los muebles y enseres del apartamento', 'Que la familia no quede con la deuda si falta quien paga el crédito'],
++    options: ['soat', 'autos', 'hogar', 'vida-individual', 'accidentes-personales', 'trc', 'cumplimiento', 'rotura-maquinaria'],
++    required: ['soat', 'autos', 'hogar', 'vida-individual'], recommended: ['accidentes-personales'], notRelevant: ['trc', 'cumplimiento', 'rotura-maquinaria'],
++    question: { prompt: 'La copropiedad ya asegura los bienes comunes. ¿Qué le falta asegurar a la familia en su apartamento?', options: [
++      { text: 'Nada: el seguro del conjunto cubre todo', ok: false, why: 'El seguro de la copropiedad cubre los bienes comunes; los contenidos del apartamento y sus mejoras privadas requieren un seguro de hogar propio.' },
++      { text: 'Los contenidos y mejoras de su apartamento (seguro de hogar)', ok: true, why: 'Correcto: muebles, enseres y mejoras privadas se protegen con su propio seguro de hogar.' },
++    ] },
++    closing: 'Recomienda además revisar que el valor asegurado del hogar corresponda al valor real de los bienes.',
++  },
++  {
++    id: 'tienda', name: 'Tienda de barrio Doña Rosa',
++    profile: 'Tienda con una empleada, mercancía por unos $40 millones, nevera, caja registradora y atención en horario extendido.',
++    needs: ['Incendio o daños en el local', 'Hurto de mercancía y dinero', 'Accidentes de la empleada', 'Lesiones de clientes dentro del local'],
++    options: ['multirriesgo', 'sustraccion', 'arl', 'rce', 'lucro-cesante', 'trc', 'transporte-mercancias', 'ambiental'],
++    required: ['multirriesgo', 'arl'], recommended: ['sustraccion', 'rce', 'lucro-cesante'], notRelevant: ['trc', 'transporte-mercancias', 'ambiental'],
++    question: { prompt: 'Doña Rosa quiere asegurar la mercancía por $20 millones "para pagar menos", aunque tiene $40 millones. ¿Qué le explicas?', options: [
++      { text: 'Está bien: le pagarán hasta $20 millones en cualquier caso', ok: false, why: 'No: con infraseguro, en una pérdida parcial la indemnización se reduce en proporción (aquí, a la mitad).' },
++      { text: 'Debe asegurar por el valor real; si no, hay infraseguro y toda pérdida se paga en proporción', ok: true, why: 'Correcto: asegurar por el valor real evita la regla proporcional.' },
++    ] },
++    closing: 'La ARL de la empleada es obligatoria para el empleador.',
++  },
++  {
++    id: 'transportador', name: 'Don Luis, transportador independiente',
++    profile: 'Dueño de un camión con el que transporta mercancía de varios clientes por carretera.',
++    needs: ['Atender víctimas de accidentes', 'Daños al camión y a terceros', 'Pérdida o daño de la carga de sus clientes', 'Su propia protección si se accidenta'],
++    options: ['soat', 'autos', 'transporte-mercancias', 'arl', 'accidentes-personales', 'hogar', 'ciber', 'trc'],
++    required: ['soat', 'autos', 'transporte-mercancias'], recommended: ['arl', 'accidentes-personales'], notRelevant: ['hogar', 'ciber', 'trc'],
++    question: { prompt: '¿El SOAT cubre la mercancía si el camión se vuelca?', options: [
++      { text: 'Sí, el SOAT cubre todo lo del accidente', ok: false, why: 'El SOAT cubre a las personas lesionadas, no los vehículos ni las cargas.' },
++      { text: 'No: la carga se protege con el seguro de transporte de mercancías', ok: true, why: 'Correcto.' },
++    ] },
++    closing: 'Como independiente, Don Luis puede afiliarse voluntariamente a la ARL.',
++  },
++  {
++    id: 'copropiedad', name: 'Conjunto Residencial Los Cerezos',
++    profile: 'Copropiedad de 120 apartamentos, con ascensores, portería, zonas comunes y un administrador que maneja las cuotas.',
++    needs: ['Proteger la estructura y los bienes comunes ante incendio y terremoto', 'Responder por daños a visitantes', 'Protegerse de un mal manejo del dinero de las cuotas'],
++    options: ['incendio', 'terremoto', 'rce', 'manejo', 'cumplimiento', 'transporte-mercancias', 'rc-profesional', 'accidentes-escolares'],
++    required: ['incendio', 'terremoto'], recommended: ['rce', 'manejo'], notRelevant: ['cumplimiento', 'transporte-mercancias', 'rc-profesional', 'accidentes-escolares'],
++    question: { prompt: '¿Es obligatorio asegurar los bienes comunes?', options: [
++      { text: 'No, es opcional', ok: false, why: 'La Ley 675 de 2001 (art. 15) obliga a asegurar contra incendio y terremoto los bienes comunes susceptibles de ser asegurados.' },
++      { text: 'Sí: contra incendio y terremoto (Ley 675 de 2001, art. 15)', ok: true, why: 'Correcto: y las indemnizaciones se destinan primero a la reconstrucción.' },
++    ] },
++    closing: 'Recomienda actualizar el avalúo para evitar infraseguro.',
++  },
++  {
++    id: 'recicladores', name: 'Asociación de recicladores de oficio',
++    profile: '40 recicladores asociados que trabajan en la calle con carretas; muchos ganan menos de un salario mínimo.',
++    needs: ['Atención y prestaciones si se accidentan trabajando', 'Un apoyo económico de bajo costo ante accidentes o fallecimiento'],
++    options: ['arl', 'accidentes-personales', 'vida-grupo', 'trc', 'ciber', 'rotura-maquinaria'],
++    required: ['arl'], recommended: ['accidentes-personales', 'vida-grupo'], notRelevant: ['trc', 'ciber', 'rotura-maquinaria'],
++    question: { prompt: '¿Cómo pueden acceder a protección de bajo costo?', options: [
++      { text: 'Cada uno por su cuenta, sin opción grupal', ok: false, why: 'La afiliación colectiva a través de la asociación y los microseguros grupales reducen costos y trámites.' },
++      { text: 'Afiliación colectiva a la ARL por la asociación y microseguros grupales de accidentes y vida', ok: true, why: 'Correcto: la asociación puede afiliar y contratar coberturas grupales.' },
++    ] },
++    closing: 'Los microseguros (accidentes personales, exequias, vida grupo) son coberturas sencillas y de bajo costo para poblaciones vulnerables.',
++  },
++];
++
++// ---------------- Simulacro de sismo: copropiedad ----------------
++export const QUAKE_LOSSES = (status: 'vigente' | 'vencida' | 'sin', infra: boolean, hogar: 'vigente' | 'sin'): { item: LossItem; status: 'vigente' | 'vencida' | 'sin' }[] => [
++  { status, item: { id: 'bc', label: 'Daños en fachada, escaleras y zonas comunes del conjunto', line: 'terremoto', who: 'Copropiedad', amount: 420_000_000, sumInsured: infra ? 6_000_000_000 : 10_000_000_000, realValue: 10_000_000_000, deductible: { pct: 0.03, min: 15_000_000 }, uninsuredPayer: 'Los propietarios, con cuotas extraordinarias' } },
++  { status, item: { id: 'asc', label: 'Ascensores averiados', line: 'terremoto', who: 'Copropiedad', amount: 90_000_000, sumInsured: infra ? 600_000_000 : 1_000_000_000, realValue: 1_000_000_000, deductible: { pct: 0.03, min: 15_000_000 }, uninsuredPayer: 'Los propietarios, con cuotas extraordinarias' } },
++  { status: hogar, item: { id: 'cont', label: 'Muebles, televisor y enseres de un apartamento', line: 'hogar', who: 'Familia propietaria', amount: 14_000_000, deductible: { pct: 0.03, min: 1_000_000 }, uninsuredPayer: 'La familia, con sus ahorros' } },
++];
++
++// ---------------- Protección personal ----------------
++export interface PersonalCover { id: string; label: string; monthly: number; mandatory?: string }
++export const PERSONAL_COVERS: PersonalCover[] = [
++  { id: 'eps', label: 'Salud: afiliación a EPS (sistema de salud)', monthly: 0, mandatory: 'Obligatoria (aporte según ingresos)' },
++  { id: 'arl', label: 'ARL (riesgos laborales)', monthly: 0, mandatory: 'Obligatoria para empleados (la paga el empleador)' },
++  { id: 'soat', label: 'SOAT de la moto', monthly: 0, mandatory: 'Obligatorio para circular' },
++  { id: 'vida', label: 'Seguro de vida', monthly: 45_000 },
++  { id: 'ap', label: 'Accidentes personales', monthly: 18_000 },
++  { id: 'hogar', label: 'Seguro de hogar (contenidos)', monthly: 30_000 },
++  { id: 'exequias', label: 'Exequias (microseguro)', monthly: 12_000 },
++  { id: 'salud', label: 'Salud complementaria (voluntaria)', monthly: 120_000 },
++];
++export interface LifeEvent { id: string; title: string; cost: number; coveredBy: string[]; note: string }
++export const LIFE_EVENTS: LifeEvent[] = [
++  { id: 'hosp', title: 'Hospitalización por una apendicitis', cost: 9_000_000, coveredBy: ['eps', 'salud'], note: 'La EPS cubre la atención; la salud complementaria mejora acceso y comodidades (cuotas moderadoras y copagos aparte).' },
++  { id: 'moto', title: 'Te caes en la moto y te fracturas una pierna', cost: 12_000_000, coveredBy: ['soat', 'ap'], note: 'El SOAT atiende la atención médica; accidentes personales te da un dinero adicional para tus gastos.' },
++  { id: 'robo', title: 'Roban el televisor y el computador de tu casa', cost: 5_500_000, coveredBy: ['hogar'], note: 'El seguro de hogar puede cubrir el hurto según la póliza (deducible y exclusiones).' },
++  { id: 'laboral', title: 'Accidente en el trabajo con 30 días de incapacidad', cost: 4_000_000, coveredBy: ['arl'], note: 'La ARL paga la atención y la incapacidad por accidente de trabajo.' },
++  { id: 'funeral', title: 'Fallece un familiar cercano', cost: 6_500_000, coveredBy: ['exequias', 'vida'], note: 'El microseguro exequial cubre los servicios funerarios; el de vida, a los beneficiarios.' },
++];
+diff --git a/src/game/content/missionClaims.ts b/src/game/content/missionClaims.ts
+new file mode 100644
+index 0000000..79c9730
+--- /dev/null
++++ b/src/game/content/missionClaims.ts
+@@ -0,0 +1,158 @@
++// Siniestros de las misiones: qué pasa si el peligro identificado se materializa. Valores ilustrativos.
++import type { LossItem } from '../claims';
++
++type Loss = LossItem & { fixed?: boolean };
++export interface MissionClaim {
++  title: string;
++  story: string;
++  /** zona de la misión que origina el siniestro (sus controles definen si hubo prevención) */
++  spotId: string;
++  /** reducción de la pérdida cuando el jugador propuso controles adecuados */
++  preventionCut: number;
++  /** efecto visual en el escenario */
++  fx: 'fuego' | 'polvo' | 'agua' | 'ninguno';
++  losses: Loss[];
++  lessons: string[];
++}
++
++const ded = (pct: number, min: number) => ({ pct, min });
++
++export const MISSION_CLAIMS: Record<string, MissionClaim> = {
++  hotel: {
++    title: 'Incendio en la cocina del hotel', spotId: 'h3', preventionCut: 0.75, fx: 'fuego',
++    story: 'Un sábado en la noche, la grasa acumulada en la campana se incendia mientras la freidora está encendida. El fuego daña la cocina, el humo llega al restaurante y el hotel debe cerrar el área por 20 días. Un cocinero sufre quemaduras.',
++    losses: [
++      { id: 'inc', label: 'Daños a la cocina, la campana y los equipos', line: 'incendio', who: 'Hotel', amount: 180_000_000, sumInsured: 120_000_000, realValue: 200_000_000, deductible: ded(0.05, 3_000_000), guarantee: { text: 'mantener extintores operativos e inspeccionados y limpiar periódicamente las campanas', met: false } },
++      { id: 'lc', label: 'Ingresos perdidos por el cierre del restaurante (20 días)', line: 'lucro-cesante', who: 'Hotel', amount: 95_000_000, deductible: ded(0, 0) },
++      { id: 'arl', label: 'Atención e incapacidad del cocinero quemado', line: 'arl', who: 'Trabajador', amount: 7_500_000, fixed: true },
++      { id: 'rce', label: 'Reclamaciones de huéspedes afectados por el humo', line: 'rce', who: 'Terceros (huéspedes)', amount: 22_000_000, deductible: ded(0.1, 2_000_000) },
++    ],
++    lessons: [
++      'Garantía: muchas pólizas exigen condiciones de seguridad (extintores, limpieza de campanas). Si no se cumplen, la aseguradora puede negar la indemnización.',
++      'Infraseguro: si el valor asegurado es menor que el valor real, la indemnización se reduce en la misma proporción. Actualiza los valores asegurados.',
++      'El lucro cesante cubre los ingresos perdidos mientras el negocio no opera, solo si se contrató.',
++    ],
++  },
++  mina: {
++    title: 'Derrumbe en la bocamina', spotId: 'm1', preventionCut: 0.85, fx: 'polvo',
++    story: 'Después de una noche de lluvias, cae parte del techo de la bocamina. Dos trabajadores quedan atrapados y son rescatados con lesiones; uno queda con incapacidad permanente parcial. La operación se suspende 45 días.',
++    losses: [
++      { id: 'arl', label: 'Atención, rehabilitación e incapacidades de los trabajadores', line: 'arl', who: 'Trabajadores', amount: 85_000_000, fixed: true },
++      { id: 'vg', label: 'Auxilio adicional pactado para los trabajadores (vida grupo)', line: 'vida-grupo', who: 'Trabajadores y familias', amount: 40_000_000 },
++      { id: 'rm', label: 'Daños a la excavadora y a la banda transportadora', line: 'rotura-maquinaria', who: 'Mina', amount: 160_000_000, deductible: ded(0.1, 10_000_000), exclusion: undefined },
++      { id: 'lc', label: 'Producción perdida durante la suspensión', line: 'lucro-cesante', who: 'Mina', amount: 320_000_000, deductible: ded(0, 0) },
++    ],
++    lessons: [
++      'La ARL es obligatoria: atiende a los trabajadores, pero el empleador también puede responder si hubo culpa por no aplicar el sostenimiento y la prevención.',
++      'La rotura de maquinaria suele cubrir daños accidentales internos; el daño por derrumbe depende de la póliza (todo riesgo o daños materiales).',
++    ],
++  },
++  construccion: {
++    title: 'Caída de altura y caída de objetos sobre el andén', spotId: 'c1', preventionCut: 0.9, fx: 'polvo',
++    story: 'Un trabajador cae desde el andamio sin barandas y, en el mismo evento, caen tablas sobre un peatón en el andén. La obra se detiene y el contratante revisa el cumplimiento del contrato.',
++    losses: [
++      { id: 'arl', label: 'Atención e incapacidad del trabajador', line: 'arl', who: 'Trabajador', amount: 60_000_000, fixed: true },
++      { id: 'rce', label: 'Lesiones del peatón y daños a un carro estacionado', line: 'rce', who: 'Terceros', amount: 75_000_000, deductible: ded(0.1, 5_000_000) },
++      { id: 'trc', label: 'Daños a la obra (andamio y estructura)', line: 'trc', who: 'Constructora', amount: 48_000_000, deductible: ded(0.1, 5_000_000) },
++      { id: 'cum', label: 'Multa por retraso en la entrega (incumplimiento del contrato)', line: 'cumplimiento', who: 'Contratante', amount: 90_000_000, exclusion: undefined },
++    ],
++    lessons: [
++      'El seguro de cumplimiento protege al contratante (no al constructor): si la aseguradora paga, puede recobrarle al constructor.',
++      'Sin protección contra caídas, además de la ARL, el empleador puede ser responsable por culpa patronal.',
++    ],
++  },
++  colegio: {
++    title: 'Accidente en el columpio', spotId: 'e1', preventionCut: 0.9, fx: 'ninguno',
++    story: 'Durante el recreo, la cadena oxidada del columpio se rompe y un estudiante de 9 años se fractura el brazo. La familia reclama al colegio.',
++    losses: [
++      { id: 'ap', label: 'Gastos médicos del estudiante no cubiertos por su EPS', line: 'accidentes-escolares', who: 'Estudiante y familia', amount: 6_500_000 },
++      { id: 'rce', label: 'Reclamación de la familia por perjuicios', line: 'rce', who: 'Familia del estudiante', amount: 30_000_000, deductible: ded(0.1, 2_000_000) },
++    ],
++    lessons: ['El seguro estudiantil complementa la atención de la EPS: cubre gastos y prestaciones según la póliza.', 'Si el accidente se debió a falta de mantenimiento, la familia puede reclamar al colegio: ahí actúa la RC.'],
++  },
++  transporte: {
++    title: 'Volcamiento del camión por frenos y llantas en mal estado', spotId: 't2', preventionCut: 0.85, fx: 'ninguno',
++    story: 'El camión que salió con llantas lisas y frenos pendientes de revisión se vuelca en una curva. El conductor resulta herido y la carga de un cliente se pierde.',
++    losses: [
++      { id: 'soat', label: 'Atención médica del conductor', line: 'soat', who: 'Conductor', amount: 12_000_000, uninsuredPayer: 'La ADRES atiende y luego cobra al propietario' },
++      { id: 'arl', label: 'Incapacidad del conductor (accidente de trabajo)', line: 'arl', who: 'Conductor', amount: 9_000_000, fixed: true },
++      { id: 'tm', label: 'Pérdida de la mercancía transportada', line: 'transporte-mercancias', who: 'Cliente / dueño de la carga', amount: 140_000_000, deductible: ded(0.1, 3_000_000), exclusion: undefined },
++      { id: 'autos', label: 'Daños al camión', line: 'autos', who: 'Empresa transportadora', amount: 70_000_000, deductible: ded(0.1, 3_000_000), guarantee: { text: 'mantener el vehículo en buen estado mecánico y con revisión técnico-mecánica vigente', met: false } },
++    ],
++    lessons: ['Circular con el vehículo en mal estado puede ser una exclusión o un incumplimiento de garantía en el seguro del vehículo.', 'La carga se protege con el seguro de transporte de mercancías; el SOAT solo cubre a las personas.'],
++  },
++  fabrica: {
++    title: 'Incendio en la bodega', spotId: 'f2', preventionCut: 0.8, fx: 'fuego',
++    story: 'El calentador eléctrico junto al cartón y los textiles inicia un incendio en la bodega. Se pierde el inventario y la producción se detiene un mes.',
++    losses: [
++      { id: 'inc', label: 'Inventario y estanterías destruidos', line: 'incendio', who: 'Fábrica', amount: 260_000_000, sumInsured: 260_000_000, realValue: 260_000_000, deductible: ded(0.05, 5_000_000) },
++      { id: 'lc', label: 'Utilidad perdida y gastos fijos durante un mes', line: 'lucro-cesante', who: 'Fábrica', amount: 180_000_000 },
++      { id: 'rce', label: 'Daños a la bodega vecina', line: 'rce', who: 'Vecino', amount: 55_000_000, deductible: ded(0.1, 3_000_000) },
++    ],
++    lessons: ['Asegurar por el valor real evita el infraseguro.', 'Sin lucro cesante, la empresa paga salarios y deudas sin ingresos mientras se recupera.'],
++  },
++  clinica: {
++    title: 'Caída de un paciente hospitalizado', spotId: 'k2', preventionCut: 0.85, fx: 'ninguno',
++    story: 'Un paciente adulto mayor cae de la cama sin barandas elevadas y sufre fractura de cadera. La familia presenta una reclamación por mala práctica.',
++    losses: [
++      { id: 'rcp', label: 'Reclamación de la familia por responsabilidad en la atención', line: 'rc-profesional', who: 'Paciente y familia', amount: 120_000_000, deductible: ded(0.1, 10_000_000) },
++      { id: 'rce', label: 'Gastos de defensa y conciliación', line: 'rce', who: 'Clínica', amount: 18_000_000, deductible: ded(0, 0) },
++    ],
++    lessons: ['La RC profesional responde por errores u omisiones en la atención, según la póliza.', 'Los protocolos de prevención de caídas son la primera barrera.'],
++  },
++  comercio: {
++    title: 'Hurto en la bodega', spotId: 'v5', preventionCut: 0.8, fx: 'ninguno',
++    story: 'De noche, entran por la puerta trasera sin cerradura de seguridad ni alarma y se llevan mercancía y equipos.',
++    losses: [
++      { id: 'sus', label: 'Mercancía y equipos hurtados', line: 'sustraccion', who: 'Comercio', amount: 38_000_000, deductible: ded(0.1, 1_500_000), guarantee: { text: 'tener cerraduras de seguridad y alarma operativa en los accesos', met: false } },
++      { id: 'ee', label: 'Computador de facturación robado', line: 'equipo-electronico', who: 'Comercio', amount: 4_500_000, deductible: ded(0.1, 500_000) },
++    ],
++    lessons: ['El seguro de sustracción suele exigir medidas de seguridad y huellas de violencia en el acceso.', 'Prevenir el hurto también evita la pérdida de clientes y datos.'],
++  },
++  calles: {
++    title: 'Peatón cae en la alcantarilla destapada', spotId: 'u1', preventionCut: 0.9, fx: 'ninguno',
++    story: 'Una señora cae en la alcantarilla sin tapa ni señalización y se fractura un tobillo.',
++    losses: [
++      { id: 'rce', label: 'Reclamación por lesiones y gastos', line: 'rce', who: 'Peatón', amount: 25_000_000, deductible: ded(0.1, 2_000_000) },
++      { id: 'ap', label: 'Gastos médicos complementarios de la peatona', line: 'accidentes-personales', who: 'Peatón', amount: 3_500_000 },
++    ],
++    lessons: ['La entidad responsable del espacio público puede responder con su RC.', 'Un seguro de accidentes personales propio ayuda a cualquier persona.'],
++  },
++  evento: {
++    title: 'Corto circuito en el evento', spotId: 'v2e', preventionCut: 0.85, fx: 'fuego',
++    story: 'El cableado expuesto de la planta eléctrica genera un corto circuito y un conato de incendio; varias personas se lesionan en la evacuación.',
++    losses: [
++      { id: 'rce', label: 'Lesiones de asistentes durante la evacuación', line: 'rce', who: 'Asistentes', amount: 45_000_000, deductible: ded(0.1, 3_000_000) },
++      { id: 'ap', label: 'Gastos médicos de los asistentes', line: 'accidentes-personales', who: 'Asistentes', amount: 8_000_000 },
++    ],
++    lessons: ['Los eventos masivos suelen requerir póliza de RC extracontractual exigida por la autoridad local.'],
++  },
++  rutaescolar: {
++    title: 'Accidente del vehículo informal de la ruta', spotId: 'r4', preventionCut: 0.9, fx: 'ninguno',
++    story: 'El vehículo informal que recogía estudiantes choca; tres niños resultan lesionados.',
++    losses: [
++      { id: 'soat', label: 'Atención médica de los niños', line: 'soat', who: 'Estudiantes', amount: 24_000_000, uninsuredPayer: 'La ADRES atiende y luego cobra al propietario' },
++      { id: 'rcp', label: 'Responsabilidad civil frente a los pasajeros', line: 'rc-transporte-pasajeros', who: 'Familias', amount: 90_000_000, deductible: ded(0.1, 5_000_000) },
++    ],
++    lessons: ['Las empresas habilitadas de transporte de pasajeros deben tener pólizas de RC contractual y extracontractual; los informales no.'],
++  },
++  recreo: {
++    title: 'El arco de fútbol se vuelca sobre un estudiante', spotId: 'ec2', preventionCut: 0.95, fx: 'ninguno',
++    story: 'Un estudiante se cuelga del travesaño y el arco sin anclar se le cae encima; sufre trauma en el tórax.',
++    losses: [
++      { id: 'ap', label: 'Gastos médicos y rehabilitación del estudiante', line: 'accidentes-escolares', who: 'Estudiante y familia', amount: 14_000_000 },
++      { id: 'rce', label: 'Reclamación de la familia al colegio', line: 'rce', who: 'Familia', amount: 60_000_000, deductible: ded(0.1, 3_000_000) },
++    ],
++    lessons: ['Anclar los arcos es una medida simple que evita accidentes graves.'],
++  },
++  informal: {
++    title: 'Atropellamiento de un reciclador', spotId: 'in2', preventionCut: 0.8, fx: 'ninguno',
++    story: 'Un carro atropella a un reciclador que iba por la calzada en contravía y sin reflectivos.',
++    losses: [
++      { id: 'soat', label: 'Atención médica del reciclador', line: 'soat', who: 'Reciclador', amount: 16_000_000, uninsuredPayer: 'La ADRES atiende y luego cobra al propietario del carro' },
++      { id: 'arl', label: 'Incapacidad del reciclador (si está afiliado a la ARL como independiente)', line: 'arl', who: 'Reciclador', amount: 2_400_000 },
++      { id: 'ap', label: 'Indemnización por accidentes personales (microseguro de la asociación)', line: 'accidentes-personales', who: 'Reciclador', amount: 5_000_000 },
++    ],
++    lessons: ['El SOAT del carro atiende al reciclador, pero sus ingresos durante la incapacidad dependen de que esté afiliado a la ARL.', 'Los microseguros de accidentes personales de bajo costo, contratados en grupo por la asociación, son una protección accesible.'],
++  },
++};
+diff --git a/src/game/store.ts b/src/game/store.ts
+index c520938..e9c62cd 100644
+--- a/src/game/store.ts
++++ b/src/game/store.ts
+@@ -4,6 +4,7 @@ import type {
+   Finding, MissionProgress, Profile, SceneId, SectorDef, SectorId, Settings, VisitRecord,
+ } from './types';
+ import { SPECIAL_SCENES } from './types';
++import type { AccidentStep } from './content/accident';
+ import { SECTOR_META, META_BY_ID, loadSector, getLoadedSector } from './content/sectors';
+ import { STREET_BY_ID, STREET_META } from './content/street';
+ import { scoreMission, xpForMission, PASS_SCORE } from './scoring';
+@@ -16,7 +17,8 @@ export type Screen = 'menu' | 'create' | 'game' | 'textmode';
+ export type Panel =
+   | 'map' | 'inventory' | 'pause' | 'settings' | 'insurance' | 'risks' | 'missions'
+   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
+-  | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest';
++  | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
++  | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso';
+ 
+ export interface DialogState {
+   speaker: string;
+@@ -34,6 +36,8 @@ export const BADGES = {
+   experto: 'Experto en Prevención',
+   consultor: 'Consultor de Protección Integral',
+   conductor: 'Conductor Responsable',
++  siniestros: 'Gestor de Siniestros',
++  asesor: 'Asesor Integral',
+ };
+ 
+ interface Persisted {
+@@ -51,6 +55,8 @@ interface Persisted {
+ 
+ export interface DriveState {
+   soat: boolean;
++  /** el SOAT se compró a un vendedor informal: es falso y no aparece en el RUNT */
++  soatFake?: boolean;
+   autoPolicy: boolean | null;
+   lesson: 'none' | 'active' | 'done';
+   step: LessonStep;
+@@ -79,6 +85,12 @@ interface Runtime {
+   metroStation: string;
+   metroArrival: boolean;
+   metroRide: { from: string; to: string } | null;
++  /** siniestro vial en la vía pública: paso actual del procedimiento */
++  accidentStep: AccidentStep;
++  /** siniestro de misión que se está simulando */
++  claimSector: string | null;
++  /** simulacro de sismo en curso */
++  quake: 'none' | 'shaking' | 'evacuar' | 'done';
+   officeReturn: { x: number; z: number; yaw: number } | null;
+   /** título grande de misión (inicio / superada) que se desvanece solo */
+   banner: { id: number; title: string; subtitle?: string; kind: 'start' | 'passed' | 'retry' | 'info' } | null;
+@@ -191,6 +203,9 @@ export const useGame = create<GameState>()(
+       metroStation: 'vivir',
+       metroArrival: false,
+       metroRide: null,
++      accidentStep: 'llegar',
++      claimSector: null,
++      quake: 'none',
+       officeReturn: null,
+       banner: null,
+       objective: null,
+diff --git a/src/game/world.ts b/src/game/world.ts
+index 9e166fc..6db5e2c 100644
+--- a/src/game/world.ts
++++ b/src/game/world.ts
+@@ -44,6 +44,10 @@ export const world = {
+   /** trazado de la carretera (lo publica la escena de carretera) */
+   /** escena cinemática (viaje en metro): el jugador no se controla ni mueve la cámara */
+   cutscene: false,
++  /** segundos restantes de movimiento sísmico (sacude la cámara) */
++  shake: 0,
++  /** siniestro en curso en el escenario (efecto visual) */
++  incident: null as null | { x: number; z: number; fx: 'fuego' | 'polvo' | 'agua' | 'ninguno' },
+   /** límite de velocidad vigente donde está el vehículo */
+   limit: 50,
+   highway: null as null | { pts: [number, number][]; tan: [number, number][]; limit: number[]; noPass: boolean[]; retenIdx: number; exitIdx: number },
+diff --git a/src/scene/City.tsx b/src/scene/City.tsx
+index cacae52..3d80a61 100644
+--- a/src/scene/City.tsx
++++ b/src/scene/City.tsx
+@@ -27,6 +27,8 @@ import { sfx, setSirenLevel } from '../game/audio';
+ import { Vehicle, spinWheels, type VehicleKind } from './vehicles';
+ import { CityDrive, OFFICE_RECT, InsurerDoors } from './cityDrive';
+ import { RealTrees } from './realTrees';
++import { AccidentScene, QuakeDirector } from './accidentScene';
++import { ACCIDENT } from '../game/content/accident';
+ import { SchoolYard, schoolyardColliders, Metro, metroColliders, Vendors, vendorColliders, Recyclers, MallDoor } from './cityExtras';
+ import { ShopRows, shopUnits, shopRects, Mall, MALL, GlassTower, Crowd, type TowerDef } from './cityLife';
+ import { INTERSECTIONS, signalState } from '../game/driving';
+@@ -90,6 +92,7 @@ export default function City() {
+     box(0, 19, 4.2, 4.2); // fuente
+     box(-8.2, 14.2, 2.1, 0.8); // tótem con el logo
+     [...schoolyardColliders(), ...metroColliders(), ...vendorColliders()].forEach((r) => cols.push(r));
++    box(ACCIDENT.car[0], ACCIDENT.car[1], 4.4, 2.6); box(ACCIDENT.moto[0], ACCIDENT.moto[1], 1.8, 1.2); // siniestro vial
+     shopRects(shops).forEach((r) => cols.push(r));
+     cols.push({ x0: MALL.x - MALL.w / 2, x1: MALL.x + MALL.w / 2, z0: MALL.z - MALL.d / 2, z1: MALL.z + MALL.d / 2 });
+     TOWERS.forEach((t) => box(t.x, t.z, t.w + 0.6, t.d + 0.6));
+@@ -128,6 +131,8 @@ export default function City() {
+       <CityDrive />
+       <SchoolYard kids={quality === 'baja' ? 3 : quality === 'media' ? 6 : 10} />
+       <Metro />
++      <AccidentScene />
++      <QuakeDirector />
+       <MallDoor />
+       <Vendors />
+       <Recyclers />
+diff --git a/src/scene/GameCanvas.tsx b/src/scene/GameCanvas.tsx
+index 93c26cd..b1e0fe6 100644
+--- a/src/scene/GameCanvas.tsx
++++ b/src/scene/GameCanvas.tsx
+@@ -11,6 +11,7 @@ import Interior from './Interior';
+ import Highway from './Highway';
+ import InsuranceOffice from './InsuranceOffice';
+ import MetroScene from './MetroScene';
++import { IncidentFX } from './incidentFx';
+ import MallInterior from './MallInterior';
+ import { PlayerCar } from './PlayerCar';
+ import { ObjectiveBeacon } from './Objective';
+@@ -48,6 +49,7 @@ function SceneSwitch() {
+       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
+       <Player />
+       <ObjectiveBeacon />
++      <IncidentFX />
+     </>
+   );
+ }
+diff --git a/src/scene/HQ.tsx b/src/scene/HQ.tsx
+index e963ef5..00f6b23 100644
+--- a/src/scene/HQ.tsx
++++ b/src/scene/HQ.tsx
+@@ -142,6 +142,13 @@ export default function HQ() {
+       <LogoWall />
+       <ReceptionDesk />
+       {[-1.6, 0, 1.6].map((x) => <PendantLamp key={x} p={[x, H, -5]} len={1.05} />)}
++      <Npc id="npc-asesor-senior" x={4.6} z={-5.4} face={-0.4} name="Hernán Ruiz" role="Asesor senior · Vivir Seguros" shirt="#ffffff"
++        marker={{ symbol: '$', color: BRAND.green }}
++        look={{ body: 'm', outfit: 'asesor', shirt: '#ffffff', jacket: '#263238', pants: '#263238', hair: '#9e9e9e', skin: '#c68e6a', badge: true, beard: true }}
++        onTalk={() => useGame.getState().say({ speaker: 'Hernán Ruiz', role: 'Asesor senior · Vivir Seguros', lines: [
++          'Hola, soy Hernán. En Vivir Seguros somos intermediarios: escuchamos al cliente, analizamos sus riesgos y le ayudamos a elegir entre varias aseguradoras.',
++          'Hoy tenemos cinco clientes esperando: una familia, una tienda, un transportador, una copropiedad y una asociación de recicladores. ¿Me ayudas a asesorarlos?',
++        ], onDone: () => useGame.getState().openPanel('agencia') })} />
+       <Npc id="viva" x={VIVA_POS[0]} z={VIVA_POS[1]} name="VIVA" role="Tu guía de prevención" shirt="#ffffff" marker={{ symbol: '★', color: BRAND.green }} onTalk={vivaTalk} face={0}
+         look={VIVA_LOOK} />
+ 
+diff --git a/src/scene/Objective.tsx b/src/scene/Objective.tsx
+index 8edc837..5b5c96e 100644
+--- a/src/scene/Objective.tsx
++++ b/src/scene/Objective.tsx
+@@ -7,6 +7,8 @@ import { world } from '../game/world';
+ import { STREET_MISSIONS } from '../game/content/street';
+ import { SECTOR_META } from '../game/content/sectors';
+ import { CITY_EXIT } from '../game/driving';
++import { ACCIDENT } from '../game/content/accident';
++import { MEETING_POINT } from './accidentScene';
+ 
+ function nearestOf(ids: string[]): { x: number; z: number } | null {
+   let best: { x: number; z: number } | null = null, bd = Infinity;
+@@ -49,6 +51,15 @@ export function computeObjective() {
+     const t = nearestOf(['hq-exit']);
+     if (t) obj = { ...t, label: 'Sal a la ciudad' };
+   }
++  if (scene === 'city') {
++    const q = st.quake;
++    if (q === 'evacuar') obj = { x: MEETING_POINT[0], z: MEETING_POINT[1], label: 'Punto de encuentro' };
++    const a = st.accidentStep;
++    if (a !== 'llegar' && a !== 'fin' && q !== 'evacuar') {
++      const target: Record<string, [number, number]> = { asegurar: [ACCIDENT.car[0] - 2.6, ACCIDENT.car[1]], heridos: ACCIDENT.victim, llamar: ACCIDENT.victim, ambulancia: [ACCIDENT.victim[0] + 0.6, ACCIDENT.victim[1] - 1.6], agente: [ACCIDENT.car[0] - 4, ACCIDENT.driver[1]], aviso: ACCIDENT.driver, liquidacion: ACCIDENT.driver };
++      const t = target[a]; if (t) obj = { x: t[0], z: t[1], label: 'Siniestro vial' };
++    }
++  }
+   const lesson = lessonTarget();
+   if (lesson !== undefined) obj = lesson;
+   world.objective = obj;
+diff --git a/src/scene/Player.tsx b/src/scene/Player.tsx
+index 57e0317..9916477 100644
+--- a/src/scene/Player.tsx
++++ b/src/scene/Player.tsx
+@@ -164,6 +164,11 @@ export function Player() {
+     camPos.lerp(desired, k);
+     lookPos.lerp(desiredLook, reduced ? 1 : 1 - Math.exp(-dt * (focus ? 3.5 : 14)));
+     camera.position.copy(camPos);
++    if (world.shake > 0) {
++      world.shake = Math.max(0, world.shake - dt);
++      const a = Math.min(1, world.shake / 2) * 0.22;
++      camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; camera.position.z += (Math.random() - 0.5) * a;
++    }
+     camera.lookAt(lookPos);
+ 
+     // detección de interacción cercana
+diff --git a/src/scene/accidentScene.tsx b/src/scene/accidentScene.tsx
+new file mode 100644
+index 0000000..91dbc4a
+--- /dev/null
++++ b/src/scene/accidentScene.tsx
+@@ -0,0 +1,170 @@
++// Siniestro vial en la vía pública (escena en la ciudad): choque carro–motociclista con todo el
++// procedimiento en el sitio: asegurar la escena, verificar heridos, llamar al 123, ambulancia (SOAT),
++// agente de tránsito (IPAT y alcoholemia) y aviso a la aseguradora (seguro de autos).
++import { useEffect, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import * as THREE from 'three';
++import { Npc, useInteractable, Marker } from './common';
++import { Prop, Puff } from './props';
++import { Vehicle } from './vehicles';
++import { Human, type HumanHandle } from './Human';
++import { GEO, Label } from './kit';
++import { MAT } from './furniture';
++import { useGame } from '../game/store';
++import { world } from '../game/world';
++import { sfx, setSirenLevel } from '../game/audio';
++import { ACCIDENT, STEP_INFO, type AccidentStep } from '../game/content/accident';
++
++const [CX, CZ] = ACCIDENT.car;
++const LANE_Z = -33.1;
++
++export function setAccidentStep(step: AccidentStep) {
++  useGame.setState({ accidentStep: step });
++  const info = STEP_INFO[step];
++  if (step !== 'fin') useGame.getState().setObjective(`${info.title}: ${info.text}`);
++  else useGame.getState().setObjective(null);
++  if (info.insurance) useGame.getState().showBanner('EL SEGURO EMPIEZA A ACTUAR', step === 'ambulancia' ? 'SOAT: atención de la víctima' : 'Seguro de autos: aviso del siniestro', 'info');
++}
++
++/** Vehículo que llega a la escena con sirena y se estaciona junto al andén. */
++function Arriving({ kind, fromX, toX, active, onArrive }: { kind: 'ambulancia' | 'transito'; fromX: number; toX: number; active: boolean; onArrive: () => void }) {
++  const g = useRef<THREE.Group>(null!);
++  const st = useRef({ x: fromX, done: false });
++  useEffect(() => { if (active) { st.current.x = fromX; st.current.done = false; } }, [active, fromX]);
++  useFrame((_, rawDt) => {
++    if (!g.current) return;
++    const dt = Math.min(rawDt, 0.1);
++    const o = st.current;
++    g.current.visible = active;
++    if (!active) return;
++    if (!o.done) {
++      const dir = Math.sign(toX - o.x);
++      const dist = Math.abs(toX - o.x);
++      o.x += dir * Math.min(dist, Math.max(2, Math.min(14, dist * 0.8)) * dt);
++      if (Math.abs(toX - o.x) < 0.05) { o.done = true; onArrive(); }
++    }
++    g.current.position.set(o.x, 0, LANE_Z);
++    g.current.rotation.y = toX > fromX ? Math.PI / 2 : -Math.PI / 2;
++    if (kind === 'ambulancia') setSirenLevel(o.done ? 0 : 0.35);
++  });
++  return <group ref={g} userData={{ noBatch: true }} visible={false}><Vehicle kind={kind} flashing /></group>;
++}
++
++function Victim() {
++  const h = useRef<HumanHandle>(null);
++  useEffect(() => { h.current?.setAction('none'); }, []);
++  return (
++    <group position={[ACCIDENT.victim[0], 0.22, ACCIDENT.victim[1]]} rotation={[-Math.PI / 2, 0, 0.6]} userData={{ noBatch: true }}>
++      <Human ref={h} look={{ body: 'm', outfit: 'casual', shirt: '#d32f2f', pants: '#263238', hair: '#121212', skin: '#a86f4c', helmet: false }} seed={3} />
++    </group>
++  );
++}
++
++export function AccidentScene() {
++  const step = useGame((s) => s.accidentStep);
++  const say = useGame((s) => s.say);
++  const openPanel = useGame((s) => s.openPanel);
++  const idx = ['llegar', 'asegurar', 'heridos', 'llamar', 'ambulancia', 'agente', 'aviso', 'liquidacion', 'fin'].indexOf(step);
++  const blink = useRef<THREE.Group>(null!);
++  useFrame((st) => { if (blink.current) blink.current.visible = idx >= 2 && Math.floor(st.clock.elapsedTime * 2.5) % 2 === 0; });
++  useEffect(() => () => setSirenLevel(0), []);
++
++  // interacciones del procedimiento
++  useInteractable(step === 'asegurar' ? {
++    id: 'acc-baul', x: CX - 2.6, z: CZ - 0.2, r: 2.4, label: 'Encender luces de parqueo y poner triángulos', kind: 'station', mapColor: '#d32f2f',
++    action: () => { sfx('tick'); useGame.getState().toast('Escena señalizada: luces de parqueo y triángulos a 30 m', 'ok'); setAccidentStep('heridos'); },
++  } : null, [step]);
++  useInteractable(step === 'heridos' ? {
++    id: 'acc-victima', x: ACCIDENT.victim[0], z: ACCIDENT.victim[1] - 1.4, r: 2.4, label: 'Revisar al motociclista (sin moverlo)', kind: 'station', mapColor: '#d32f2f',
++    action: () => openPanel('accHeridos'),
++  } : null, [step]);
++
++  const driverTalk = () => {
++    const st = useGame.getState().accidentStep;
++    if (st === 'llegar') {
++      say({ speaker: 'Don Ramiro Peña', role: 'Conductor involucrado · cliente de Vivir Seguros', lines: [
++        '¡Ayúdeme, por favor! Iba despacio, el motociclista se metió por la derecha y no alcancé a frenar.',
++        'Está en el piso y se queja de la pierna. ¿Qué hago? ¿Muevo el carro?',
++      ], onDone: () => setAccidentStep('asegurar') });
++      return;
++    }
++    if (st === 'aviso') { openPanel('accAviso'); return; }
++    if (st === 'liquidacion') { openPanel('siniestroVial'); return; }
++    if (st === 'fin') { say({ speaker: 'Don Ramiro Peña', role: 'Conductor', lines: ['Gracias por ayudarme. Ya entendí: primero la vida, luego la autoridad y después el seguro.'] }); return; }
++    say({ speaker: 'Don Ramiro Peña', role: 'Conductor', lines: [STEP_INFO[st].text] });
++  };
++
++  return (
++    <group>
++      {/* vehículos y víctima */}
++      <group position={[CX, 0, CZ]} rotation={[0, Math.PI / 2 + 0.28, 0]} userData={{ noBatch: true }}>
++        <Vehicle kind="sedan" color="#90a4ae" />
++        <group ref={blink}>{[-0.8, 0.8].map((x) => [2.2, -2.2].map((z) => <mesh key={x + ',' + z} position={[x, 0.75, z]}><sphereGeometry args={[0.1, 8, 6]} /><meshBasicMaterial color="#ffab00" /></mesh>))}</group>
++      </group>
++      <group position={[ACCIDENT.moto[0], 0.2, ACCIDENT.moto[1]]} rotation={[0, 0.9, Math.PI / 2.3]}><Prop def={{ type: 'motorbike', x: 0, z: 0 }} /></group>
++      <mesh geometry={GEO.box} material={MAT.std('#f9c400', 0.5)} position={[ACCIDENT.moto[0] + 1.6, 0.25, ACCIDENT.moto[1] - 0.5]} scale={[0.5, 0.35, 0.45]} castShadow />
++      <Label text="DOMICILIOS" p={[ACCIDENT.moto[0] + 1.6, 0.27, ACCIDENT.moto[1] - 0.27]} w={0.45} h={0.14} bg="#f9c400" fg="#111" />
++      {[0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} geometry={GEO.box} material={MAT.glass('#cfe3ea', 0.6)} position={[CX + 2.4 + i * 0.25, 0.02, CZ + 0.6 - (i % 3) * 0.3]} rotation={[0, i, 0]} scale={[0.12, 0.01, 0.08]} />)}
++      <Victim />
++      {idx >= 2 && [CX - 9, CX - 16].map((x) => <group key={x} position={[x, 0, LANE_Z + 0.4]}><Prop def={{ type: 'cone', x: 0, z: 0 }} /></group>)}
++      {idx >= 2 && <group position={[CX + 1.8, 0.7, CZ]}><Puff color="#cfcfcf" spread={0.4} rise={1.2} /></group>}
++      <Npc id="npc-acc-conductor" x={ACCIDENT.driver[0]} z={ACCIDENT.driver[1]} face={0.3} name="Don Ramiro Peña" role="Conductor involucrado" shirt="#455a64"
++        look={{ body: 'm', outfit: 'casual', shirt: '#455a64', pants: '#3e2723', hair: '#9e9e9e', skin: '#c68e6a', beard: true }}
++        marker={step === 'llegar' || step === 'aviso' || step === 'liquidacion' ? { symbol: '!', color: '#d32f2f' } : undefined} onTalk={driverTalk} />
++      {/* ambulancia y paramédico */}
++      <Arriving kind="ambulancia" fromX={-70} toX={CX + 10} active={idx >= 4} onArrive={() => { sfx('door'); useGame.getState().showHelp('Llegó la ambulancia: habla con el paramédico.'); }} />
++      {idx >= 4 && <Npc id="npc-acc-paramedico" x={ACCIDENT.victim[0] + 0.6} z={ACCIDENT.victim[1] - 1.6} face={Math.PI} name="Paramédica Johana" role="Atención prehospitalaria" shirt="#d32f2f"
++        look={{ body: 'f', outfit: 'trabajo', shirt: '#ffffff', pants: '#c62828', vest: false, hairStyle: 'recogido', hair: '#2b1d14', skin: '#d9a77f', badge: true }}
++        marker={step === 'ambulancia' ? { symbol: '+', color: '#d32f2f' } : undefined}
++        onTalk={() => { if (useGame.getState().accidentStep === 'ambulancia') openPanel('accSoat'); else say({ speaker: 'Paramédica Johana', role: 'Atención prehospitalaria', lines: ['Lo estabilizamos y lo llevamos a la clínica. La atención se cobra al SOAT del vehículo.'] }); }} />}
++      {/* agente de tránsito */}
++      <Arriving kind="transito" fromX={95} toX={CX - 6} active={idx >= 5} onArrive={() => { sfx('door'); useGame.getState().showHelp('Llegó el agente de tránsito: habla con él.'); }} />
++      {idx >= 5 && <Npc id="npc-acc-agente" x={CX - 4} z={ACCIDENT.driver[1] + 0.2} face={0} name="Agente Mosquera" role="Agente de tránsito" shirt="#2e5e3a"
++        look={{ body: 'm', outfit: 'trabajo', shirt: '#2e5e3a', pants: '#263238', vest: true, hair: '#121212', skin: '#8d5a3b', badge: true }}
++        marker={step === 'agente' ? { symbol: '!', color: '#2e7d32' } : undefined}
++        onTalk={() => {
++          if (useGame.getState().accidentStep !== 'agente') { say({ speaker: 'Agente Mosquera', role: 'Agente de tránsito', lines: ['El informe quedó levantado. Con él, la aseguradora puede tramitar la reclamación.'] }); return; }
++          say({ speaker: 'Agente Mosquera', role: 'Agente de tránsito', lines: [
++            'Buenas. Como hay un lesionado, no es un choque simple: los vehículos se quedan donde están hasta terminar el informe.',
++            'Voy a levantar el Informe Policial de Accidente de Tránsito (IPAT) y a hacer la prueba de alcoholemia a los conductores.',
++            'Documentos, por favor: licencia de conducción, licencia de tránsito y SOAT. Verifico en el RUNT que el SOAT esté vigente.',
++            'Si el SOAT estuviera vencido o fuera falso, el vehículo se inmoviliza y la víctima igual se atiende: la ADRES paga y luego cobra al propietario.',
++          ], onDone: () => setAccidentStep('aviso') });
++        }} />}
++      {step !== 'fin' && step !== 'llegar' && <Marker x={CX} z={CZ} y={3.2} symbol="⚠" color="#d32f2f" range={60} always />}
++      {step === 'llegar' && <Marker x={CX} z={CZ} y={3.2} symbol="⚠" color="#d32f2f" range={80} always />}
++    </group>
++  );
++}
++
++// ---------------- Simulacro de sismo en la ciudad ----------------
++export const MEETING_POINT: [number, number] = [-5, 22.5];
++export function startQuake() {
++  useGame.setState({ quake: 'shaking', panel: null });
++  world.shake = 9;
++  sfx('error');
++  useGame.getState().showBanner('¡SISMO!', 'Agáchate, cúbrete y sujétate', 'info');
++  useGame.getState().showHelp('Durante el temblor: agáchate, cúbrete y sujétate. Aléjate de ventanas y fachadas. Cuando termine, evacúa al punto de encuentro.');
++}
++export function QuakeDirector() {
++  const quake = useGame((s) => s.quake);
++  useFrame(() => {
++    const st = useGame.getState();
++    if (st.quake === 'shaking') {
++      world.incident = { x: 10, z: 3, fx: 'polvo' };
++      if (world.shake <= 0) {
++        useGame.setState({ quake: 'evacuar' });
++        world.incident = null;
++        st.setObjective('Evacúa con calma al PUNTO DE ENCUENTRO frente al Centro Vivir Seguros (sigue la baliza).');
++      }
++    } else if (st.quake === 'evacuar' && !st.panel && Math.hypot(world.player.x - MEETING_POINT[0], world.player.z - MEETING_POINT[1]) < 4) {
++      st.openPanel('sismo');
++    }
++  });
++  return quake === 'evacuar' ? (
++    <group>
++      <Marker x={MEETING_POINT[0]} z={MEETING_POINT[1]} y={3} symbol="⛑" color="#2e7d32" range={200} always />
++      <Label text="PUNTO DE ENCUENTRO" p={[MEETING_POINT[0], 2.2, MEETING_POINT[1] - 0.8]} w={2.4} h={0.4} bg="#2e7d32" fg="#fff" both />
++    </group>
++  ) : null;
++}
+diff --git a/src/scene/cityDrive.tsx b/src/scene/cityDrive.tsx
+index 9e33329..500e498 100644
+--- a/src/scene/cityDrive.tsx
++++ b/src/scene/cityDrive.tsx
+@@ -63,6 +63,9 @@ export function CityDrive() {
+         look={{ body: 'm', outfit: 'casual', shirt: '#ef6c00', pants: '#263238', hair: '#2b1d14', skin: '#c68e6a', badge: true }} />
+       <SignalHeads />
+       <StopSigns />
++      <Npc id="npc-soat-pirata" x={9.5} z={37.8} face={Math.PI} name="Vendedor callejero" role="Ofrece “SOAT barato”" shirt="#795548"
++        look={{ body: 'm', outfit: 'casual', shirt: '#795548', pants: '#37474f', hair: '#121212', skin: '#a86f4c', hairStyle: 'rapado' }}
++        onTalk={soatPirata} />
+       <RoadSign x={25} z={36.4} yaw={-Math.PI / 2} kind="limit" text="50" />
+       <RoadSign x={-26} z={-40} yaw={Math.PI} kind="warn" text={'ZONA\nESCOLAR\n30'} />
+       <RoadSign x={-34} z={40} yaw={0} kind="warn" text={'ZONA\nESCOLAR\n30'} />
+@@ -190,3 +193,27 @@ function InsurerDoor({ u }: { u: ShopUnit }) {
+   }, []);
+   return null;
+ }
++
++/** Vendedor de SOAT falso: enseña a comprar solo en canales autorizados y verificar en el RUNT. */
++function soatPirata() {
++  const st = useGame.getState();
++  st.say({
++    speaker: 'Vendedor callejero', role: 'Ofrece “SOAT barato”',
++    lines: ['Pssst… ¿necesita SOAT? Se lo vendo a mitad de precio, sin filas ni papeles. Se lo entrego impreso ya mismo.'],
++    choices: [
++      { text: 'Comprar el “SOAT barato”', action: () => {
++        useGame.setState({ dialog: null });
++        useGame.getState().setDrive({ soat: true, soatFake: true });
++        useGame.getState().toast('Compraste un documento a un vendedor informal…', 'warn');
++        useGame.getState().showHelp('¿Seguro que es válido? El SOAT solo se compra en aseguradoras y canales autorizados, y siempre se verifica en el RUNT con la placa.');
++      } },
++      { text: 'No, gracias: lo compro en una aseguradora y lo verifico en el RUNT', action: () => {
++        useGame.setState({ dialog: null });
++        useGame.getState().say({ speaker: 'Explorador', role: 'Tú', lines: [
++          'Un SOAT falso no tiene cobertura: si hay un accidente, la víctima la atiende la ADRES y luego le cobran todo al propietario.',
++          'Además es conducir sin SOAT (multa e inmovilización) y usar un documento falso puede ser un delito. La tarifa del SOAT es regulada: si es “muy barato”, desconfía.',
++        ] });
++      } },
++    ],
++  });
++}
+diff --git a/src/scene/incidentFx.tsx b/src/scene/incidentFx.tsx
+new file mode 100644
+index 0000000..559b5eb
+--- /dev/null
++++ b/src/scene/incidentFx.tsx
+@@ -0,0 +1,48 @@
++// Efectos visuales de siniestros en el escenario: fuego con humo, polvo de derrumbe o agua.
++import { useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import * as THREE from 'three';
++import { world } from '../game/world';
++
++const N = 26;
++export function IncidentFX() {
++  const g = useRef<THREE.Group>(null!);
++  const flames = useRef<THREE.Mesh[]>([]);
++  const smoke = useRef<THREE.Mesh[]>([]);
++  const light = useRef<THREE.PointLight>(null!);
++  const seeds = useMemo(() => Array.from({ length: N }, (_, i) => ({ a: (i * 2.399) % (Math.PI * 2), r: 0.2 + ((i * 37) % 10) / 14, s: 0.5 + ((i * 13) % 10) / 12, o: i / N })), []);
++  const fireMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ff7a1a', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }), []);
++  const smokeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3d3d3d', transparent: true, opacity: 0.45, depthWrite: false }), []);
++  const dustMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b9a789', transparent: true, opacity: 0.5, depthWrite: false }), []);
++  useFrame((st) => {
++    const inc = world.incident;
++    g.current.visible = !!inc && inc.fx !== 'ninguno';
++    if (!inc || inc.fx === 'ninguno') return;
++    g.current.position.set(inc.x, world.groundY(inc.x, inc.z), inc.z);
++    const t = st.clock.elapsedTime;
++    const fire = inc.fx === 'fuego';
++    flames.current.forEach((m, i) => {
++      m.visible = fire;
++      const k = (t * 1.6 + seeds[i].o) % 1;
++      m.position.set(Math.cos(seeds[i].a) * seeds[i].r * (1 - k), k * 1.6, Math.sin(seeds[i].a) * seeds[i].r * (1 - k));
++      const sc = (1 - k) * 0.55 * seeds[i].s;
++      m.scale.set(sc, sc * 1.8, sc);
++    });
++    smoke.current.forEach((m, i) => {
++      const k = (t * 0.35 + seeds[i].o) % 1;
++      m.material = fire ? smokeMat : dustMat;
++      m.position.set(Math.cos(seeds[i].a) * (0.3 + k * 1.6), 1 + k * (fire ? 4.5 : 2), Math.sin(seeds[i].a) * (0.3 + k * 1.6));
++      const sc = 0.4 + k * (fire ? 1.6 : 1.2);
++      m.scale.setScalar(sc);
++    });
++    smokeMat.opacity = 0.45; dustMat.opacity = 0.5;
++    light.current.intensity = fire ? 18 + Math.sin(t * 23) * 5 + Math.sin(t * 7) * 3 : 0;
++  });
++  return (
++    <group ref={g} visible={false} userData={{ noBatch: true }}>
++      {seeds.map((_, i) => <mesh key={'f' + i} ref={(m) => { if (m) flames.current[i] = m; }} material={fireMat}><coneGeometry args={[0.5, 1, 7]} /></mesh>)}
++      {seeds.slice(0, 14).map((_, i) => <mesh key={'s' + i} ref={(m) => { if (m) smoke.current[i] = m; }} material={smokeMat}><sphereGeometry args={[0.6, 8, 6]} /></mesh>)}
++      <pointLight ref={light} position={[0, 1.2, 0]} color="#ff8a3d" distance={12} intensity={0} />
++    </group>
++  );
++}
+diff --git a/src/scene/props.tsx b/src/scene/props.tsx
+index 6901aa8..6dfb635 100644
+--- a/src/scene/props.tsx
++++ b/src/scene/props.tsx
+@@ -70,7 +70,7 @@ function Drip() {
+   return <mesh ref={ref} geometry={DRIP_GEO} material={mat('#5aa9e6')} userData={{ noBatch: true }} />;
+ }
+ 
+-function Puff({ color = '#d8cbb0', spread = 1.2, rise = 1.5 }: { color?: string; spread?: number; rise?: number }) {
++export function Puff({ color = '#d8cbb0', spread = 1.2, rise = 1.5 }: { color?: string; spread?: number; rise?: number }) {
+   const g = useRef<THREE.Group>(null!);
+   useFrame(({ clock }) => {
+     g.current.children.forEach((ch, i) => {
+diff --git a/src/styles.css b/src/styles.css
+index 1bfc804..8db4342 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -383,3 +383,26 @@ kbd { background: rgba(255, 255, 255, 0.16); color: inherit; border: 1px solid r
+ .ridehud small { opacity: 0.75; }
+ .map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.85em; }
+ .map-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
++/* ---------- Siniestros ---------- */
++.timeline { display: grid; gap: 8px; margin: 10px 0; border-left: 3px solid #c8e6c9; padding-left: 12px; }
++.tl-item { display: grid; gap: 2px; }
++.tl-item b { color: #2e7d32; }
++.tl-item.now b { color: #d32f2f; }
++.tl-item.now { background: rgba(211, 47, 47, 0.06); border-radius: 8px; padding: 6px 8px; }
++.steps-list { display: grid; gap: 6px; padding-left: 20px; }
++.sel-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 8px 0; font-size: 0.92em; }
++.sel-row select { padding: 4px 6px; border-radius: 6px; }
++table.settle td { vertical-align: top; text-align: left; }
++table.settle td.num, table.settle .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
++table.settle tr.cov td:nth-child(4) { color: #1b5e20; font-weight: 700; }
++table.settle tr.nocov td:nth-child(4) { color: #b71c1c; }
++table.settle .reason { opacity: 0.85; margin-top: 2px; }
++table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
++.ok-text { color: #1b5e20; }
++.btn.danger { background: #c62828; color: #fff; border-color: #c62828; }
++.pick-chips .chip { cursor: pointer; display: inline-flex; gap: 5px; align-items: center; padding: 5px 10px; }
++.pick-chips .chip.on { background: rgba(0, 131, 48, 0.22); }
++.pick-chips .chip.req { outline: 2px solid #2e7d32; }
++.pick-chips .chip.rec { outline: 2px dashed #2e7d32; }
++.pick-chips .chip.no { opacity: 0.6; }
++.cover-list { display: grid; gap: 6px; margin: 8px 0; }
+diff --git a/src/ui/ClaimsUI.tsx b/src/ui/ClaimsUI.tsx
+new file mode 100644
+index 0000000..698dea2
+--- /dev/null
++++ b/src/ui/ClaimsUI.tsx
+@@ -0,0 +1,319 @@
++// Interfaz de siniestros: procedimiento del accidente de tránsito, liquidación comparativa (al día,
++// vencido, sin seguro), siniestros de las misiones, simulacro de sismo, agencia y protección personal.
++import { useEffect, useMemo, useState } from 'react';
++import { world } from '../game/world';
++import { Modal, closePanel } from './common';
++import { useGame, BADGES } from '../game/store';
++import { settle, totals, cop, type PolicyStatus, type Settlement, type LossItem } from '../game/claims';
++import { accidentLosses, accidentConsequences, type AccidentOptions } from '../game/content/accident';
++import { INSURANCE_BY_ID, DISCLAIMER } from '../game/content/insurance';
++import { setAccidentStep } from '../scene/accidentScene';
++import { sfx } from '../game/audio';
++
++const STATUS_LABEL: Record<PolicyStatus, string> = { vigente: 'Al día', vencida: 'Vencida', sin: 'No tiene' };
++
++function award(badge: string, record: { sector: string; company: string; score: number }) {
++  const st = useGame.getState();
++  if (!st.badges.includes(badge)) { useGame.setState({ badges: [...st.badges, badge] }); st.toast('Insignia obtenida: ' + badge, 'badge'); sfx('badge'); }
++  useGame.setState({ history: [{ ...record, date: new Date().toISOString(), passed: true }, ...useGame.getState().history].slice(0, 50) });
++}
++
++/** Pregunta con opciones y retroalimentación inmediata. */
++function Quiz({ prompt, options, onRight }: { prompt: string; options: { text: string; ok: boolean; why: string }[]; onRight: () => void }) {
++  const [pick, setPick] = useState<number | null>(null);
++  const chosen = pick !== null ? options[pick] : null;
++  return (
++    <>
++      <p><b>{prompt}</b></p>
++      <div className="menu-col">
++        {options.map((o, i) => <button key={i} className={'btn ' + (pick === i ? (o.ok ? 'primary' : 'danger') : '')} onClick={() => { setPick(i); sfx(o.ok ? 'success' : 'error'); }}>{o.text}</button>)}
++      </div>
++      {chosen && <p className={chosen.ok ? 'ok-text' : 'warn-text'}>{chosen.ok ? '✔ ' : '✖ '}{chosen.why}</p>}
++      <div className="actions"><button className="btn primary" disabled={!chosen?.ok} onClick={onRight}>Continuar</button></div>
++    </>
++  );
++}
++
++export function AccHeridosPanel() {
++  return (
++    <Modal title="2. Verificar si hay heridos" onClose={closePanel}>
++      <p className="note">El motociclista está consciente, se queja de dolor en la pierna y tiene el casco puesto.</p>
++      <Quiz prompt="¿Qué haces?" onRight={() => { closePanel(); setAccidentStep('llamar'); useGame.getState().openPanel('accLlamar'); }} options={[
++        { text: 'Le quito el casco y lo levanto para sacarlo de la vía', ok: false, why: 'No se debe mover a un lesionado ni quitarle el casco: puede tener lesiones de columna. Solo se mueve si hay un peligro inminente (por ejemplo, fuego).' },
++        { text: 'Movemos los carros para despejar la vía', ok: false, why: 'Con un herido ya no es un choque simple: los vehículos no se mueven hasta que llegue la autoridad.' },
++        { text: 'No lo muevo, le hablo para que esté tranquilo, lo protejo y pido ayuda', ok: true, why: 'Correcto: acompañar sin mover, proteger la escena y llamar a emergencias.' },
++      ]} />
++    </Modal>
++  );
++}
++
++export function AccLlamarPanel() {
++  return (
++    <Modal title="3. Pedir ayuda" onClose={closePanel}>
++      <Quiz prompt="¿A quién llamas primero?" onRight={() => { closePanel(); setAccidentStep('ambulancia'); useGame.getState().showHelp('Llamaste al 123. La ambulancia viene en camino (escucha la sirena).'); }} options={[
++        { text: 'A la aseguradora, para que me digan qué hacer', ok: false, why: 'Primero la vida: la aseguradora se avisa después. La prioridad es la atención de la víctima.' },
++        { text: 'A la línea de emergencias 123: dirección, número de heridos y su estado', ok: true, why: 'Correcto: el 123 coordina ambulancia y autoridad de tránsito.' },
++        { text: 'A un familiar del motociclista', ok: false, why: 'Puede hacerse después; primero hay que activar la atención de emergencias.' },
++      ]} />
++    </Modal>
++  );
++}
++
++export function AccSoatPanel() {
++  const done = () => { closePanel(); setAccidentStep('agente'); useGame.getState().showHelp('El agente de tránsito viene en camino. Espéralo y habla con él.'); };
++  return (
++    <Modal title="4. Atención de la víctima — el SOAT empieza a actuar" onClose={done} wide footer={<button className="btn primary" onClick={done}>Entendido</button>}>
++      <p><b>Paramédica Johana:</b> «Lo vamos a llevar a la clínica más cercana. La atención no se le puede negar ni cobrar a la víctima.»</p>
++      <div className="timeline">
++        <div className="tl-item now"><b>Ahora</b><span>Atención prehospitalaria y traslado en ambulancia → <b>SOAT del vehículo involucrado</b>.</span></div>
++        <div className="tl-item"><b>En la clínica</b><span>Urgencias, cirugía, hospitalización y medicamentos → la clínica factura al SOAT, hasta los topes legales.</span></div>
++        <div className="tl-item"><b>Si supera el tope</b><span>Continúa la EPS de la víctima (o su ARL, si estaba trabajando).</span></div>
++        <div className="tl-item"><b>Sin SOAT o vencido</b><span>La víctima igual se atiende: paga la <b>ADRES</b> y luego cobra todo al propietario del vehículo.</span></div>
++      </div>
++      <p className="muted small">El SOAT cubre a las víctimas sin importar quién tuvo la culpa. No cubre daños a vehículos ni bienes.</p>
++    </Modal>
++  );
++}
++
++export function AccAvisoPanel() {
++  const done = () => { closePanel(); setAccidentStep('liquidacion'); useGame.getState().openPanel('siniestroVial'); };
++  return (
++    <Modal title="6. Aviso a la aseguradora — el seguro de autos empieza a actuar" onClose={closePanel} wide>
++      <p><b>Don Ramiro:</b> «¿Y ahora qué hago con mi seguro?»</p>
++      <ol className="steps-list">
++        <li><b>Avisar a la aseguradora o al asesor (Vivir Seguros) lo antes posible</b>, máximo dentro del plazo de la póliza y de la ley. Un aviso tardío puede afectar la reclamación.</li>
++        <li><b>Reunir pruebas:</b> fotos de los vehículos, de la vía y de las señales; datos del tercero (nombre, documento, placa) y de testigos; el informe del agente (IPAT).</li>
++        <li><b>No aceptar responsabilidad ni pagar en el sitio</b> sin hablar con la aseguradora: ella atiende la responsabilidad civil frente al motociclista, según la póliza.</li>
++        <li><b>Asistencia:</b> grúa y traslado del carro al taller autorizado, si la póliza lo incluye.</li>
++        <li><b>Reclamación:</b> la aseguradora revisa la cobertura, aplica el deducible y paga. El asegurado debe demostrar la ocurrencia del siniestro y la cuantía de la pérdida.</li>
++      </ol>
++      <p className="muted small">Plazos y requisitos según la póliza y el Código de Comercio. Información educativa: valide los detalles con su asesor.</p>
++      <div className="actions"><button className="btn primary" onClick={done}>Ver la liquidación del siniestro</button></div>
++    </Modal>
++  );
++}
++
++/** Tabla de liquidación de un conjunto de pérdidas. */
++export function SettlementTable({ list }: { list: Settlement[] }) {
++  const t = totals(list);
++  return (
++    <>
++      <table className="grades settle">
++        <thead><tr><th>Pérdida</th><th>Seguro</th><th>Estado</th><th>Paga el seguro</th><th>Queda a cargo de…</th></tr></thead>
++        <tbody>
++          {list.map((s) => (
++            <tr key={s.item.id} className={s.covered ? 'cov' : 'nocov'}>
++              <td><b>{s.item.label}</b><div className="muted small">{s.item.who} · {cop(s.item.amount)}</div></td>
++              <td>{(INSURANCE_BY_ID[s.item.line]?.name ?? s.item.line).split(' — ')[0].split(' (')[0]}</td>
++              <td>{STATUS_LABEL[s.status]}</td>
++              <td className="num">{cop(s.paid)}</td>
++              <td><span className="num">{s.retained > 0 ? cop(s.retained) : '—'}</span><div className="muted small">{s.payer}</div>{s.reasons.map((r) => <div key={r} className="small reason">{r}</div>)}{s.item.note && <div className="small reason">{s.item.note}</div>}</td>
++            </tr>
++          ))}
++        </tbody>
++        <tfoot><tr><td colSpan={3}><b>Total de la pérdida: {cop(t.loss)}</b></td><td className="num"><b>{cop(t.paid)}</b></td><td className="num"><b>{cop(t.retained)}</b> sin cubrir</td></tr></tfoot>
++      </table>
++    </>
++  );
++}
++
++const PRESETS: { label: string; o: AccidentOptions }[] = [
++  { label: '✔ Todo al día', o: { soat: 'vigente', autos: 'vigente', alcohol: false } },
++  { label: 'SOAT vencido', o: { soat: 'vencida', autos: 'vigente', alcohol: false } },
++  { label: 'Sin seguro de autos', o: { soat: 'vigente', autos: 'sin', alcohol: false } },
++  { label: 'Seguro de autos vencido', o: { soat: 'vigente', autos: 'vencida', alcohol: false } },
++  { label: 'Sin ningún seguro', o: { soat: 'sin', autos: 'sin', alcohol: false } },
++  { label: 'Conductor con alcohol', o: { soat: 'vigente', autos: 'vigente', alcohol: true } },
++];
++
++export function SiniestroVialPanel() {
++  const [o, setO] = useState<AccidentOptions>(PRESETS[0].o);
++  const step = useGame((s) => s.accidentStep);
++  const list = useMemo(() => accidentLosses(o).map(({ item, status }) => settle(item, status)), [o]);
++  const cons = accidentConsequences(o);
++  const finish = () => {
++    closePanel();
++    if (useGame.getState().accidentStep !== 'fin') {
++      setAccidentStep('fin');
++      award(BADGES.siniestros, { sector: 'siniestro-vial', company: 'Siniestro vial — Avenida norte', score: 100 });
++      useGame.getState().showBanner('SINIESTRO ATENDIDO', 'Primero la vida, luego la autoridad y después el seguro', 'passed');
++    }
++  };
++  return (
++    <Modal title="7. Reclamación y liquidación del siniestro vial" onClose={finish} wide footer={<button className="btn primary" onClick={finish}>{step === 'fin' ? 'Cerrar' : 'Terminar la práctica'}</button>}>
++      <p className="note">Compara qué pasa con las mismas pérdidas según el estado de los seguros del carro. Valores ilustrativos en pesos colombianos; no son tarifas ni topes reales.</p>
++      <div className="ins-tabs">{PRESETS.map((p) => <button key={p.label} className={'ins-tab ' + (JSON.stringify(p.o) === JSON.stringify(o) ? 'on' : '')} onClick={() => setO(p.o)}>{p.label}</button>)}</div>
++      <div className="sel-row">
++        <label>SOAT: <select value={o.soat} onChange={(e) => setO({ ...o, soat: e.target.value as PolicyStatus })}>{(['vigente', 'vencida', 'sin'] as const).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
++        <label>Seguro de autos: <select value={o.autos} onChange={(e) => setO({ ...o, autos: e.target.value as PolicyStatus })}>{(['vigente', 'vencida', 'sin'] as const).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
++        <label className="check"><input type="checkbox" checked={o.alcohol} onChange={(e) => setO({ ...o, alcohol: e.target.checked })} /> Conductor bajo efecto del alcohol</label>
++      </div>
++      <SettlementTable list={list} />
++      <h4>Consecuencias</h4>
++      <ul>{cons.map((c) => <li key={c}>{c}</li>)}</ul>
++      <p className="muted small">{DISCLAIMER}</p>
++    </Modal>
++  );
++}
++
++// ---------------- Siniestros de las misiones ----------------
++import { MISSION_CLAIMS } from '../game/content/missionClaims';
++import { getMissionDef } from '../game/store';
++
++export function ClaimSimPanel() {
++  const id = useGame((s) => s.claimSector);
++  const m = useGame((s) => (id ? s.missions[id] : undefined));
++  const [status, setStatus] = useState<PolicyStatus>('vigente');
++  const def = id ? getMissionDef(id) : undefined;
++  const sc = id ? MISSION_CLAIMS[id] : undefined;
++  useEffect(() => {
++    if (!sc) return;
++    const it = world.interactables.get('spot-' + sc.spotId);
++    if (it) world.incident = { x: it.x, z: it.z, fx: sc.fx };
++    if (sc.fx === 'polvo') world.shake = 2.5;
++    return () => { world.incident = null; };
++  }, [sc]);
++  if (!id || !def || !sc) return <Modal title="Siniestro" onClose={closePanel}><p>No hay simulación de siniestro para esta misión.</p></Modal>;
++  const findings = Object.values(m?.findings ?? {});
++  const chosen = new Set(findings.flatMap((f) => f.insurance));
++  // prevención: ¿el jugador propuso controles adecuados para el peligro que origina el siniestro?
++  const spot = def.spots.find((s) => s.id === sc.spotId);
++  const f = m?.findings[sc.spotId];
++  const prevented = !!(spot && f && f.controls.some((c) => spot.controls.find((x) => x.id === c)?.good));
++  const factor = prevented ? 1 - sc.preventionCut : 1;
++  const items: { item: LossItem; status: PolicyStatus }[] = sc.losses.map((l) => ({ item: { ...l, amount: Math.round(l.amount * (l.fixed ? 1 : factor)), guarantee: l.guarantee ? { ...l.guarantee, met: prevented } : undefined, uninsuredPayer: l.uninsuredPayer ?? (l.line === 'arl' ? 'El empleador (afiliar a la ARL es obligatorio) o el trabajador sin protección' : undefined) }, status: chosen.has(l.line) ? status : 'sin' }));
++  const list = items.map(({ item, status: st }) => settle(item, st));
++  return (
++    <Modal title={`Siniestro: ${sc.title}`} onClose={closePanel} wide>
++      <p className="note">{sc.story}</p>
++      <p>{prevented ? <b className="ok-text">✔ La prevención funcionó: con los controles que propusiste, la pérdida se redujo un {Math.round(sc.preventionCut * 100)} %.</b> : <b className="warn-text">✖ No propusiste controles para este peligro: la pérdida ocurrió completa.</b>}</p>
++      <p className="small">Los seguros que elegiste en la misión se consideran contratados. Los que no elegiste aparecen como “No tiene”.</p>
++      <div className="sel-row"><label>Estado de las pólizas contratadas: <select value={status} onChange={(e) => setStatus(e.target.value as PolicyStatus)}><option value="vigente">Al día</option><option value="vencida">Vencidas (no se renovaron)</option></select></label></div>
++      <SettlementTable list={list} />
++      <ul>{sc.lessons.map((l) => <li key={l}>{l}</li>)}</ul>
++      <p className="muted small">Valores ilustrativos. {DISCLAIMER}</p>
++    </Modal>
++  );
++}
++
++// ---------------- Simulacro de sismo ----------------
++import { QUAKE_LOSSES, CLIENT_CASES, PERSONAL_COVERS, LIFE_EVENTS } from '../game/content/advisory';
++
++export function SismoPanel() {
++  const [stage, setStage] = useState<'quiz' | 'liq'>('quiz');
++  const [status, setStatus] = useState<PolicyStatus>('vigente');
++  const [infra, setInfra] = useState(false);
++  const [hogar, setHogar] = useState<'vigente' | 'sin'>('sin');
++  const list = useMemo(() => QUAKE_LOSSES(status, infra, hogar).map(({ item, status: st }) => settle(item, st)), [status, infra, hogar]);
++  const finish = () => { closePanel(); useGame.setState({ quake: 'done' }); useGame.getState().setObjective(null); award(BADGES.siniestros, { sector: 'simulacro-sismo', company: 'Simulacro de sismo — Conjunto Los Cerezos', score: 100 }); };
++  return (
++    <Modal title="Simulacro de sismo en Bogotá" onClose={finish} wide>
++      {stage === 'quiz' ? (
++        <Quiz prompt="Ya estás en el punto de encuentro. Durante el temblor, ¿qué era lo correcto?" onRight={() => setStage('liq')} options={[
++          { text: 'Salir corriendo por las escaleras mientras tiembla', ok: false, why: 'Correr durante el sismo causa caídas y golpes. Se evacúa cuando termina el movimiento.' },
++          { text: 'Agacharse, cubrirse y sujetarse; evacuar al terminar, sin usar ascensores, hasta el punto de encuentro', ok: true, why: 'Correcto: es el protocolo recomendado. Luego se verifica que todos estén bien y no se regresa hasta que lo autoricen.' },
++          { text: 'Ubicarse junto a las ventanas para ver qué pasa', ok: false, why: 'Los vidrios pueden romperse: aléjate de ventanas y objetos que puedan caer.' },
++        ]} />
++      ) : (
++        <>
++          <p className="note">El sismo dañó el Conjunto Residencial Los Cerezos. La Ley 675 de 2001 obliga a asegurar los bienes comunes contra incendio y terremoto; los contenidos de cada apartamento son responsabilidad de cada familia (seguro de hogar).</p>
++          <div className="sel-row">
++            <label>Póliza de bienes comunes: <select value={status} onChange={(e) => setStatus(e.target.value as PolicyStatus)}><option value="vigente">Al día</option><option value="vencida">Vencida</option><option value="sin">No la contrataron</option></select></label>
++            <label className="check"><input type="checkbox" checked={infra} onChange={(e) => setInfra(e.target.checked)} /> Valor asegurado desactualizado (infraseguro)</label>
++            <label>Seguro de hogar de la familia: <select value={hogar} onChange={(e) => setHogar(e.target.value as 'vigente' | 'sin')}><option value="vigente">Al día</option><option value="sin">No tiene</option></select></label>
++          </div>
++          <SettlementTable list={list} />
++          <ul>
++            <li>Sin la póliza de bienes comunes, la reconstrucción se paga con <b>cuotas extraordinarias</b> de todos los propietarios.</li>
++            <li>El deducible de terremoto suele ser un porcentaje del valor, por eso parte de la pérdida siempre la asume la copropiedad.</li>
++            <li>Las construcciones sismorresistentes (NSR-10) y los simulacros salvan vidas: el seguro solo repara lo material.</li>
++          </ul>
++          <div className="actions"><button className="btn primary" onClick={finish}>Terminar el simulacro</button></div>
++        </>
++      )}
++    </Modal>
++  );
++}
++
++// ---------------- Agencia Vivir Seguros: atención de clientes ----------------
++export function AgenciaPanel() {
++  const [i, setI] = useState(0);
++  const [sel, setSel] = useState<Record<string, boolean>>({});
++  const [checked, setChecked] = useState(false);
++  const [qok, setQok] = useState(false);
++  const [scores, setScores] = useState<number[]>([]);
++  const c = CLIENT_CASES[i];
++  const name = (id: string) => (INSURANCE_BY_ID[id]?.name ?? id).split(' — ')[0];
++  const evalCase = () => {
++    let pts = 0;
++    const max = c.required.length * 2 + c.recommended.length + c.notRelevant.length;
++    c.required.forEach((r) => { if (sel[r]) pts += 2; });
++    c.recommended.forEach((r) => { if (sel[r]) pts += 1; });
++    c.notRelevant.forEach((r) => { if (!sel[r]) pts += 1; });
++    return Math.round((pts / max) * 100);
++  };
++  const next = () => {
++    const sc = evalCase();
++    const all = [...scores, sc];
++    setScores(all);
++    if (i + 1 < CLIENT_CASES.length) { setI(i + 1); setSel({}); setChecked(false); setQok(false); }
++    else {
++      const avg = Math.round(all.reduce((a, b) => a + b, 0) / all.length);
++      if (avg >= 70) award(BADGES.asesor, { sector: 'agencia', company: 'Agencia Vivir Seguros — asesoría a clientes', score: avg });
++      useGame.getState().showBanner('ASESORÍA TERMINADA', `Promedio: ${avg}/100`, avg >= 70 ? 'passed' : 'retry');
++      closePanel();
++    }
++  };
++  return (
++    <Modal title={`Agencia Vivir Seguros · Cliente ${i + 1} de ${CLIENT_CASES.length}: ${c.name}`} onClose={closePanel} wide>
++      <p className="note">{c.profile}</p>
++      <p><b>Necesidades:</b> {c.needs.join(' · ')}</p>
++      <p className="small">Elige los ramos que recomendarías (los obligatorios y los esenciales primero). Vivir Seguros asesora y compara entre aseguradoras.</p>
++      <div className="chips pick-chips">{c.options.map((o) => (
++        <label key={o} className={'chip ' + (checked ? (c.required.includes(o) ? 'req' : c.recommended.includes(o) ? 'rec' : 'no') : '') + (sel[o] ? ' on' : '')}>
++          <input type="checkbox" checked={!!sel[o]} disabled={checked} onChange={(e) => setSel({ ...sel, [o]: e.target.checked })} /> {name(o)}
++        </label>
++      ))}</div>
++      {!checked ? <div className="actions"><button className="btn primary" onClick={() => setChecked(true)}>Revisar con el asesor senior</button></div> : (
++        <>
++          <p><b>Resultado: {evalCase()}/100.</b> Imprescindibles: {c.required.map(name).join(', ')}. Recomendables: {c.recommended.map(name).join(', ') || '—'}. No aplican: {c.notRelevant.map(name).join(', ')}.</p>
++          {!qok ? <Quiz prompt={c.question.prompt} options={c.question.options} onRight={() => setQok(true)} /> : (
++            <>
++              <p className="ok-text">✔ {c.closing}</p>
++              <div className="actions"><button className="btn primary" onClick={next}>{i + 1 < CLIENT_CASES.length ? 'Siguiente cliente' : 'Terminar la jornada'}</button></div>
++            </>
++          )}
++        </>
++      )}
++      <p className="muted small">Ejercicio educativo: una asesoría real considera más información y la oferta de cada aseguradora.</p>
++    </Modal>
++  );
++}
++
++// ---------------- Mi protección personal ----------------
++export function ProteccionPanel() {
++  const [sel, setSel] = useState<Record<string, boolean>>({ eps: true, arl: true, soat: true });
++  const [run, setRun] = useState(false);
++  const monthly = PERSONAL_COVERS.filter((c) => sel[c.id]).reduce((a, c) => a + c.monthly, 0);
++  const results = LIFE_EVENTS.map((e) => ({ e, covered: e.coveredBy.some((id) => sel[id]) }));
++  const out = results.filter((r) => !r.covered).reduce((a, r) => a + r.e.cost, 0);
++  return (
++    <Modal title="Mi protección personal" onClose={closePanel} wide>
++      <p className="note">Arma tu protección y simula un año con algunos imprevistos. Valores ilustrativos; las primas reales dependen de la edad, la aseguradora y el plan.</p>
++      <div className="cover-list">{PERSONAL_COVERS.map((c) => (
++        <label key={c.id} className="check"><input type="checkbox" checked={!!sel[c.id]} onChange={(e) => { setSel({ ...sel, [c.id]: e.target.checked }); setRun(false); }} /> {c.label} <span className="muted small">{c.mandatory ?? `${cop(c.monthly)} al mes`}</span></label>
++      ))}</div>
++      <p>Costo voluntario: <b>{cop(monthly)} al mes</b> ({cop(monthly * 12)} al año).</p>
++      <div className="actions"><button className="btn primary" onClick={() => setRun(true)}>Simular un año</button></div>
++      {run && (
++        <>
++          <table className="grades settle"><thead><tr><th>Imprevisto</th><th>Costo</th><th>¿Protegido?</th></tr></thead><tbody>
++            {results.map(({ e, covered }) => <tr key={e.id} className={covered ? 'cov' : 'nocov'}><td><b>{e.title}</b><div className="small reason">{e.note}</div></td><td className="num">{cop(e.cost)}</td><td>{covered ? '✔ Sí' : '✖ Lo pagas tú'}</td></tr>)}
++          </tbody></table>
++          <p><b>Pagaste de tu bolsillo: {cop(out)}</b> · Pagaste en seguros voluntarios: {cop(monthly * 12)}.</p>
++          <p className="small">La protección adecuada depende de tus riesgos y tu presupuesto. Un asesor te ayuda a priorizar: primero lo obligatorio, luego lo que más daño haría a tus finanzas.</p>
++        </>
++      )}
++    </Modal>
++  );
++}
+diff --git a/src/ui/DrivingUI.tsx b/src/ui/DrivingUI.tsx
+index 8b8ab7c..fa38c99 100644
+--- a/src/ui/DrivingUI.tsx
++++ b/src/ui/DrivingUI.tsx
+@@ -116,7 +116,7 @@ export function DocsPanel() {
+       <ul className="doclist">
+         <DocRow ok name="Licencia de conducción (categoría B1)" detail="Vigente. Autoriza conducir automóviles particulares." />
+         <DocRow ok name="Licencia de tránsito (tarjeta de propiedad)" detail="Identifica el vehículo y a su propietario." />
+-        <DocRow ok={drive.soat} name="SOAT — Seguro Obligatorio de Accidentes de Tránsito" detail={drive.soat ? 'Vigente.' : 'VENCIDO. Sin SOAT vigente no se puede circular: multa e inmovilización del vehículo.'} />
++        <DocRow ok={drive.soat && !drive.soatFake} name="SOAT — Seguro Obligatorio de Accidentes de Tránsito" detail={drive.soatFake ? 'Consulta en el RUNT: NO REGISTRA SOAT VIGENTE. El documento que compraste en la calle es falso: no tienes cobertura.' : drive.soat ? 'Vigente por un año: verificado en el RUNT. Renuévalo antes del vencimiento.' : 'VENCIDO. Sin SOAT vigente no se puede circular: multa e inmovilización del vehículo.'} />
+         <DocRow ok={null} name="Revisión técnico-mecánica y de emisiones" detail="No aplica todavía: los vehículos particulares nuevos la presentan a partir del 6.º año de matriculados." />
+         <DocRow ok name="Documento de identidad (cédula)" detail="Para identificarte ante la autoridad de tránsito." />
+       </ul>
+@@ -178,7 +178,7 @@ export function SegurosPanel() {
+             </ul></div>
+           </div>
+           <p className="muted small">La tarifa del SOAT está regulada y es la misma en cualquier aseguradora autorizada para el mismo tipo de vehículo. En esta simulación no se muestran precios.</p>
+-          <div className="actions"><button className="btn primary" onClick={() => { setDrive({ soat: true }); sfx('success'); useGame.getState().toast(`SOAT expedido por ${ins.short} y vigente ✔`, 'ok'); setStage(ins.autos && useGame.getState().drive.autoPolicy === null ? 'oferta' : 'listo'); }}>Comprar SOAT (obligatorio)</button></div>
++          <div className="actions"><button className="btn primary" onClick={() => { setDrive({ soat: true, soatFake: false }); sfx('success'); useGame.getState().toast(`SOAT expedido por ${ins.short} y vigente ✔`, 'ok'); setStage(ins.autos && useGame.getState().drive.autoPolicy === null ? 'oferta' : 'listo'); }}>Comprar SOAT (obligatorio)</button></div>
+         </>
+       )}
+       {stage === 'oferta' && (
+@@ -277,7 +277,7 @@ export function RetenPanel() {
+   const correct = RETEN_DOCS.every((d) => !!sel[d.id] === d.need);
+   const finish = () => {
+     const st = useGame.getState();
+-    st.setDrive({ retenOk: drive.soat });
++    st.setDrive({ retenOk: drive.soat && !drive.soatFake });
+     if (st.drive.lesson === 'active') st.setLessonStep('regreso');
+     closePanel();
+   };
+@@ -303,6 +303,7 @@ export function RetenPanel() {
+             ))}
+           </ul>
+           {checked && !correct && <p className="warn-text">Revisa la selección: presenta licencia de conducción, licencia de tránsito, SOAT y cédula. La revisión técnico-mecánica aplica solo cuando el vehículo la requiere.</p>}
++          {checked && correct && drive.soatFake && <p className="warn-text"><b>Agente (consulta el RUNT):</b> «La placa VSG-123 no registra SOAT vigente. Este documento es falso. Usted circula sin SOAT: multa e inmovilización del vehículo, y el uso de un documento falso puede tener consecuencias penales. Si hubiera un accidente, la víctima sería atendida por la ADRES y le cobrarían todo a usted. Compre el SOAT solo en canales autorizados y verifíquelo en el RUNT.»</p>}
+           {checked && correct && !drive.soat && <p className="warn-text"><b>Agente:</b> «Su SOAT no está vigente. Conducir sin SOAT es una infracción: se impone multa y el vehículo puede ser inmovilizado. En la vida real no podría continuar.»</p>}
+           <div className="actions">
+             {!checked || !correct
+diff --git a/src/ui/MapPanel.tsx b/src/ui/MapPanel.tsx
+index 1873531..228e17d 100644
+--- a/src/ui/MapPanel.tsx
++++ b/src/ui/MapPanel.tsx
+@@ -10,6 +10,8 @@ import { travelToSector } from './Panels';
+ import { HQ_STATIONS } from '../scene/HQ';
+ import { BRAND } from '../game/brand';
+ import { METRO_STATIONS, stationStreetSpawn, MALL_DOOR } from '../game/metro';
++import { ACCIDENT } from '../game/content/accident';
++import { startQuake } from '../scene/accidentScene';
+ 
+ export function MapPanel() {
+   const scene = useGame((s) => s.scene);
+@@ -82,10 +84,21 @@ function CityMap() {
+           <text x={22} y={58} textAnchor="middle" fontSize={6} fill="#fff">$ Aseguradoras</text>
+           <text x={22} y={66} textAnchor="middle" fontSize={5} fill="#fff">(ficticias)</text>
+         </g>
++        {/* siniestro vial (práctica) */}
++        <g style={{ cursor: 'pointer' }} onClick={() => { closePanel(); if (useGame.getState().accidentStep === 'fin') useGame.setState({ accidentStep: 'llegar' }); void goScene('city', { x: ACCIDENT.driver[0] - 2, z: ACCIDENT.driver[1] - 2.2, yaw: Math.PI }); }}>
++          <circle cx={ACCIDENT.car[0]} cy={ACCIDENT.car[1]} r={5.5} fill="#d32f2f" stroke="#fff" strokeWidth={1.5} />
++          <text x={ACCIDENT.car[0]} y={ACCIDENT.car[1] + 2.4} textAnchor="middle" fontSize={7} fill="#fff">⚠</text>
++          <MapLabel x={ACCIDENT.car[0]} y={ACCIDENT.car[1] - 9} text="Siniestro vial (práctica)" color="#ff8a80" />
++        </g>
+         {world.objective && <circle cx={world.objective.x} cy={world.objective.z} r={4} fill="none" stroke="#f2c94c" strokeWidth={2} />}
+         <circle cx={world.player.x} cy={world.player.z} r={4} fill="#fff" stroke="#000" />
+       </svg>
++      <div className="actions" style={{ justifyContent: 'flex-start' }}>
++        <button className="btn" onClick={() => { closePanel(); startQuake(); }}>🌎 Iniciar simulacro de sismo</button>
++        <button className="btn" onClick={() => useGame.getState().openPanel('proteccion')}>🛡 Mi protección personal</button>
++      </div>
+       <div className="map-legend">
++        <span><i style={{ background: '#d32f2f' }} /> Siniestro vial</span>
+         <span><i style={{ background: '#c62828' }} /> Metro (M = estación)</span>
+         <span><i style={{ background: '#f2b705' }} /> Misión urbana</span>
+         <span><i style={{ background: '#ef6c00' }} /> Escuela de conducción</span>
+diff --git a/src/ui/Panels.tsx b/src/ui/Panels.tsx
+index 10260a1..7a0ce35 100644
+--- a/src/ui/Panels.tsx
++++ b/src/ui/Panels.tsx
+@@ -318,6 +318,7 @@ export function PausePanel() {
+         <button className="btn primary" onClick={closePanel}>Continuar</button>
+         <button className="btn" onClick={() => openPanel('missions')}>Misiones</button>
+         <button className="btn" onClick={() => openPanel('insurance')}>Biblioteca de seguros</button>
++        <button className="btn" onClick={() => openPanel('proteccion')}>Mi protección personal</button>
+         <button className="btn" onClick={() => openPanel('insurers')}>Aseguradoras (ficticias)</button>
+         <button className="btn" onClick={() => openPanel('risks')}>Biblioteca de riesgos</button>
+         <button className="btn" onClick={() => openPanel('performance')}>Desempeño</button>
+diff --git a/src/ui/ReportPanels.tsx b/src/ui/ReportPanels.tsx
+index 5c4ecbd..2943bc4 100644
+--- a/src/ui/ReportPanels.tsx
++++ b/src/ui/ReportPanels.tsx
+@@ -1,5 +1,6 @@
+ import { useState } from 'react';
+ import { Modal, BrandLogo, closePanel } from './common';
++import { MISSION_CLAIMS } from '../game/content/missionClaims';
+ import { useGame } from '../game/store';
+ import { buildReportHtml, downloadHtml, openPrintable } from '../game/report';
+ import { logoDataUrl, BRAND } from '../game/brand';
+@@ -67,6 +68,7 @@ export function ReportPanel() {
+       <>
+         <button className="btn" disabled={busy} onClick={async () => { setBusy(true); const h = await html(); if (!openPrintable(h)) downloadHtml(`informe-${sector.id}.html`, h); setBusy(false); }}>🖨️ Abrir versión imprimible</button>
+         <button className="btn" disabled={busy} onClick={async () => { setBusy(true); downloadHtml(`informe-previva-${sector.id}.html`, await html()); setBusy(false); }}>⬇️ Descargar HTML</button>
++        {MISSION_CLAIMS[id] && <button className="btn" onClick={() => useGame.setState({ claimSector: id, panel: 'claimSim' })}>🔥 ¿Y si ocurre el siniestro?</button>}
+         <button className="btn primary" onClick={closePanel}>Continuar</button>
+       </>
+     }>
+diff --git a/tests/e2e.mjs b/tests/e2e.mjs
+index 9d14de3..3bc6375 100644
+--- a/tests/e2e.mjs
++++ b/tests/e2e.mjs
+@@ -148,7 +148,15 @@ async function playMission(page, sectorId, shotName) {
+   await dl.saveAs(p);
+   const html = readFileSync(p, 'utf8');
+   log(html.includes('Simulación educativa. No constituye una inspección oficial, cotización, asesoría jurídica ni garantía de cobertura') && html.includes(sector.spots[0].title), `${sectorId}: informe HTML imprimible generado con aclaración`);
+-  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
++  // siniestro de la misión en su escenario
++  await page.getByRole('button', { name: /Y si ocurre el siniestro/ }).click();
++  await page.waitForSelector('.modal >> text=Siniestro:', { timeout: 5000 });
++  await page.waitForTimeout(800);
++  await page.screenshot({ path: `${OUT}/${shotName}-siniestro.png` });
++  const simTxt = await page.locator('.modal').innerText();
++  const fxOn = await page.evaluate(() => !!window.__PREVIVA__.world.incident);
++  log(/Paga el seguro/.test(simTxt) && /prevención/i.test(simTxt) && fxOn, `${sectorId}: simulación del siniestro en el escenario con liquidación y efecto de la prevención`);
++  await page.keyboard.press('Escape');
+   return m.score;
+ }
+ 
+@@ -555,6 +563,88 @@ try {
+     await mctx2.close();
+   }
+ 
++  // ---------------- Siniestros, sismo, agencia y protección ----------------
++  if (process.env.E2E_ONLY !== 'mobile') {
++    const { ctx: sctx, page: z } = await newPage();
++    const ZS = () => z.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { step: s.accidentStep, panel: s.panel, quake: s.quake, badges: s.badges, near: s.nearby?.id }; });
++    await z.goto(BASE);
++    await z.getByRole('button', { name: 'Comenzar' }).click();
++    await z.getByRole('button', { name: 'Comenzar aventura' }).click();
++    await waitScene(z, 'hq');
++    await waitWelcome(z);
++    // agencia Vivir Seguros
++    await teleportTo(z, 'npc-asesor-senior', [0, 1.2]);
++    await z.keyboard.press('e'); await finishDialog(z);
++    await z.waitForSelector('.modal >> text=Agencia Vivir Seguros', { timeout: 5000 });
++    for (let i = 0; i < 5; i++) {
++      const req = await z.evaluate((i) => window.__PREVIVA__.useGame.getState() && null, i);
++      void req;
++      // marcar todos los imprescindibles y recomendables según la etiqueta (se leen del contenido)
++      const ids = await z.locator('.modal .pick-chips label').count();
++      for (let k = 0; k < ids; k++) await z.locator('.modal .pick-chips label').nth(k).locator('input').check().catch(() => {});
++      await z.getByRole('button', { name: 'Revisar con el asesor senior' }).click();
++      const okBtn = z.locator('.modal .menu-col button');
++      const n = await okBtn.count();
++      for (let k = 0; k < n; k++) { await okBtn.nth(k).click(); if (await z.getByRole('button', { name: 'Continuar', exact: true }).isEnabled().catch(() => false)) break; }
++      await z.getByRole('button', { name: 'Continuar', exact: true }).click();
++      if (i === 0) await z.screenshot({ path: `${OUT}/40-agencia.png` });
++      await z.getByRole('button', { name: /Siguiente cliente|Terminar la jornada/ }).click();
++    }
++    log((await ZS()).panel === null, 'agencia: se atienden los 5 clientes (diagnóstico, ramos y pregunta clave)');
++    // protección personal
++    await z.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('proteccion'));
++    await z.getByRole('button', { name: 'Simular un año' }).click();
++    const protTxt = await z.locator('.modal').innerText();
++    log(/Pagaste de tu bolsillo/.test(protTxt), 'mi protección personal: simulación de un año con y sin seguros');
++    await z.keyboard.press('Escape');
++    // siniestro vial
++    await z.evaluate(() => window.__PREVIVA__.useGame.getState().goScene('city', { x: 4.5, z: -38.6, yaw: Math.PI }));
++    await waitScene(z, 'city');
++    await teleportTo(z, 'npc-acc-conductor', [0, -1.2]);
++    await z.keyboard.press('e'); await finishDialog(z);
++    await teleportTo(z, 'acc-baul', [-0.6, -1.4]); await z.keyboard.press('e'); await z.waitForTimeout(300);
++    await teleportTo(z, 'acc-victima', [0, -0.6]); await z.keyboard.press('e');
++    await z.getByRole('button', { name: /No lo muevo/ }).click(); await z.getByRole('button', { name: 'Continuar', exact: true }).click();
++    await z.getByRole('button', { name: /123/ }).click(); await z.getByRole('button', { name: 'Continuar', exact: true }).click();
++    await z.waitForFunction(() => window.__PREVIVA__.world.interactables.has('npc-acc-paramedico'), null, { timeout: 30000 });
++    await teleportTo(z, 'npc-acc-paramedico', [0, -1.2]); await z.keyboard.press('e');
++    const soatTxt = await z.locator('.modal').innerText();
++    log(/SOAT del vehículo involucrado/.test(soatTxt) && /ADRES/.test(soatTxt), 'siniestro vial: el SOAT empieza a actuar con la atención de la víctima (y la ADRES si no hay SOAT)');
++    await z.getByRole('button', { name: 'Entendido' }).click();
++    await z.waitForFunction(() => window.__PREVIVA__.world.interactables.has('npc-acc-agente'), null, { timeout: 30000 });
++    await teleportTo(z, 'npc-acc-agente', [1.2, 0]); await z.keyboard.press('e'); await finishDialog(z);
++    await teleportTo(z, 'npc-acc-conductor', [0, -1.2]); await z.keyboard.press('e');
++    await z.getByRole('button', { name: /Ver la liquidación/ }).click();
++    const liqOk = await z.locator('.modal').innerText();
++    await z.getByRole('button', { name: 'Sin ningún seguro' }).click();
++    const liqNo = await z.locator('.modal').innerText();
++    await z.screenshot({ path: `${OUT}/41-siniestro-vial-sin-seguros.png` });
++    log(/Total de la pérdida/.test(liqOk) && /ADRES/.test(liqNo) && /patrimonio|bolsillo/.test(liqNo), 'siniestro vial: liquidación comparada (al día, vencido, sin seguro) y consecuencias');
++    await z.getByRole('button', { name: 'Terminar la práctica' }).click();
++    log((await ZS()).step === 'fin' && (await ZS()).badges.includes('Gestor de Siniestros'), 'siniestro vial: procedimiento completo e insignia Gestor de Siniestros');
++    // SOAT falso
++    await teleportTo(z, 'npc-soat-pirata', [0, -1.2]); await z.keyboard.press('e');
++    await z.getByRole('button', { name: /Comprar el “SOAT barato”/ }).click();
++    await z.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('docs'));
++    const docTxt = await z.locator('.modal').innerText();
++    log(/NO REGISTRA SOAT VIGENTE/.test(docTxt), 'SOAT falso: la consulta en el RUNT revela que no hay cobertura');
++    await z.keyboard.press('Escape');
++    // simulacro de sismo
++    await z.evaluate(() => { window.__PREVIVA__.useGame.getState().openPanel('map'); });
++    await z.getByRole('button', { name: /Iniciar simulacro de sismo/ }).click();
++    await z.waitForTimeout(1500);
++    await z.screenshot({ path: `${OUT}/42-sismo.png` });
++    log((await ZS()).quake === 'shaking', 'sismo: la ciudad tiembla (cámara) con instrucciones de autoprotección');
++    await z.waitForFunction(() => window.__PREVIVA__.useGame.getState().quake === 'evacuar', null, { timeout: 60000 }).catch(() => {});
++    await z.evaluate(() => { const w = window.__PREVIVA__.world; w.player.x = -5; w.player.z = 21; });
++    await z.waitForSelector('.modal >> text=Simulacro de sismo', { timeout: 10000 }).catch(() => {});
++    await z.getByRole('button', { name: /Agacharse, cubrirse/ }).click(); await z.getByRole('button', { name: 'Continuar', exact: true }).click();
++    const qTxt = await z.locator('.modal').innerText();
++    log(/Ley 675/.test(qTxt) && /cuotas extraordinarias|Paga el seguro/.test(qTxt), 'sismo: evacuación al punto de encuentro y liquidación de la copropiedad (Ley 675)');
++    await z.getByRole('button', { name: 'Terminar el simulacro' }).click();
++    await sctx.close();
++  }
++
+   // ---------------- Movimiento por puntos ----------------
+   const { ctx: pctx, page: p } = await newPage();
+   await p.goto(BASE);
+diff --git a/tsconfig.tsbuildinfo b/tsconfig.tsbuildinfo
+index 528fe68..f2849e5 100644
+--- a/tsconfig.tsbuildinfo
++++ b/tsconfig.tsbuildinfo
+@@ -1 +1 @@
+-{"root":["./src/App.tsx","./src/main.tsx","./src/game/audio.ts","./src/game/brand.ts","./src/game/cityData.ts","./src/game/driving.test.ts","./src/game/driving.ts","./src/game/game.test.ts","./src/game/highway.ts","./src/game/insurers.test.ts","./src/game/layout.ts","./src/game/metro.ts","./src/game/report.ts","./src/game/riskModel.ts","./src/game/scoring.ts","./src/game/store.ts","./src/game/street.test.ts","./src/game/types.ts","./src/game/world.ts","./src/game/content/dialogs.ts","./src/game/content/helpers.ts","./src/game/content/insurance.ts","./src/game/content/insurers.ts","./src/game/content/practice.ts","./src/game/content/street.ts","./src/game/content/sectors/clinica.ts","./src/game/content/sectors/colegio.ts","./src/game/content/sectors/comercio.ts","./src/game/content/sectors/construccion.ts","./src/game/content/sectors/fabrica.ts","./src/game/content/sectors/hotel.ts","./src/game/content/sectors/index.ts","./src/game/content/sectors/mina.ts","./src/game/content/sectors/transporte.ts","./src/game/lms/lmsAdapter.ts","./src/scene/Avatar.tsx","./src/scene/City.tsx","./src/scene/GameCanvas.tsx","./src/scene/HQ.tsx","./src/scene/Highway.tsx","./src/scene/Human.tsx","./src/scene/InsuranceOffice.tsx","./src/scene/Interior.tsx","./src/scene/Lab.tsx","./src/scene/MallInterior.tsx","./src/scene/MetroRide.tsx","./src/scene/MetroScene.tsx","./src/scene/Objective.tsx","./src/scene/Player.tsx","./src/scene/PlayerCar.tsx","./src/scene/batch.tsx","./src/scene/buildings.tsx","./src/scene/cityDrive.tsx","./src/scene/cityExtras.tsx","./src/scene/cityKit.tsx","./src/scene/cityLife.tsx","./src/scene/common.tsx","./src/scene/environment.tsx","./src/scene/furniture.tsx","./src/scene/kit.tsx","./src/scene/mallStores.tsx","./src/scene/props.tsx","./src/scene/realTrees.tsx","./src/scene/textures.ts","./src/scene/vehicles.tsx","./src/ui/AvatarPreview.tsx","./src/ui/DrivingUI.tsx","./src/ui/HUD.tsx","./src/ui/HazardPanel.tsx","./src/ui/MapPanel.tsx","./src/ui/Menus.tsx","./src/ui/MissionUI.tsx","./src/ui/Panels.tsx","./src/ui/Portrait.tsx","./src/ui/ReportPanels.tsx","./src/ui/TextMode.tsx","./src/ui/common.tsx","./src/vendor/ez-tree/index.d.ts"],"version":"5.6.3"}
+\ No newline at end of file
++{"root":["./src/App.tsx","./src/main.tsx","./src/game/audio.ts","./src/game/brand.ts","./src/game/cityData.ts","./src/game/claims.test.ts","./src/game/claims.ts","./src/game/driving.test.ts","./src/game/driving.ts","./src/game/game.test.ts","./src/game/highway.ts","./src/game/insurers.test.ts","./src/game/layout.ts","./src/game/metro.ts","./src/game/report.ts","./src/game/riskModel.ts","./src/game/scoring.ts","./src/game/store.ts","./src/game/street.test.ts","./src/game/types.ts","./src/game/world.ts","./src/game/content/accident.ts","./src/game/content/advisory.ts","./src/game/content/dialogs.ts","./src/game/content/helpers.ts","./src/game/content/insurance.ts","./src/game/content/insurers.ts","./src/game/content/missionClaims.ts","./src/game/content/practice.ts","./src/game/content/street.ts","./src/game/content/sectors/clinica.ts","./src/game/content/sectors/colegio.ts","./src/game/content/sectors/comercio.ts","./src/game/content/sectors/construccion.ts","./src/game/content/sectors/fabrica.ts","./src/game/content/sectors/hotel.ts","./src/game/content/sectors/index.ts","./src/game/content/sectors/mina.ts","./src/game/content/sectors/transporte.ts","./src/game/lms/lmsAdapter.ts","./src/scene/Avatar.tsx","./src/scene/City.tsx","./src/scene/GameCanvas.tsx","./src/scene/HQ.tsx","./src/scene/Highway.tsx","./src/scene/Human.tsx","./src/scene/InsuranceOffice.tsx","./src/scene/Interior.tsx","./src/scene/Lab.tsx","./src/scene/MallInterior.tsx","./src/scene/MetroRide.tsx","./src/scene/MetroScene.tsx","./src/scene/Objective.tsx","./src/scene/Player.tsx","./src/scene/PlayerCar.tsx","./src/scene/accidentScene.tsx","./src/scene/batch.tsx","./src/scene/buildings.tsx","./src/scene/cityDrive.tsx","./src/scene/cityExtras.tsx","./src/scene/cityKit.tsx","./src/scene/cityLife.tsx","./src/scene/common.tsx","./src/scene/environment.tsx","./src/scene/furniture.tsx","./src/scene/incidentFx.tsx","./src/scene/kit.tsx","./src/scene/mallStores.tsx","./src/scene/props.tsx","./src/scene/realTrees.tsx","./src/scene/textures.ts","./src/scene/vehicles.tsx","./src/ui/AvatarPreview.tsx","./src/ui/ClaimsUI.tsx","./src/ui/DrivingUI.tsx","./src/ui/HUD.tsx","./src/ui/HazardPanel.tsx","./src/ui/MapPanel.tsx","./src/ui/Menus.tsx","./src/ui/MissionUI.tsx","./src/ui/Panels.tsx","./src/ui/Portrait.tsx","./src/ui/ReportPanels.tsx","./src/ui/TextMode.tsx","./src/ui/common.tsx","./src/vendor/ez-tree/index.d.ts"],"version":"5.6.3"}
+\ No newline at end of file

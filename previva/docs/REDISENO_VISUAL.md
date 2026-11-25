@@ -285,3 +285,75 @@ Seis compañías inventadas, cada una con su color y un portafolio que represent
   - **Tiendas:** droguería (medicamentos con fórmula y riesgos de una farmacia), ropa (probadores, riesgo de incendio, multirriesgo y lucro cesante), óptica (gafas de seguridad, regla 20-20-20), celulares (protección de datos, ciberseguro) y panadería (quemaduras, ARL, multirriesgo).
   - **Aseguradoras ficticias:** Ceiba, Arrayán y Orquídea. El asesor abre la oficina de esa aseguradora: SOAT, seguro de autos, portafolio y comparador.
   - **Consultorios:** medicina general (EPS, seguros complementarios y reporte de accidentes a la ARL), odontológico (bioseguridad y RC profesional) y laboratorio clínico (riesgo biológico y ARL).
+
+
+## 12. Versión 3.0 — Siniestros y asesoría (el seguro en acción)
+
+**Motor de siniestros** (`src/game/claims.ts`): liquida cada pérdida según la póliza.
+- **Estado:** al día, vencida (sin contrato vigente, no paga) o inexistente.
+- **Exclusiones**, por ejemplo conducir bajo efecto del alcohol.
+- **Garantías incumplidas**, por ejemplo extintores o cerraduras.
+- **Infraseguro:** regla proporcional cuando el valor asegurado es menor que el real.
+- **Deducible:** porcentaje con un mínimo.
+- **Quién paga si no hay seguro:** el responsable, los propietarios o la ADRES con recobro.
+- Valores ilustrativos en pesos.
+
+**1. Siniestro vial en la vía pública** (`src/scene/accidentScene.tsx`, avenida norte). Un carro choca con un motociclista domiciliario, que queda herido en la calzada. El procedimiento se hace en el sitio:
+1. Asegurar la escena: luces de parqueo y triángulos.
+2. Verificar heridos sin moverlos (con heridos ya no es un choque simple).
+3. Llamar al 123.
+4. Llega la ambulancia: **aquí empieza a actuar el SOAT**, que paga la atención de la víctima sin importar la culpa. Si no hay SOAT o está vencido, atiende la ADRES y luego cobra al propietario.
+5. Llega el agente de tránsito: IPAT, alcoholemia y verificación del SOAT en el RUNT.
+6. Aviso a la aseguradora: **aquí empieza a actuar el seguro de autos** (asistencia, grúa, responsabilidad civil y daños), con pruebas y sin aceptar responsabilidad en el sitio.
+7. Liquidación comparada entre seis escenarios: todo al día, SOAT vencido, sin seguro de autos, seguro de autos vencido, sin ningún seguro y conductor con alcohol. Incluye las consecuencias legales de cada uno.
+
+Se encuentra en el mapa como **"Siniestro vial (práctica)"** y se puede repetir. Insignia: **Gestor de Siniestros**.
+
+**2. Siniestros de las misiones** (`src/game/content/missionClaims.ts`). Desde el informe de cada misión, "¿Y si ocurre el siniestro?" muestra el evento **en su escenario**, con fuego, humo o polvo y sacudida en el lugar del peligro.
+- **Los eventos, uno por misión (13):**
+  - incendio en la cocina del hotel;
+  - derrumbe en la mina;
+  - caída de altura en la obra;
+  - columpio roto en el colegio;
+  - volcamiento del camión;
+  - incendio en la bodega de la fábrica;
+  - caída de un paciente en la clínica;
+  - hurto en el comercio;
+  - alcantarilla destapada;
+  - corto circuito en el evento;
+  - ruta escolar informal;
+  - arco de fútbol que se vuelca;
+  - atropellamiento de un reciclador.
+- **Cómo se liquida:**
+  - Los seguros que el jugador eligió en la misión se consideran contratados; los demás aparecen como "No tiene".
+  - Si propuso controles para ese peligro, la pérdida se reduce (valor de la prevención) y se cumple la garantía.
+  - Se puede comparar con las pólizas vencidas.
+
+**3. SOAT falso y vencimiento.** Un vendedor callejero ofrece un "SOAT barato".
+- Los documentos del vehículo y el agente del retén lo verifican en el RUNT: no registra, no hay cobertura, hay multa e inmovilización, y puede haber consecuencias penales.
+- El SOAT legítimo muestra que es vigente por un año y que debe renovarse.
+
+**4. Agencia Vivir Seguros.** El asesor senior Hernán Ruiz, en el Centro, presenta cinco clientes:
+- una familia con apartamento en propiedad horizontal;
+- una tienda de barrio (infraseguro);
+- un transportador (el SOAT no cubre la carga);
+- una copropiedad (Ley 675);
+- una asociación de recicladores (ARL colectiva y microseguros).
+
+El jugador elige los ramos imprescindibles y los recomendables y responde una pregunta clave. Insignia: **Asesor Integral**.
+
+**5. Simulacro de sismo.** Desde el mapa:
+1. La ciudad tiembla, con sacudida de cámara y polvo.
+2. El jugador aplica "agáchate, cúbrete y sujétate" y evacúa al punto de encuentro.
+3. Liquidación de la copropiedad: bienes comunes obligatorios (Ley 675), infraseguro, deducible de terremoto y seguro de hogar.
+
+**6. Microseguros.** Aparecen en el caso de los recicladores, en el siniestro del reciclador y en los diálogos: accidentes personales, exequias y vida grupo de bajo costo.
+
+**7. Mi protección personal.** Desde la pausa o el mapa, el jugador arma su protección (lo obligatorio y lo voluntario, con costo mensual ilustrativo) y simula un año de imprevistos con y sin seguros.
+
+**Normas citadas (validar con el área jurídica):**
+- ADRES y el recobro al propietario de un vehículo sin SOAT (Decreto 780 de 2016).
+- Choque simple sin heridos y uso del IPAT (Ley 2251 de 2022 y circular del Ministerio de Transporte).
+- Ley 675 de 2001, art. 15.
+- Código de Comercio: aviso oportuno del siniestro, demostración de la ocurrencia y la cuantía, plazo de pago e infraseguro. No se pudo consultar el texto oficial desde el entorno de desarrollo; los artículos se presentan como principios generales.
+- Ley 1696 de 2013 (alcohol).

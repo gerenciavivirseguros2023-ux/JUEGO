@@ -80,6 +80,13 @@ npm run preview    # servir dist/ localmente
   - Personas con facciones naturales.
 - **Metro y centro comercial** (v2.6–2.7): viaje de un minuto viendo la ciudad por la ventana; locales visitables (tiendas, aseguradoras ficticias y consultorios).
   Antes (v2.6): se aborda el metro elevado y se viaja entre 3 estaciones; el Centro Comercial Guayacán Plaza tiene interior de dos niveles con locales, plazoleta de comidas y un punto de asesoría Vivir Seguros.
+- **Siniestros y asesoría** (v3.0):
+  - Accidente de tránsito en la vía pública con todo el procedimiento: dónde empiezan a actuar el SOAT y el seguro de autos, y qué pasa si estaban vencidos o no existían.
+  - Siniestros de cada misión en su escenario.
+  - SOAT falso con verificación en el RUNT.
+  - Agencia con 5 clientes.
+  - Simulacro de sismo (Ley 675).
+  - Microseguros y "Mi protección personal".
 - **Método de 6 etapas** en cada misión: Explorar → Identificar → Valorar → Prevenir → Proteger → Informar.
 - **Puntaje 0–100** por misión (aprobación 80), XP, niveles, insignias y zonas desbloqueables.
 - **Informe por empresa** imprimible y descargable como HTML autónomo, con logo (si está

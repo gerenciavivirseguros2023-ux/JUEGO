@@ -27,6 +27,8 @@ import { sfx, setSirenLevel } from '../game/audio';
 import { Vehicle, spinWheels, type VehicleKind } from './vehicles';
 import { CityDrive, OFFICE_RECT, InsurerDoors } from './cityDrive';
 import { RealTrees } from './realTrees';
+import { AccidentScene, QuakeDirector } from './accidentScene';
+import { ACCIDENT } from '../game/content/accident';
 import { SchoolYard, schoolyardColliders, Metro, metroColliders, Vendors, vendorColliders, Recyclers, MallDoor } from './cityExtras';
 import { ShopRows, shopUnits, shopRects, Mall, MALL, GlassTower, Crowd, type TowerDef } from './cityLife';
 import { INTERSECTIONS, signalState } from '../game/driving';
@@ -90,6 +92,7 @@ export default function City() {
     box(0, 19, 4.2, 4.2); // fuente
     box(-8.2, 14.2, 2.1, 0.8); // tótem con el logo
     [...schoolyardColliders(), ...metroColliders(), ...vendorColliders()].forEach((r) => cols.push(r));
+    box(ACCIDENT.car[0], ACCIDENT.car[1], 4.4, 2.6); box(ACCIDENT.moto[0], ACCIDENT.moto[1], 1.8, 1.2); // siniestro vial
     shopRects(shops).forEach((r) => cols.push(r));
     cols.push({ x0: MALL.x - MALL.w / 2, x1: MALL.x + MALL.w / 2, z0: MALL.z - MALL.d / 2, z1: MALL.z + MALL.d / 2 });
     TOWERS.forEach((t) => box(t.x, t.z, t.w + 0.6, t.d + 0.6));
@@ -128,6 +131,8 @@ export default function City() {
       <CityDrive />
       <SchoolYard kids={quality === 'baja' ? 3 : quality === 'media' ? 6 : 10} />
       <Metro />
+      <AccidentScene />
+      <QuakeDirector />
       <MallDoor />
       <Vendors />
       <Recyclers />

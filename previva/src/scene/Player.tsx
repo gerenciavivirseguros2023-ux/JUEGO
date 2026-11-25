@@ -164,6 +164,11 @@ export function Player() {
     camPos.lerp(desired, k);
     lookPos.lerp(desiredLook, reduced ? 1 : 1 - Math.exp(-dt * (focus ? 3.5 : 14)));
     camera.position.copy(camPos);
+    if (world.shake > 0) {
+      world.shake = Math.max(0, world.shake - dt);
+      const a = Math.min(1, world.shake / 2) * 0.22;
+      camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; camera.position.z += (Math.random() - 0.5) * a;
+    }
     camera.lookAt(lookPos);
 
     // detección de interacción cercana

@@ -11,6 +11,7 @@ import Interior from './Interior';
 import Highway from './Highway';
 import InsuranceOffice from './InsuranceOffice';
 import MetroScene from './MetroScene';
+import { IncidentFX } from './incidentFx';
 import MallInterior from './MallInterior';
 import { PlayerCar } from './PlayerCar';
 import { ObjectiveBeacon } from './Objective';
@@ -48,6 +49,7 @@ function SceneSwitch() {
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
       <Player />
       <ObjectiveBeacon />
+      <IncidentFX />
     </>
   );
 }

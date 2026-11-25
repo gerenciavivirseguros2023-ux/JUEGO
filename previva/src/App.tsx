@@ -14,6 +14,7 @@ import {
 } from './ui/Panels';
 import { TextMode } from './ui/TextMode';
 import { exitCar } from './scene/PlayerCar';
+import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
 import { DriveHUD, InfractionBanner, DriveTouch, DocsPanel, SegurosPanel, RetenPanel, DriveReportPanel, InsurersPanel, MetroDestPanel, MetroRideHUD } from './ui/DrivingUI';
 import { MissionBanner, ObjectiveSubtitle, HelpBox, useContextHelp } from './ui/MissionUI';
 import { PRACTICE_SPOTS } from './game/content/practice';
@@ -114,6 +115,15 @@ function ActivePanel() {
     case 'seguros': return <SegurosPanel />;
     case 'insurers': return <InsurersPanel />;
     case 'metroDest': return <MetroDestPanel />;
+    case 'accHeridos': return <AccHeridosPanel />;
+    case 'accLlamar': return <AccLlamarPanel />;
+    case 'accSoat': return <AccSoatPanel />;
+    case 'accAviso': return <AccAvisoPanel />;
+    case 'siniestroVial': return <SiniestroVialPanel />;
+    case 'claimSim': return <ClaimSimPanel />;
+    case 'sismo': return <SismoPanel />;
+    case 'agencia': return <AgenciaPanel />;
+    case 'proteccion': return <ProteccionPanel />;
     case 'reten': return <RetenPanel />;
     case 'driveReport': return <DriveReportPanel />;
     default: return null;

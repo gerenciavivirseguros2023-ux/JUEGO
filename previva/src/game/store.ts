@@ -4,6 +4,7 @@ import type {
   Finding, MissionProgress, Profile, SceneId, SectorDef, SectorId, Settings, VisitRecord,
 } from './types';
 import { SPECIAL_SCENES } from './types';
+import type { AccidentStep } from './content/accident';
 import { SECTOR_META, META_BY_ID, loadSector, getLoadedSector } from './content/sectors';
 import { STREET_BY_ID, STREET_META } from './content/street';
 import { scoreMission, xpForMission, PASS_SCORE } from './scoring';
@@ -16,7 +17,8 @@ export type Screen = 'menu' | 'create' | 'game' | 'textmode';
 export type Panel =
   | 'map' | 'inventory' | 'pause' | 'settings' | 'insurance' | 'risks' | 'missions'
   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
-  | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest';
+  | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
+  | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso';
 
 export interface DialogState {
   speaker: string;
@@ -34,6 +36,8 @@ export const BADGES = {
   experto: 'Experto en Prevención',
   consultor: 'Consultor de Protección Integral',
   conductor: 'Conductor Responsable',
+  siniestros: 'Gestor de Siniestros',
+  asesor: 'Asesor Integral',
 };
 
 interface Persisted {
@@ -51,6 +55,8 @@ interface Persisted {
 
 export interface DriveState {
   soat: boolean;
+  /** el SOAT se compró a un vendedor informal: es falso y no aparece en el RUNT */
+  soatFake?: boolean;
   autoPolicy: boolean | null;
   lesson: 'none' | 'active' | 'done';
   step: LessonStep;
@@ -79,6 +85,12 @@ interface Runtime {
   metroStation: string;
   metroArrival: boolean;
   metroRide: { from: string; to: string } | null;
+  /** siniestro vial en la vía pública: paso actual del procedimiento */
+  accidentStep: AccidentStep;
+  /** siniestro de misión que se está simulando */
+  claimSector: string | null;
+  /** simulacro de sismo en curso */
+  quake: 'none' | 'shaking' | 'evacuar' | 'done';
   officeReturn: { x: number; z: number; yaw: number } | null;
   /** título grande de misión (inicio / superada) que se desvanece solo */
   banner: { id: number; title: string; subtitle?: string; kind: 'start' | 'passed' | 'retry' | 'info' } | null;
@@ -191,6 +203,9 @@ export const useGame = create<GameState>()(
       metroStation: 'vivir',
       metroArrival: false,
       metroRide: null,
+      accidentStep: 'llegar',
+      claimSector: null,
+      quake: 'none',
       officeReturn: null,
       banner: null,
       objective: null,

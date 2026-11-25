@@ -7,6 +7,8 @@ import { world } from '../game/world';
 import { STREET_MISSIONS } from '../game/content/street';
 import { SECTOR_META } from '../game/content/sectors';
 import { CITY_EXIT } from '../game/driving';
+import { ACCIDENT } from '../game/content/accident';
+import { MEETING_POINT } from './accidentScene';
 
 function nearestOf(ids: string[]): { x: number; z: number } | null {
   let best: { x: number; z: number } | null = null, bd = Infinity;
@@ -48,6 +50,15 @@ export function computeObjective() {
   } else if (briefed.length) {
     const t = nearestOf(['hq-exit']);
     if (t) obj = { ...t, label: 'Sal a la ciudad' };
+  }
+  if (scene === 'city') {
+    const q = st.quake;
+    if (q === 'evacuar') obj = { x: MEETING_POINT[0], z: MEETING_POINT[1], label: 'Punto de encuentro' };
+    const a = st.accidentStep;
+    if (a !== 'llegar' && a !== 'fin' && q !== 'evacuar') {
+      const target: Record<string, [number, number]> = { asegurar: [ACCIDENT.car[0] - 2.6, ACCIDENT.car[1]], heridos: ACCIDENT.victim, llamar: ACCIDENT.victim, ambulancia: [ACCIDENT.victim[0] + 0.6, ACCIDENT.victim[1] - 1.6], agente: [ACCIDENT.car[0] - 4, ACCIDENT.driver[1]], aviso: ACCIDENT.driver, liquidacion: ACCIDENT.driver };
+      const t = target[a]; if (t) obj = { x: t[0], z: t[1], label: 'Siniestro vial' };
+    }
   }
   const lesson = lessonTarget();
   if (lesson !== undefined) obj = lesson;

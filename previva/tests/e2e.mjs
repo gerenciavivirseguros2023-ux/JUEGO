@@ -148,7 +148,15 @@ async function playMission(page, sectorId, shotName) {
   await dl.saveAs(p);
   const html = readFileSync(p, 'utf8');
   log(html.includes('Simulación educativa. No constituye una inspección oficial, cotización, asesoría jurídica ni garantía de cobertura') && html.includes(sector.spots[0].title), `${sectorId}: informe HTML imprimible generado con aclaración`);
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  // siniestro de la misión en su escenario
+  await page.getByRole('button', { name: /Y si ocurre el siniestro/ }).click();
+  await page.waitForSelector('.modal >> text=Siniestro:', { timeout: 5000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/${shotName}-siniestro.png` });
+  const simTxt = await page.locator('.modal').innerText();
+  const fxOn = await page.evaluate(() => !!window.__PREVIVA__.world.incident);
+  log(/Paga el seguro/.test(simTxt) && /prevención/i.test(simTxt) && fxOn, `${sectorId}: simulación del siniestro en el escenario con liquidación y efecto de la prevención`);
+  await page.keyboard.press('Escape');
   return m.score;
 }
 
@@ -553,6 +561,88 @@ try {
     await waitScene(q, 'city');
     log(true, 'centro comercial: se sale de nuevo a la calle');
     await mctx2.close();
+  }
+
+  // ---------------- Siniestros, sismo, agencia y protección ----------------
+  if (process.env.E2E_ONLY !== 'mobile') {
+    const { ctx: sctx, page: z } = await newPage();
+    const ZS = () => z.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { step: s.accidentStep, panel: s.panel, quake: s.quake, badges: s.badges, near: s.nearby?.id }; });
+    await z.goto(BASE);
+    await z.getByRole('button', { name: 'Comenzar' }).click();
+    await z.getByRole('button', { name: 'Comenzar aventura' }).click();
+    await waitScene(z, 'hq');
+    await waitWelcome(z);
+    // agencia Vivir Seguros
+    await teleportTo(z, 'npc-asesor-senior', [0, 1.2]);
+    await z.keyboard.press('e'); await finishDialog(z);
+    await z.waitForSelector('.modal >> text=Agencia Vivir Seguros', { timeout: 5000 });
+    for (let i = 0; i < 5; i++) {
+      const req = await z.evaluate((i) => window.__PREVIVA__.useGame.getState() && null, i);
+      void req;
+      // marcar todos los imprescindibles y recomendables según la etiqueta (se leen del contenido)
+      const ids = await z.locator('.modal .pick-chips label').count();
+      for (let k = 0; k < ids; k++) await z.locator('.modal .pick-chips label').nth(k).locator('input').check().catch(() => {});
+      await z.getByRole('button', { name: 'Revisar con el asesor senior' }).click();
+      const okBtn = z.locator('.modal .menu-col button');
+      const n = await okBtn.count();
+      for (let k = 0; k < n; k++) { await okBtn.nth(k).click(); if (await z.getByRole('button', { name: 'Continuar', exact: true }).isEnabled().catch(() => false)) break; }
+      await z.getByRole('button', { name: 'Continuar', exact: true }).click();
+      if (i === 0) await z.screenshot({ path: `${OUT}/40-agencia.png` });
+      await z.getByRole('button', { name: /Siguiente cliente|Terminar la jornada/ }).click();
+    }
+    log((await ZS()).panel === null, 'agencia: se atienden los 5 clientes (diagnóstico, ramos y pregunta clave)');
+    // protección personal
+    await z.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('proteccion'));
+    await z.getByRole('button', { name: 'Simular un año' }).click();
+    const protTxt = await z.locator('.modal').innerText();
+    log(/Pagaste de tu bolsillo/.test(protTxt), 'mi protección personal: simulación de un año con y sin seguros');
+    await z.keyboard.press('Escape');
+    // siniestro vial
+    await z.evaluate(() => window.__PREVIVA__.useGame.getState().goScene('city', { x: 4.5, z: -38.6, yaw: Math.PI }));
+    await waitScene(z, 'city');
+    await teleportTo(z, 'npc-acc-conductor', [0, -1.2]);
+    await z.keyboard.press('e'); await finishDialog(z);
+    await teleportTo(z, 'acc-baul', [-0.6, -1.4]); await z.keyboard.press('e'); await z.waitForTimeout(300);
+    await teleportTo(z, 'acc-victima', [0, -0.6]); await z.keyboard.press('e');
+    await z.getByRole('button', { name: /No lo muevo/ }).click(); await z.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await z.getByRole('button', { name: /123/ }).click(); await z.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await z.waitForFunction(() => window.__PREVIVA__.world.interactables.has('npc-acc-paramedico'), null, { timeout: 30000 });
+    await teleportTo(z, 'npc-acc-paramedico', [0, -1.2]); await z.keyboard.press('e');
+    const soatTxt = await z.locator('.modal').innerText();
+    log(/SOAT del vehículo involucrado/.test(soatTxt) && /ADRES/.test(soatTxt), 'siniestro vial: el SOAT empieza a actuar con la atención de la víctima (y la ADRES si no hay SOAT)');
+    await z.getByRole('button', { name: 'Entendido' }).click();
+    await z.waitForFunction(() => window.__PREVIVA__.world.interactables.has('npc-acc-agente'), null, { timeout: 30000 });
+    await teleportTo(z, 'npc-acc-agente', [1.2, 0]); await z.keyboard.press('e'); await finishDialog(z);
+    await teleportTo(z, 'npc-acc-conductor', [0, -1.2]); await z.keyboard.press('e');
+    await z.getByRole('button', { name: /Ver la liquidación/ }).click();
+    const liqOk = await z.locator('.modal').innerText();
+    await z.getByRole('button', { name: 'Sin ningún seguro' }).click();
+    const liqNo = await z.locator('.modal').innerText();
+    await z.screenshot({ path: `${OUT}/41-siniestro-vial-sin-seguros.png` });
+    log(/Total de la pérdida/.test(liqOk) && /ADRES/.test(liqNo) && /patrimonio|bolsillo/.test(liqNo), 'siniestro vial: liquidación comparada (al día, vencido, sin seguro) y consecuencias');
+    await z.getByRole('button', { name: 'Terminar la práctica' }).click();
+    log((await ZS()).step === 'fin' && (await ZS()).badges.includes('Gestor de Siniestros'), 'siniestro vial: procedimiento completo e insignia Gestor de Siniestros');
+    // SOAT falso
+    await teleportTo(z, 'npc-soat-pirata', [0, -1.2]); await z.keyboard.press('e');
+    await z.getByRole('button', { name: /Comprar el “SOAT barato”/ }).click();
+    await z.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('docs'));
+    const docTxt = await z.locator('.modal').innerText();
+    log(/NO REGISTRA SOAT VIGENTE/.test(docTxt), 'SOAT falso: la consulta en el RUNT revela que no hay cobertura');
+    await z.keyboard.press('Escape');
+    // simulacro de sismo
+    await z.evaluate(() => { window.__PREVIVA__.useGame.getState().openPanel('map'); });
+    await z.getByRole('button', { name: /Iniciar simulacro de sismo/ }).click();
+    await z.waitForTimeout(1500);
+    await z.screenshot({ path: `${OUT}/42-sismo.png` });
+    log((await ZS()).quake === 'shaking', 'sismo: la ciudad tiembla (cámara) con instrucciones de autoprotección');
+    await z.waitForFunction(() => window.__PREVIVA__.useGame.getState().quake === 'evacuar', null, { timeout: 60000 }).catch(() => {});
+    await z.evaluate(() => { const w = window.__PREVIVA__.world; w.player.x = -5; w.player.z = 21; });
+    await z.waitForSelector('.modal >> text=Simulacro de sismo', { timeout: 10000 }).catch(() => {});
+    await z.getByRole('button', { name: /Agacharse, cubrirse/ }).click(); await z.getByRole('button', { name: 'Continuar', exact: true }).click();
+    const qTxt = await z.locator('.modal').innerText();
+    log(/Ley 675/.test(qTxt) && /cuotas extraordinarias|Paga el seguro/.test(qTxt), 'sismo: evacuación al punto de encuentro y liquidación de la copropiedad (Ley 675)');
+    await z.getByRole('button', { name: 'Terminar el simulacro' }).click();
+    await sctx.close();
   }
 
   // ---------------- Movimiento por puntos ----------------

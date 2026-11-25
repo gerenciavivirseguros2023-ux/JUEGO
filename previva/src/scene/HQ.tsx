@@ -142,6 +142,13 @@ export default function HQ() {
       <LogoWall />
       <ReceptionDesk />
       {[-1.6, 0, 1.6].map((x) => <PendantLamp key={x} p={[x, H, -5]} len={1.05} />)}
+      <Npc id="npc-asesor-senior" x={4.6} z={-5.4} face={-0.4} name="Hernán Ruiz" role="Asesor senior · Vivir Seguros" shirt="#ffffff"
+        marker={{ symbol: '$', color: BRAND.green }}
+        look={{ body: 'm', outfit: 'asesor', shirt: '#ffffff', jacket: '#263238', pants: '#263238', hair: '#9e9e9e', skin: '#c68e6a', badge: true, beard: true }}
+        onTalk={() => useGame.getState().say({ speaker: 'Hernán Ruiz', role: 'Asesor senior · Vivir Seguros', lines: [
+          'Hola, soy Hernán. En Vivir Seguros somos intermediarios: escuchamos al cliente, analizamos sus riesgos y le ayudamos a elegir entre varias aseguradoras.',
+          'Hoy tenemos cinco clientes esperando: una familia, una tienda, un transportador, una copropiedad y una asociación de recicladores. ¿Me ayudas a asesorarlos?',
+        ], onDone: () => useGame.getState().openPanel('agencia') })} />
       <Npc id="viva" x={VIVA_POS[0]} z={VIVA_POS[1]} name="VIVA" role="Tu guía de prevención" shirt="#ffffff" marker={{ symbol: '★', color: BRAND.green }} onTalk={vivaTalk} face={0}
         look={VIVA_LOOK} />
 

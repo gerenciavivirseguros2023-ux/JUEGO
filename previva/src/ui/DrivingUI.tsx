@@ -116,7 +116,7 @@ export function DocsPanel() {
       <ul className="doclist">
         <DocRow ok name="Licencia de conducción (categoría B1)" detail="Vigente. Autoriza conducir automóviles particulares." />
         <DocRow ok name="Licencia de tránsito (tarjeta de propiedad)" detail="Identifica el vehículo y a su propietario." />
-        <DocRow ok={drive.soat} name="SOAT — Seguro Obligatorio de Accidentes de Tránsito" detail={drive.soat ? 'Vigente.' : 'VENCIDO. Sin SOAT vigente no se puede circular: multa e inmovilización del vehículo.'} />
+        <DocRow ok={drive.soat && !drive.soatFake} name="SOAT — Seguro Obligatorio de Accidentes de Tránsito" detail={drive.soatFake ? 'Consulta en el RUNT: NO REGISTRA SOAT VIGENTE. El documento que compraste en la calle es falso: no tienes cobertura.' : drive.soat ? 'Vigente por un año: verificado en el RUNT. Renuévalo antes del vencimiento.' : 'VENCIDO. Sin SOAT vigente no se puede circular: multa e inmovilización del vehículo.'} />
         <DocRow ok={null} name="Revisión técnico-mecánica y de emisiones" detail="No aplica todavía: los vehículos particulares nuevos la presentan a partir del 6.º año de matriculados." />
         <DocRow ok name="Documento de identidad (cédula)" detail="Para identificarte ante la autoridad de tránsito." />
       </ul>
@@ -178,7 +178,7 @@ export function SegurosPanel() {
             </ul></div>
           </div>
           <p className="muted small">La tarifa del SOAT está regulada y es la misma en cualquier aseguradora autorizada para el mismo tipo de vehículo. En esta simulación no se muestran precios.</p>
-          <div className="actions"><button className="btn primary" onClick={() => { setDrive({ soat: true }); sfx('success'); useGame.getState().toast(`SOAT expedido por ${ins.short} y vigente ✔`, 'ok'); setStage(ins.autos && useGame.getState().drive.autoPolicy === null ? 'oferta' : 'listo'); }}>Comprar SOAT (obligatorio)</button></div>
+          <div className="actions"><button className="btn primary" onClick={() => { setDrive({ soat: true, soatFake: false }); sfx('success'); useGame.getState().toast(`SOAT expedido por ${ins.short} y vigente ✔`, 'ok'); setStage(ins.autos && useGame.getState().drive.autoPolicy === null ? 'oferta' : 'listo'); }}>Comprar SOAT (obligatorio)</button></div>
         </>
       )}
       {stage === 'oferta' && (
@@ -277,7 +277,7 @@ export function RetenPanel() {
   const correct = RETEN_DOCS.every((d) => !!sel[d.id] === d.need);
   const finish = () => {
     const st = useGame.getState();
-    st.setDrive({ retenOk: drive.soat });
+    st.setDrive({ retenOk: drive.soat && !drive.soatFake });
     if (st.drive.lesson === 'active') st.setLessonStep('regreso');
     closePanel();
   };
@@ -303,6 +303,7 @@ export function RetenPanel() {
             ))}
           </ul>
           {checked && !correct && <p className="warn-text">Revisa la selección: presenta licencia de conducción, licencia de tránsito, SOAT y cédula. La revisión técnico-mecánica aplica solo cuando el vehículo la requiere.</p>}
+          {checked && correct && drive.soatFake && <p className="warn-text"><b>Agente (consulta el RUNT):</b> «La placa VSG-123 no registra SOAT vigente. Este documento es falso. Usted circula sin SOAT: multa e inmovilización del vehículo, y el uso de un documento falso puede tener consecuencias penales. Si hubiera un accidente, la víctima sería atendida por la ADRES y le cobrarían todo a usted. Compre el SOAT solo en canales autorizados y verifíquelo en el RUNT.»</p>}
           {checked && correct && !drive.soat && <p className="warn-text"><b>Agente:</b> «Su SOAT no está vigente. Conducir sin SOAT es una infracción: se impone multa y el vehículo puede ser inmovilizado. En la vida real no podría continuar.»</p>}
           <div className="actions">
             {!checked || !correct

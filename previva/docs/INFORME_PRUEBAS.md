@@ -1,5 +1,20 @@
 # Informe de pruebas — PREVIVA
 
+## Versión 3.0 — Siniestros y asesoría (25 de noviembre de 2026)
+
+- **Resultados:** prueba de punta a punta **86/86**; pruebas unitarias **50/50**, con 7 nuevas del motor de siniestros (deducible, infraseguro, exclusión, garantía, alcohol, ADRES); revisión de marcas OK.
+- **Verificaciones nuevas:**
+  - siniestro de cada misión en su escenario (hotel y mina);
+  - agencia con 5 clientes;
+  - protección personal;
+  - accidente de tránsito completo: SOAT y ADRES, liquidación comparada, insignia;
+  - SOAT falso detectado en el RUNT;
+  - simulacro de sismo con evacuación y liquidación por Ley 675.
+- **Limitaciones:**
+  - Valores ilustrativos.
+  - Las normas citadas deben validarse con el área jurídica; el texto del Código de Comercio no se pudo consultar desde el entorno.
+  - Los siniestros de las demás misiones usan el mismo motor, pero en el navegador solo se probaron el del hotel y el de la mina.
+
 ## Versión 2.9 — Realismo fotográfico (25 de noviembre de 2026)
 
 - **Cambios:**

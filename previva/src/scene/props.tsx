@@ -70,7 +70,7 @@ function Drip() {
   return <mesh ref={ref} geometry={DRIP_GEO} material={mat('#5aa9e6')} userData={{ noBatch: true }} />;
 }
 
-function Puff({ color = '#d8cbb0', spread = 1.2, rise = 1.5 }: { color?: string; spread?: number; rise?: number }) {
+export function Puff({ color = '#d8cbb0', spread = 1.2, rise = 1.5 }: { color?: string; spread?: number; rise?: number }) {
   const g = useRef<THREE.Group>(null!);
   useFrame(({ clock }) => {
     g.current.children.forEach((ch, i) => {

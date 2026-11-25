@@ -318,6 +318,7 @@ export function PausePanel() {
         <button className="btn primary" onClick={closePanel}>Continuar</button>
         <button className="btn" onClick={() => openPanel('missions')}>Misiones</button>
         <button className="btn" onClick={() => openPanel('insurance')}>Biblioteca de seguros</button>
+        <button className="btn" onClick={() => openPanel('proteccion')}>Mi protección personal</button>
         <button className="btn" onClick={() => openPanel('insurers')}>Aseguradoras (ficticias)</button>
         <button className="btn" onClick={() => openPanel('risks')}>Biblioteca de riesgos</button>
         <button className="btn" onClick={() => openPanel('performance')}>Desempeño</button>

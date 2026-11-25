@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, BrandLogo, closePanel } from './common';
+import { MISSION_CLAIMS } from '../game/content/missionClaims';
 import { useGame } from '../game/store';
 import { buildReportHtml, downloadHtml, openPrintable } from '../game/report';
 import { logoDataUrl, BRAND } from '../game/brand';
@@ -67,6 +68,7 @@ export function ReportPanel() {
       <>
         <button className="btn" disabled={busy} onClick={async () => { setBusy(true); const h = await html(); if (!openPrintable(h)) downloadHtml(`informe-${sector.id}.html`, h); setBusy(false); }}>🖨️ Abrir versión imprimible</button>
         <button className="btn" disabled={busy} onClick={async () => { setBusy(true); downloadHtml(`informe-previva-${sector.id}.html`, await html()); setBusy(false); }}>⬇️ Descargar HTML</button>
+        {MISSION_CLAIMS[id] && <button className="btn" onClick={() => useGame.setState({ claimSector: id, panel: 'claimSim' })}>🔥 ¿Y si ocurre el siniestro?</button>}
         <button className="btn primary" onClick={closePanel}>Continuar</button>
       </>
     }>

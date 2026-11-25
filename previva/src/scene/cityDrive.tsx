@@ -63,6 +63,9 @@ export function CityDrive() {
         look={{ body: 'm', outfit: 'casual', shirt: '#ef6c00', pants: '#263238', hair: '#2b1d14', skin: '#c68e6a', badge: true }} />
       <SignalHeads />
       <StopSigns />
+      <Npc id="npc-soat-pirata" x={9.5} z={37.8} face={Math.PI} name="Vendedor callejero" role="Ofrece “SOAT barato”" shirt="#795548"
+        look={{ body: 'm', outfit: 'casual', shirt: '#795548', pants: '#37474f', hair: '#121212', skin: '#a86f4c', hairStyle: 'rapado' }}
+        onTalk={soatPirata} />
       <RoadSign x={25} z={36.4} yaw={-Math.PI / 2} kind="limit" text="50" />
       <RoadSign x={-26} z={-40} yaw={Math.PI} kind="warn" text={'ZONA\nESCOLAR\n30'} />
       <RoadSign x={-34} z={40} yaw={0} kind="warn" text={'ZONA\nESCOLAR\n30'} />
@@ -189,4 +192,28 @@ function InsurerDoor({ u }: { u: ShopUnit }) {
     action: () => { sfx('door'); useGame.setState({ insurerId: ins.id, officeReturn: { x: door.x + Math.sin(u.yaw) * 1.2, z: door.z + Math.cos(u.yaw) * 1.2, yaw: u.yaw } }); void goScene('aseguradora'); },
   }, []);
   return null;
+}
+
+/** Vendedor de SOAT falso: enseña a comprar solo en canales autorizados y verificar en el RUNT. */
+function soatPirata() {
+  const st = useGame.getState();
+  st.say({
+    speaker: 'Vendedor callejero', role: 'Ofrece “SOAT barato”',
+    lines: ['Pssst… ¿necesita SOAT? Se lo vendo a mitad de precio, sin filas ni papeles. Se lo entrego impreso ya mismo.'],
+    choices: [
+      { text: 'Comprar el “SOAT barato”', action: () => {
+        useGame.setState({ dialog: null });
+        useGame.getState().setDrive({ soat: true, soatFake: true });
+        useGame.getState().toast('Compraste un documento a un vendedor informal…', 'warn');
+        useGame.getState().showHelp('¿Seguro que es válido? El SOAT solo se compra en aseguradoras y canales autorizados, y siempre se verifica en el RUNT con la placa.');
+      } },
+      { text: 'No, gracias: lo compro en una aseguradora y lo verifico en el RUNT', action: () => {
+        useGame.setState({ dialog: null });
+        useGame.getState().say({ speaker: 'Explorador', role: 'Tú', lines: [
+          'Un SOAT falso no tiene cobertura: si hay un accidente, la víctima la atiende la ADRES y luego le cobran todo al propietario.',
+          'Además es conducir sin SOAT (multa e inmovilización) y usar un documento falso puede ser un delito. La tarifa del SOAT es regulada: si es “muy barato”, desconfía.',
+        ] });
+      } },
+    ],
+  });
 }

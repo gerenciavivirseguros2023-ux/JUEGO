@@ -44,6 +44,10 @@ export const world = {
   /** trazado de la carretera (lo publica la escena de carretera) */
   /** escena cinemática (viaje en metro): el jugador no se controla ni mueve la cámara */
   cutscene: false,
+  /** segundos restantes de movimiento sísmico (sacude la cámara) */
+  shake: 0,
+  /** siniestro en curso en el escenario (efecto visual) */
+  incident: null as null | { x: number; z: number; fx: 'fuego' | 'polvo' | 'agua' | 'ninguno' },
   /** límite de velocidad vigente donde está el vehículo */
   limit: 50,
   highway: null as null | { pts: [number, number][]; tan: [number, number][]; limit: number[]; noPass: boolean[]; retenIdx: number; exitIdx: number },

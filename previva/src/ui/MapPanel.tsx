@@ -10,6 +10,8 @@ import { travelToSector } from './Panels';
 import { HQ_STATIONS } from '../scene/HQ';
 import { BRAND } from '../game/brand';
 import { METRO_STATIONS, stationStreetSpawn, MALL_DOOR } from '../game/metro';
+import { ACCIDENT } from '../game/content/accident';
+import { startQuake } from '../scene/accidentScene';
 
 export function MapPanel() {
   const scene = useGame((s) => s.scene);
@@ -82,10 +84,21 @@ function CityMap() {
           <text x={22} y={58} textAnchor="middle" fontSize={6} fill="#fff">$ Aseguradoras</text>
           <text x={22} y={66} textAnchor="middle" fontSize={5} fill="#fff">(ficticias)</text>
         </g>
+        {/* siniestro vial (práctica) */}
+        <g style={{ cursor: 'pointer' }} onClick={() => { closePanel(); if (useGame.getState().accidentStep === 'fin') useGame.setState({ accidentStep: 'llegar' }); void goScene('city', { x: ACCIDENT.driver[0] - 2, z: ACCIDENT.driver[1] - 2.2, yaw: Math.PI }); }}>
+          <circle cx={ACCIDENT.car[0]} cy={ACCIDENT.car[1]} r={5.5} fill="#d32f2f" stroke="#fff" strokeWidth={1.5} />
+          <text x={ACCIDENT.car[0]} y={ACCIDENT.car[1] + 2.4} textAnchor="middle" fontSize={7} fill="#fff">⚠</text>
+          <MapLabel x={ACCIDENT.car[0]} y={ACCIDENT.car[1] - 9} text="Siniestro vial (práctica)" color="#ff8a80" />
+        </g>
         {world.objective && <circle cx={world.objective.x} cy={world.objective.z} r={4} fill="none" stroke="#f2c94c" strokeWidth={2} />}
         <circle cx={world.player.x} cy={world.player.z} r={4} fill="#fff" stroke="#000" />
       </svg>
+      <div className="actions" style={{ justifyContent: 'flex-start' }}>
+        <button className="btn" onClick={() => { closePanel(); startQuake(); }}>🌎 Iniciar simulacro de sismo</button>
+        <button className="btn" onClick={() => useGame.getState().openPanel('proteccion')}>🛡 Mi protección personal</button>
+      </div>
       <div className="map-legend">
+        <span><i style={{ background: '#d32f2f' }} /> Siniestro vial</span>
         <span><i style={{ background: '#c62828' }} /> Metro (M = estación)</span>
         <span><i style={{ background: '#f2b705' }} /> Misión urbana</span>
         <span><i style={{ background: '#ef6c00' }} /> Escuela de conducción</span>
