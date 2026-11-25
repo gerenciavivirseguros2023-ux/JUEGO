@@ -26,6 +26,7 @@ import { CITY_TIPS } from '../game/content/dialogs';
 import { sfx, setSirenLevel } from '../game/audio';
 import { Vehicle, spinWheels, type VehicleKind } from './vehicles';
 import { CityDrive, OFFICE_RECT, InsurerDoors } from './cityDrive';
+import { RealTrees } from './realTrees';
 import { SchoolYard, schoolyardColliders, Metro, metroColliders, Vendors, vendorColliders, Recyclers, MallDoor } from './cityExtras';
 import { ShopRows, shopUnits, shopRects, Mall, MALL, GlassTower, Crowd, type TowerDef } from './cityLife';
 import { INTERSECTIONS, signalState } from '../game/driving';
@@ -117,7 +118,7 @@ export default function City() {
       </group>
       <Crowd units={shops} count={quality === 'baja' ? 6 : quality === 'media' ? 18 : 34} />
       <Fountain />
-      <Trees positions={trees} />
+      {quality === 'baja' ? <Trees positions={trees} /> : <RealTrees positions={trees} height={8} y={0.1} />}
       {kit && <StreetFurniture kit={kit} />}
       <Hills />
       <Pedestrians count={quality === 'baja' ? 8 : quality === 'media' ? 16 : 28} />
@@ -405,20 +406,33 @@ function Trees({ positions }: { positions: [number, number][] }) {
   );
 }
 
+/** Cordillera alrededor de la sabana (cerros orientales más altos al oriente), con sombreado suave. */
 function Hills() {
-  const hills = useMemo(() => Array.from({ length: 22 }, (_, i) => {
-    const a = (i / 22) * Math.PI * 2;
-    const r = 175 + (i % 3) * 18;
-    return { x: Math.cos(a) * r, z: Math.sin(a) * r, h: 30 + ((i * 53) % 40), w: 50 + ((i * 31) % 30) };
-  }), []);
   const geo = useMemo(() => {
-    const g = new THREE.ConeGeometry(0.5, 1, 12, 4);
-    const p = g.getAttribute('position'); const v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (v.y > -0.49) { const k = 1 + Math.sin(v.x * 9 + v.z * 7) * 0.12; v.x *= k; v.z *= k; } p.setXYZ(i, v.x, v.y, v.z); }
-    g.computeVertexNormals(); return g;
+    const g = new THREE.RingGeometry(150, 420, 180, 24);
+    g.rotateX(-Math.PI / 2);
+    const p = g.getAttribute('position');
+    const col = new Float32Array(p.count * 3);
+    const c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      const r = Math.hypot(x, z), a = Math.atan2(z, x);
+      const t = Math.min(1, (r - 150) / 110);
+      const east = 0.55 + 0.45 * Math.max(0, Math.cos(a)); // los cerros orientales son los más altos
+      const n = Math.sin(a * 7) * 0.25 + Math.sin(a * 17 + 1.3) * 0.12 + Math.sin(a * 41 + r * 0.03) * 0.05 + Math.sin(r * 0.05) * 0.08;
+      const h = (t * t * (3 - 2 * t)) * (55 + 70 * east) * (0.8 + n);
+      p.setY(i, Math.max(-1, h - 2));
+      // verde en las faldas, bosque más oscuro arriba y algo de páramo en las cimas
+      const k = Math.min(1, Math.max(0, h / 110));
+      c.set('#6f9a55').lerp(new THREE.Color('#3f5f38'), Math.min(1, k * 1.6)).lerp(new THREE.Color('#8a8a6a'), Math.max(0, k - 0.75) * 2);
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return g;
   }, []);
-  const m = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5f8f4e', roughness: 1, flatShading: true }), []);
-  return <>{hills.map((h, i) => <mesh key={i} geometry={geo} material={m} position={[h.x, h.h / 2 - 2, h.z]} scale={[h.w, h.h, h.w]} />)}</>;
+  const m = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), []);
+  return <mesh geometry={geo} material={m} receiveShadow />;
 }
 
 // ---------------- Peatones con rutas predefinidas ----------------

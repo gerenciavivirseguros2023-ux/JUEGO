@@ -40,7 +40,11 @@ for (const f of files) {
   if (['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].includes(ext)) {
     const inBrand = f.split(path.sep).includes('brand');
     const isFavicon = path.basename(f) === 'favicon.svg';
-    if (!inBrand && !isFavicon) { console.log('IMAGEN FUERA DE /brand:', f); problems++; }
+    // recursos de terceros permitidos solo si su carpeta está registrada con licencia en docs/ASSET_LICENSES.md
+    const dir = path.dirname(f).split(path.sep).join('/');
+    // las imágenes de dist/ son copias compiladas de src/ y public/, que ya se revisan
+    const registered = licenses.includes(dir) || dir === 'dist' || dir.startsWith('dist/');
+    if (!inBrand && !isFavicon && !registered) { console.log('IMAGEN FUERA DE /brand (sin licencia registrada):', f); problems++; }
     continue;
   }
   if (['.woff', '.woff2', '.ttf'].includes(ext)) continue;

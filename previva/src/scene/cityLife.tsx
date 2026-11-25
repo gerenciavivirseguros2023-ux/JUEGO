@@ -67,7 +67,8 @@ export function Shop({ u }: { u: ShopUnit }) {
   const s = ins ? { name: ins.name, bg: ins.color, fg: '#ffffff', awning: ins.accent } : SHOP_NAMES[u.shop % SHOP_NAMES.length];
   const d = 5.4, gh = 4.2, fh = 3.0;
   const h = gh + u.floors * fh;
-  const wallM = pbr('plaster', [u.w / 3, h / 3], { tint: u.wall });
+  // fachadas de ladrillo a la vista (típicas de Bogotá) alternadas con pañete pintado
+  const wallM = u.shop % 2 === 0 && !u.insurer ? pbr('brick', [u.w / 2.2, h / 2.2]) : pbr('plaster', [u.w / 3, h / 3], { tint: u.wall });
   return (
     <group position={[u.x, 0.16, u.z]} rotation={[0, u.yaw, 0]}>
       <B p={[0, h / 2, 0]} s={[u.w, h, d]} m={wallM} />

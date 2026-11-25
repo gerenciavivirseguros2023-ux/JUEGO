@@ -1,7 +1,7 @@
 {
   "name": "previva",
   "private": true,
-  "version": "2.8.0",
+  "version": "2.9.0",
   "type": "module",
   "description": "PREVIVA — videojuego web 3D educativo de riesgos y seguros desarrollado para Vivir Seguros",
   "scripts": {
@@ -17,6 +17,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
     "@fontsource/space-grotesk": "^5.2.5",
+    "@pmndrs/assets": "^1.7.0",
     "@react-three/fiber": "^8.17.10",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

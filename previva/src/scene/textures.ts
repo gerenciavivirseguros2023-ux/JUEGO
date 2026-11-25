@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 export type Surface =
   | 'porcelain' | 'marble' | 'wood' | 'woodDark' | 'carpet' | 'plaster' | 'concrete' | 'asphalt'
-  | 'pavers' | 'grass' | 'dirt' | 'rock' | 'tilesKitchen' | 'tilesPool' | 'metal' | 'fabric' | 'stoneDeck' | 'gravel';
+  | 'pavers' | 'grass' | 'dirt' | 'rock' | 'tilesKitchen' | 'tilesPool' | 'metal' | 'fabric' | 'stoneDeck' | 'gravel' | 'brick';
 
 let RES = 512;
 let LOW = false;
@@ -102,6 +102,14 @@ function sample(kind: Surface, x: number, y: number, S: number, n: ReturnType<ty
       const f = n(x * 2, y * 2, 4), g = n2(x * 6, y * 6, 2);
       const k = 0.75 + f * 0.25 + (g > 0.75 ? 0.15 : 0);
       return { h: f * 0.4 + g * 0.3, c: [64 * k, 66 * k, 70 * k], r: 0.85 };
+    }
+    case 'brick': {
+      const bu = u * 4, bv = v * 12;
+      const row = Math.floor(bv);
+      const cu = (bu + (row % 2) * 0.5) % 1, cv = bv % 1;
+      const gap = cu < 0.04 || cv < 0.1 ? 1 : 0;
+      const tint = 0.85 + (((Math.floor(bu + (row % 2) * 0.5) * 31 + row * 17) % 10) / 50);
+      return { h: gap ? 0.1 : 0.85, c: gap ? [170, 160, 150] : [150 * tint, 70 * tint, 50 * tint], r: 0.85 };
     }
     case 'pavers': {
       const bu = u * 8, bv = v * 16;
@@ -202,6 +210,60 @@ export function maps(kind: Surface): Maps {
   return m;
 }
 
+// ---------------- Texturas fotográficas (Poly Haven, CC0) ----------------
+// Se cargan en segundo plano desde public/textures y reemplazan a las procedurales cuando llegan.
+// `scale`: cuántas veces más se repite la foto respecto del patrón procedural (ajusta el tamaño real).
+const PHOTO: Partial<Record<Surface, { scale: number; rough: number; tint?: string; normal?: number }>> = {
+  asphalt: { scale: 1.2, rough: 0.92 }, pavers: { scale: 1.6, rough: 0.85 }, plaster: { scale: 1.5, rough: 0.9, normal: 0.5 },
+  concrete: { scale: 1.0, rough: 0.88 }, grass: { scale: 1.4, rough: 0.95, tint: '#b8d48a' }, porcelain: { scale: 1.0, rough: 0.25 },
+  marble: { scale: 1.0, rough: 0.2 }, wood: { scale: 1.2, rough: 0.55 }, woodDark: { scale: 1.2, rough: 0.6, tint: '#9a7a62' },
+  tilesKitchen: { scale: 1.0, rough: 0.3 }, stoneDeck: { scale: 1.0, rough: 0.8 }, gravel: { scale: 1.3, rough: 0.95 },
+  dirt: { scale: 1.2, rough: 0.97 }, rock: { scale: 1.0, rough: 0.9 }, brick: { scale: 1.0, rough: 0.85 },
+};
+const photoCache = new Map<string, Promise<THREE.Texture | null>>();
+const loader = typeof document !== 'undefined' ? new THREE.TextureLoader() : null;
+function photoTex(kind: Surface, part: 'diff' | 'nor'): Promise<THREE.Texture | null> {
+  const k = kind + part;
+  let pr = photoCache.get(k);
+  if (!pr) {
+    pr = new Promise((res) => {
+      if (!loader) return res(null);
+      loader.load(`textures/${kind}_${part}.webp`, (t) => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+        if (part === 'diff') t.colorSpace = THREE.SRGBColorSpace;
+        res(t);
+      }, undefined, () => res(null));
+    });
+    photoCache.set(k, pr);
+  }
+  return pr;
+}
+/** Aplica la textura fotográfica (si existe) a un material ya creado, conservando la repetición. */
+function upgradeToPhoto(m: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial, kind: Surface, repeat: [number, number], tint?: string, normalScale?: number) {
+  const ph = PHOTO[kind];
+  if (!ph) return;
+  const rx = repeat[0] * ph.scale, ry = repeat[1] * ph.scale;
+  void photoTex(kind, 'diff').then((t) => {
+    if (!t) return;
+    const c = t.clone(); c.repeat.set(rx, ry); c.needsUpdate = true;
+    m.map = c;
+    if (!tint && ph.tint) m.color.set(ph.tint);
+    m.needsUpdate = true;
+  });
+  if ((m as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+    const sm = m as THREE.MeshStandardMaterial;
+    void photoTex(kind, 'nor').then((t) => {
+      if (!t) return;
+      const c = t.clone(); c.repeat.set(rx, ry); c.needsUpdate = true;
+      sm.normalMap = c;
+      const ns = normalScale ?? ph.normal ?? 1;
+      sm.normalScale.set(ns, ns);
+      sm.roughnessMap = null; sm.roughness = ph.rough;
+      sm.needsUpdate = true;
+    });
+  }
+}
+
 const matCache = new Map<string, THREE.MeshStandardMaterial | THREE.MeshLambertMaterial>();
 /**
  * Material PBR con repetición en metros (tamaño de la textura = `scale` metros).
@@ -216,6 +278,7 @@ export function pbr(kind: Surface, repeat: [number, number] = [1, 1], opts: { ti
   if (LOW) {
     const lm = new THREE.MeshLambertMaterial({ map: rep(base.albedo), color: opts.tint ? new THREE.Color(opts.tint) : new THREE.Color('#ffffff') });
     matCache.set(key, lm);
+    upgradeToPhoto(lm, kind, repeat, opts.tint);
     return lm as unknown as THREE.MeshStandardMaterial;
   }
   m = new THREE.MeshStandardMaterial({
@@ -230,6 +293,7 @@ export function pbr(kind: Surface, repeat: [number, number] = [1, 1], opts: { ti
   const ns = opts.normalScale ?? 0.8;
   m.normalScale.set(ns, ns);
   matCache.set(key, m);
+  upgradeToPhoto(m, kind, repeat, opts.tint, opts.normalScale);
   return m;
 }
 

@@ -39,9 +39,9 @@ function prep(g: THREE.BufferGeometry, color: string, p: V3 = [0, 0, 0], r: V3 =
 const merge = (parts: THREE.BufferGeometry[]) => { const g = mergeGeometries(parts, false)!; g.computeBoundingSphere(); return g; };
 
 /** Extruye un perfil lateral (z adelante, y arriba) a lo ancho (x), centrado. */
-function profile(pts: [number, number][], width: number, bevel = 0.06) {
+function profile(pts: [number, number][], width: number, bevel = 0.11) {
   const sh = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
-  const g = new THREE.ExtrudeGeometry(sh, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 4 });
+  const g = new THREE.ExtrudeGeometry(sh, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 });
   g.rotateY(-Math.PI / 2);
   g.translate((width - bevel * 2) / 2, 0, 0);
   return g;

@@ -1,10 +1,12 @@
 // Escena de laboratorio visual (?lab=humanos) para revisar personajes y animaciones. No afecta al juego.
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Human, type HumanHandle, type HumanAction } from './Human';
 import { Vehicle, type VehicleKind } from './vehicles';
+import { RealTrees, treeVariant, TREE_KINDS } from './realTrees';
+import { pbr } from './textures';
 
 function Env() {
   const { gl, scene } = useThree();
@@ -58,7 +60,27 @@ function FaceLab() {
   );
 }
 
+function TreeLab() {
+  const pos = useMemo(() => [[-8, 0], [0, -2], [8, 0], [-4, 7], [4, 7], [12, 8]] as [number, number][], []);
+  useEffect(() => {
+    TREE_KINDS.forEach(([p, sd]) => { const v = treeVariant(p, sd); console.log('arbol', p, sd, 'tri ramas', (v.branches.index?.count ?? 0) / 3, 'tri hojas', (v.leaves.index?.count ?? v.leaves.getAttribute('position').count) / 3, 'alto', v.height.toFixed(1)); });
+  }, []);
+  return (
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 4, 22], fov: 45 }} onCreated={({ gl, camera }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; camera.lookAt(0, 3.5, 0); }}>
+        <color attach="background" args={['#bcd3e6']} />
+        <Env />
+        <directionalLight position={[8, 14, 6]} intensity={2.4} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-20} shadow-camera-right={20} shadow-camera-top={20} shadow-camera-bottom={-20} />
+        <hemisphereLight args={['#ffffff', '#6a7a4a', 0.6]} />
+        <RealTrees positions={pos} height={8} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={pbr('grass', [10, 10])}><planeGeometry args={[80, 80]} /></mesh>
+      </Canvas>
+    </div>
+  );
+}
+
 export default function Lab() {
+  if (new URLSearchParams(location.search).get('lab') === 'arboles') return <TreeLab />;
   if (new URLSearchParams(location.search).get('lab') === 'rostros') return <FaceLab />;
   if (new URLSearchParams(location.search).get('lab') === 'vehiculos') return <VehicleLab />;
   const cast: { action: HumanAction; speed: number; look: Parameters<typeof Human>[0]['look'] }[] = [

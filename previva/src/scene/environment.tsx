@@ -10,11 +10,44 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { useGame } from '../game/store';
 import { fpsMeter } from '../game/world';
 
 export const SUN_DIR = new THREE.Vector3(0.55, 0.72, 0.42).normalize();
+
+// ---------------- Iluminación con cielos fotográficos HDR (CC0, @pmndrs/assets) ----------------
+const hdriCache = new Map<string, Promise<THREE.DataTexture | null>>();
+const HDRI: Record<string, () => Promise<{ default: string }>> = {
+  city: () => import('@pmndrs/assets/hdri/city.exr.js'),
+  lobby: () => import('@pmndrs/assets/hdri/lobby.exr.js'),
+};
+function loadHdri(name: keyof typeof HDRI) {
+  let pr = hdriCache.get(name);
+  if (!pr) {
+    pr = HDRI[name]().then((m) => new EXRLoader().loadAsync(m.default)).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; return t; }).catch(() => null);
+    hdriCache.set(name, pr);
+  }
+  return pr;
+}
+/** Reemplaza el entorno de la escena por el HDR fotográfico cuando termina de cargar. */
+function useHdriEnvironment(name: keyof typeof HDRI, intensity: number, enabled: boolean) {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true, rt: THREE.WebGLRenderTarget | null = null;
+    void loadHdri(name).then((t) => {
+      if (!alive || !t) return;
+      const pm = new THREE.PMREMGenerator(gl);
+      rt = pm.fromEquirectangular(t);
+      pm.dispose();
+      scene.environment = rt.texture;
+      scene.environmentIntensity = intensity;
+    });
+    return () => { alive = false; rt?.dispose(); };
+  }, [gl, scene, name, intensity, enabled]);
+}
 
 export function IndoorEnvironment({ intensity = 0.9, background = '#1b2420' }: { intensity?: number; background?: string }) {
   const { gl, scene } = useThree();
@@ -27,6 +60,7 @@ export function IndoorEnvironment({ intensity = 0.9, background = '#1b2420' }: {
     scene.background = new THREE.Color(background);
     return () => { scene.environment = null; rt.dispose(); pm.dispose(); room.dispose?.(); };
   }, [gl, scene, intensity, background]);
+  useHdriEnvironment('lobby', intensity * 0.9, useGame((st) => st.settings.quality) !== 'baja');
   return null;
 }
 
@@ -58,6 +92,7 @@ export function OutdoorEnvironment() {
     scene.fog = new THREE.Fog('#d3e2ec', quality === 'baja' ? 90 : 170, quality === 'baja' ? 220 : quality === 'media' ? 380 : 560);
     return () => { scene.environment = null; scene.fog = null; rt.dispose(); pm.dispose(); };
   }, [gl, scene, sky, quality]);
+  useHdriEnvironment('city', 0.75, quality !== 'baja');
   return <primitive object={sky} />;
 }
 

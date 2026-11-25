@@ -1,5 +1,17 @@
 # Informe de pruebas — PREVIVA
 
+## Versión 2.9 — Realismo fotográfico (25 de noviembre de 2026)
+
+- **Cambios:**
+  - 15 texturas fotográficas CC0 de Poly Haven: asfalto con grietas, andén de concreto, ladrillo a la vista, pañete, concreto, pasto, baldosa, mármol, madera, gravilla, tierra y roca.
+  - Iluminación con cielos HDR fotográficos (CC0).
+  - Árboles realistas con ez-tree (MIT): corteza fotográfica, follaje recortado y viento; en calidad Baja se mantienen los árboles sencillos.
+  - Cordillera suave alrededor de la ciudad, con los cerros orientales más altos.
+  - Carros con bordes más redondeados.
+- **Resultados:** prueba de punta a punta **76/76**; pruebas unitarias **43/43**; revisión de marcas OK (ahora acepta solo recursos con licencia registrada).
+- **Peso:** la carpeta `dist` pasó a 5,1 MB. Las texturas se cargan en segundo plano y no retrasan el inicio.
+- **Pendiente:** medir la fluidez en un equipo con tarjeta gráfica real, porque los árboles realistas suman unos 7.000 a 11.000 triángulos cada uno.
+
 ## Versión 2.8 — Mejoras tras jugar la versión publicada en Firebase (25 de noviembre de 2026)
 
 - **Prueba de juego en https://previva-neg.web.app:** el menú cargó en 1,3 s, el Centro en 0,3 s y la ciudad en 1,5 s, sin errores de consola ni de red.

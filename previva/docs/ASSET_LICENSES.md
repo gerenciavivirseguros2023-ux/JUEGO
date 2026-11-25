@@ -57,3 +57,14 @@ y que todo modelo 3D esté registrado en este archivo (por ejemplo `city-kit.glb
 ## Logotipos de Vivir Seguros
 
 Archivos oficiales entregados por Vivir Seguros (18-11-2026) en `public/brand/`: `logo-fondo-claro.png` (horizontal), `logo-vertical.png` y `logo-ltda-neg.png` (archivado). Propiedad de Vivir Seguros; uso exclusivo en este juego. Solo se eliminó el fondo y se redujo el tamaño.
+
+
+## Recursos fotográficos para realismo (v2.9)
+
+| Recurso | Fuente | Licencia | Uso |
+|---|---|---|---|
+| 15 texturas fotográficas (`public/textures/*_diff.webp` y `*_nor.webp`): asphalt_02, concrete_pavement, painted_plaster_wall, brushed_concrete, leafy_grass, large_floor_tiles_02, marble_01, wood_floor, wood_floor_worn, floor_tiles_06, patterned_paving, gravel, dirt, rock_wall_08 y red_brick_03 | Poly Haven, https://polyhaven.com | CC0 | Calles, andenes, fachadas de ladrillo y pañete, pisos interiores y terreno. Reducidas a 512 px en WebP. |
+| Cielos HDR `city` y `lobby` | Paquete npm `@pmndrs/assets` 1.7.0 (originales de Poly Haven) | CC0 | Iluminación basada en imagen, exterior e interior. |
+| Generador de árboles (`src/vendor/ez-tree`) | ez-tree © 2024 Daniel Greenheck, https://github.com/dgreenheck/ez-tree | MIT (licencia incluida en `src/vendor/ez-tree/LICENSE`) | Árboles realistas con viento. Modificado: soporte de instancias y solo texturas de roble y fresno. |
+| Corteza de roble (`src/vendor/ez-tree/assets/bark`) | Poly Haven, bark_brown_02 | CC0 | Troncos y ramas. |
+| Hojas de roble y fresno (`src/vendor/ez-tree/assets/leaves`) | Repositorio ez-tree | MIT | Follaje. |
