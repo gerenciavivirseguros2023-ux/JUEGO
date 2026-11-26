@@ -406,3 +406,17 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
 .pick-chips .chip.rec { outline: 2px dashed #2e7d32; }
 .pick-chips .chip.no { opacity: 0.6; }
 .cover-list { display: grid; gap: 6px; margin: 8px 0; }
+
+/* Inicio de sesión con Google */
+.login-card { text-align: center; }
+.login-card .menu-brand { display: flex; justify-content: center; }
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 340px; margin: 10px auto 6px; background: #fff; border: 1px solid #dadce0; color: #3c4043; font-family: inherit; }
+.google-btn:hover:not(:disabled) { background: #f8faf9; border-color: #b9bec4; }
+.google-btn:disabled { opacity: 0.7; cursor: progress; }
+.account-chip { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: -8px -8px 14px; border-radius: 14px; background: rgba(0, 131, 48, 0.07); text-align: left; }
+.account-chip img, .account-chip .avatar-fallback { width: 32px; height: 32px; border-radius: 50%; flex: none; object-fit: cover; }
+.account-chip .avatar-fallback { display: grid; place-items: center; background: var(--green); color: #fff; font-weight: 700; }
+.account-name { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+.account-name b, .account-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-name small { color: #5f6b66; }
+.btn.small { min-height: 34px; padding: 6px 10px; font-size: 0.85em; flex: none; }

@@ -13,6 +13,8 @@ import {
   SettingsPanel, HelpPanel, PausePanel,
 } from './ui/Panels';
 import { TextMode } from './ui/TextMode';
+import { LoginScreen } from './ui/Login';
+import { useAuth, initAuth } from './game/auth';
 import { exitCar } from './scene/PlayerCar';
 import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
 import { DriveHUD, InfractionBanner, DriveTouch, DocsPanel, SegurosPanel, RetenPanel, DriveReportPanel, InsurersPanel, MetroDestPanel, MetroRideHUD } from './ui/DrivingUI';
@@ -21,7 +23,7 @@ import { PRACTICE_SPOTS } from './game/content/practice';
 import { INSURANCE_BY_ID } from './game/content/insurance';
 
 // Gancho de depuración para pruebas automatizadas (no expone datos sensibles).
-(window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef };
+(window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, useAuth, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef };
 
 const GameCanvas = lazy(() => import('./scene/GameCanvas'));
 
@@ -132,6 +134,8 @@ function ActivePanel() {
 
 export default function App() {
   const screen = useGame((s) => s.screen);
+  const authStatus = useAuth((s) => s.status);
+  useEffect(() => { void initAuth(); }, []);
   const settings = useGame((s) => s.settings);
   const webgl = useMemo(hasWebGL, []);
   const touch = useMemo(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), []);
@@ -147,6 +151,8 @@ export default function App() {
     document.documentElement.classList.toggle('large-text', settings.largeText);
     document.documentElement.classList.toggle('reduced-motion', settings.reducedMotion);
   }, [settings.largeText, settings.reducedMotion]);
+
+  if (authStatus === 'checking' || authStatus === 'signedOut') return <div className="app"><LoginScreen /></div>;
 
   return (
     <div className="app">

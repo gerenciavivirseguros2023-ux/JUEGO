@@ -5,6 +5,8 @@ import { GAME, BRAND } from '../game/brand';
 import { DISCLAIMER, INTERMEDIARY_NOTE } from '../game/content/insurance';
 import type { Appearance, Specialty } from '../game/types';
 import { AvatarPreview } from './AvatarPreview';
+import { AccountChip } from './Login';
+import { useAuth } from '../game/auth';
 
 export function MainMenu({ webgl }: { webgl: boolean }) {
   const profile = useGame((s) => s.profile);
@@ -13,6 +15,7 @@ export function MainMenu({ webgl }: { webgl: boolean }) {
   return (
     <div className="menu-screen">
       <div className="menu-card">
+        <AccountChip />
         <div className="menu-brand"><BrandLogo variant="light" height={64} /></div>
         <h1 className="title">{GAME.name}</h1>
         <p className="tagline">{GAME.tagline}</p>
@@ -38,7 +41,7 @@ const PANTS = ['#2f3b4c', '#212121', '#5d4037', '#37474f', '#1b5e20'];
 export function CharacterCreator() {
   const newGame = useGame((s) => s.newGame);
   const setScreen = useGame((s) => s.setScreen);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => (useAuth.getState().user?.name ?? '').split(' ')[0].slice(0, 24));
   const [specialty, setSpecialty] = useState<Specialty>('explorador');
   const [look, setLook] = useState<Appearance>({ skin: SKINS[2], hair: HAIRS[1], hairStyle: 'corto', shirt: '#ffffff', pants: PANTS[0], vest: true, body: 'm', outfit: 'explorador', jacket: '#00602a' });
   const sw = (key: keyof Appearance, colors: string[]) => (

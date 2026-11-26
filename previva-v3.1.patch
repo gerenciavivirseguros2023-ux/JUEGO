@@ -1,0 +1,1549 @@
+diff --git a/docs/DESPLIEGUE_FIREBASE.md b/docs/DESPLIEGUE_FIREBASE.md
+index 91ee58c..3de657d 100644
+--- a/docs/DESPLIEGUE_FIREBASE.md
++++ b/docs/DESPLIEGUE_FIREBASE.md
+@@ -126,3 +126,22 @@ El archivo `.github/workflows/firebase-hosting.yml` compila, prueba y publica el
+ 4. **Primera publicación:** en GitHub, abra *Actions → Publicar en Firebase Hosting → Run workflow*, o suba cualquier cambio a `main`. Al terminar, el registro muestra la dirección `https://<id>.web.app`.
+ 
+ **Alternativa automática:** en su computador, dentro de la carpeta del proyecto, ejecute `firebase init hosting:github`. Este comando crea la cuenta de servicio y el secreto por usted, con el nombre `FIREBASE_SERVICE_ACCOUNT_<ID>`, y genera sus propios archivos de flujo. Si lo usa, borre `.github/workflows/firebase-hosting.yml` para no publicar dos veces.
++
++## Inicio de sesión con Google (v3.1)
++
++El juego exige ingresar con una cuenta de Google cuando se abre desde Firebase Hosting
++(`https://previva-neg.web.app`). Usa Firebase Authentication, que es gratuito en el plan Spark.
++
++- **Configuración:** el juego lee la configuración pública del proyecto en tiempo de ejecución desde
++  `/__/firebase/init.json`, que Firebase Hosting sirve solo. No hay claves en el código.
++- **Activación (una sola vez, en la consola de Firebase):** *Authentication → Comenzar → Método de acceso → Google →
++  Habilitar*, elegir el correo de asistencia del proyecto y *Guardar*.
++- **Dominios autorizados:** `previva-neg.web.app` y `previva-neg.firebaseapp.com` vienen autorizados por defecto
++  (*Authentication → Configuración → Dominios autorizados*). Si se usa un dominio propio, hay que agregarlo allí.
++- **Partidas:** cada cuenta tiene su propia partida guardada en el navegador del dispositivo. La primera cuenta que
++  ingresa en un dispositivo conserva la partida previa sin cuenta.
++- **Datos personales:** el juego solo recibe nombre, correo y foto de perfil. No los envía a ningún otro servicio.
++  Se muestran en el menú junto al botón *Cerrar sesión*. Antes de una campaña, Vivir Seguros debe publicar o
++  enlazar su política de tratamiento de datos (Ley 1581 de 2012).
++- **Sin inicio de sesión:** en desarrollo local, en las pruebas automáticas, o en la versión de un solo archivo, el juego
++  funciona sin cuenta (allí no existe `/__/firebase/init.json`).
+diff --git a/package-lock.json b/package-lock.json
+index 0e1564e..9c99111 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,17 +1,18 @@
+ {
+   "name": "previva",
+-  "version": "2.8.0",
++  "version": "3.0.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "previva",
+-      "version": "2.8.0",
++      "version": "3.0.0",
+       "dependencies": {
+         "@fontsource-variable/inter": "^5.2.5",
+         "@fontsource/space-grotesk": "^5.2.5",
+         "@pmndrs/assets": "^1.7.0",
+         "@react-three/fiber": "^8.17.10",
++        "firebase": "^11.10.0",
+         "react": "^18.3.1",
+         "react-dom": "^18.3.1",
+         "three": "^0.170.0",
+@@ -710,6 +711,614 @@
+         "node": ">=12"
+       }
+     },
++    "node_modules/@firebase/ai": {
++      "version": "1.4.1",
++      "resolved": "https://registry.npmjs.org/@firebase/ai/-/ai-1.4.1.tgz",
++      "integrity": "sha512-bcusQfA/tHjUjBTnMx6jdoPMpDl3r8K15Z+snHz9wq0Foox0F/V+kNLXucEOHoTL2hTc9l+onZCyBJs2QoIC3g==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check-interop-types": "0.3.3",
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x",
++        "@firebase/app-types": "0.x"
++      }
++    },
++    "node_modules/@firebase/analytics": {
++      "version": "0.10.17",
++      "resolved": "https://registry.npmjs.org/@firebase/analytics/-/analytics-0.10.17.tgz",
++      "integrity": "sha512-n5vfBbvzduMou/2cqsnKrIes4auaBjdhg8QNA2ZQZ59QgtO2QiwBaXQZQE4O4sgB0Ds1tvLgUUkY+pwzu6/xEg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/installations": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/analytics-compat": {
++      "version": "0.2.23",
++      "resolved": "https://registry.npmjs.org/@firebase/analytics-compat/-/analytics-compat-0.2.23.tgz",
++      "integrity": "sha512-3AdO10RN18G5AzREPoFgYhW6vWXr3u+OYQv6pl3CX6Fky8QRk0AHurZlY3Q1xkXO0TDxIsdhO3y65HF7PBOJDw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/analytics": "0.10.17",
++        "@firebase/analytics-types": "0.8.3",
++        "@firebase/component": "0.6.18",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/analytics-types": {
++      "version": "0.8.3",
++      "resolved": "https://registry.npmjs.org/@firebase/analytics-types/-/analytics-types-0.8.3.tgz",
++      "integrity": "sha512-VrIp/d8iq2g501qO46uGz3hjbDb8xzYMrbu8Tp0ovzIzrvJZ2fvmj649gTjge/b7cCCcjT0H37g1gVtlNhnkbg==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/app": {
++      "version": "0.13.2",
++      "resolved": "https://registry.npmjs.org/@firebase/app/-/app-0.13.2.tgz",
++      "integrity": "sha512-jwtMmJa1BXXDCiDx1vC6SFN/+HfYG53UkfJa6qeN5ogvOunzbFDO3wISZy5n9xgYFUrEP6M7e8EG++riHNTv9w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "idb": "7.1.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/app-check": {
++      "version": "0.10.1",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check/-/app-check-0.10.1.tgz",
++      "integrity": "sha512-MgNdlms9Qb0oSny87pwpjKush9qUwCJhfmTJHDfrcKo4neLGiSeVE4qJkzP7EQTIUFKp84pbTxobSAXkiuQVYQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/app-check-compat": {
++      "version": "0.3.26",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check-compat/-/app-check-compat-0.3.26.tgz",
++      "integrity": "sha512-PkX+XJMLDea6nmnopzFKlr+s2LMQGqdyT2DHdbx1v1dPSqOol2YzgpgymmhC67vitXVpNvS3m/AiWQWWhhRRPQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check": "0.10.1",
++        "@firebase/app-check-types": "0.5.3",
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/app-check-interop-types": {
++      "version": "0.3.3",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check-interop-types/-/app-check-interop-types-0.3.3.tgz",
++      "integrity": "sha512-gAlxfPLT2j8bTI/qfe3ahl2I2YcBQ8cFIBdhAQA4I2f3TndcO+22YizyGYuttLHPQEpWkhmpFW60VCFEPg4g5A==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/app-check-types": {
++      "version": "0.5.3",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check-types/-/app-check-types-0.5.3.tgz",
++      "integrity": "sha512-hyl5rKSj0QmwPdsAxrI5x1otDlByQ7bvNvVt8G/XPO2CSwE++rmSVf3VEhaeOR4J8ZFaF0Z0NDSmLejPweZ3ng==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/app-compat": {
++      "version": "0.4.2",
++      "resolved": "https://registry.npmjs.org/@firebase/app-compat/-/app-compat-0.4.2.tgz",
++      "integrity": "sha512-LssbyKHlwLeiV8GBATyOyjmHcMpX/tFjzRUCS1jnwGAew1VsBB4fJowyS5Ud5LdFbYpJeS+IQoC+RQxpK7eH3Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app": "0.13.2",
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/app-types": {
++      "version": "0.9.3",
++      "resolved": "https://registry.npmjs.org/@firebase/app-types/-/app-types-0.9.3.tgz",
++      "integrity": "sha512-kRVpIl4vVGJ4baogMDINbyrIOtOxqhkZQg4jTq3l8Lw6WSk0xfpEYzezFu+Kl4ve4fbPl79dvwRtaFqAC/ucCw==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/auth-compat": {
++      "version": "0.5.28",
++      "resolved": "https://registry.npmjs.org/@firebase/auth-compat/-/auth-compat-0.5.28.tgz",
++      "integrity": "sha512-HpMSo/cc6Y8IX7bkRIaPPqT//Jt83iWy5rmDWeThXQCAImstkdNo3giFLORJwrZw2ptiGkOij64EH1ztNJzc7Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/auth": "1.10.8",
++        "@firebase/auth-types": "0.13.0",
++        "@firebase/component": "0.6.18",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/auth-compat/node_modules/@firebase/auth": {
++      "version": "1.10.8",
++      "resolved": "https://registry.npmjs.org/@firebase/auth/-/auth-1.10.8.tgz",
++      "integrity": "sha512-GpuTz5ap8zumr/ocnPY57ZanX02COsXloY6Y/2LYPAuXYiaJRf6BAGDEdRq1BMjP93kqQnKNuKZUTMZbQ8MNYA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x",
++        "@react-native-async-storage/async-storage": "^1.18.1"
++      },
++      "peerDependenciesMeta": {
++        "@react-native-async-storage/async-storage": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@firebase/auth-interop-types": {
++      "version": "0.2.4",
++      "resolved": "https://registry.npmjs.org/@firebase/auth-interop-types/-/auth-interop-types-0.2.4.tgz",
++      "integrity": "sha512-JPgcXKCuO+CWqGDnigBtvo09HeBs5u/Ktc2GaFj2m01hLarbxthLNm7Fk8iOP1aqAtXV+fnnGj7U28xmk7IwVA==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/auth-types": {
++      "version": "0.13.0",
++      "resolved": "https://registry.npmjs.org/@firebase/auth-types/-/auth-types-0.13.0.tgz",
++      "integrity": "sha512-S/PuIjni0AQRLF+l9ck0YpsMOdE8GO2KU6ubmBB7P+7TJUCQDa3R1dlgYm9UzGbbePMZsp0xzB93f2b/CgxMOg==",
++      "license": "Apache-2.0",
++      "peerDependencies": {
++        "@firebase/app-types": "0.x",
++        "@firebase/util": "1.x"
++      }
++    },
++    "node_modules/@firebase/component": {
++      "version": "0.6.18",
++      "resolved": "https://registry.npmjs.org/@firebase/component/-/component-0.6.18.tgz",
++      "integrity": "sha512-n28kPCkE2dL2U28fSxZJjzPPVpKsQminJ6NrzcKXAI0E/lYC8YhfwpyllScqVEvAI3J2QgJZWYgrX+1qGI+SQQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/data-connect": {
++      "version": "0.3.10",
++      "resolved": "https://registry.npmjs.org/@firebase/data-connect/-/data-connect-0.3.10.tgz",
++      "integrity": "sha512-VMVk7zxIkgwlVQIWHOKFahmleIjiVFwFOjmakXPd/LDgaB/5vzwsB5DWIYo+3KhGxWpidQlR8geCIn39YflJIQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/auth-interop-types": "0.2.4",
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/database": {
++      "version": "1.0.20",
++      "resolved": "https://registry.npmjs.org/@firebase/database/-/database-1.0.20.tgz",
++      "integrity": "sha512-H9Rpj1pQ1yc9+4HQOotFGLxqAXwOzCHsRSRjcQFNOr8lhUt6LeYjf0NSRL04sc4X0dWe8DsCvYKxMYvFG/iOJw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check-interop-types": "0.3.3",
++        "@firebase/auth-interop-types": "0.2.4",
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "faye-websocket": "0.11.4",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/database-compat": {
++      "version": "2.0.11",
++      "resolved": "https://registry.npmjs.org/@firebase/database-compat/-/database-compat-2.0.11.tgz",
++      "integrity": "sha512-itEsHARSsYS95+udF/TtIzNeQ0Uhx4uIna0sk4E0wQJBUnLc/G1X6D7oRljoOuwwCezRLGvWBRyNrugv/esOEw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/database": "1.0.20",
++        "@firebase/database-types": "1.0.15",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/database-types": {
++      "version": "1.0.15",
++      "resolved": "https://registry.npmjs.org/@firebase/database-types/-/database-types-1.0.15.tgz",
++      "integrity": "sha512-XWHJ0VUJ0k2E9HDMlKxlgy/ZuTa9EvHCGLjaKSUvrQnwhgZuRU5N3yX6SZ+ftf2hTzZmfRkv+b3QRvGg40bKNw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-types": "0.9.3",
++        "@firebase/util": "1.12.1"
++      }
++    },
++    "node_modules/@firebase/firestore": {
++      "version": "4.8.0",
++      "resolved": "https://registry.npmjs.org/@firebase/firestore/-/firestore-4.8.0.tgz",
++      "integrity": "sha512-QSRk+Q1/CaabKyqn3C32KSFiOdZpSqI9rpLK5BHPcooElumOBooPFa6YkDdiT+/KhJtel36LdAacha9BptMj2A==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "@firebase/webchannel-wrapper": "1.0.3",
++        "@grpc/grpc-js": "~1.9.0",
++        "@grpc/proto-loader": "^0.7.8",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/firestore-compat": {
++      "version": "0.3.53",
++      "resolved": "https://registry.npmjs.org/@firebase/firestore-compat/-/firestore-compat-0.3.53.tgz",
++      "integrity": "sha512-qI3yZL8ljwAYWrTousWYbemay2YZa+udLWugjdjju2KODWtLG94DfO4NALJgPLv8CVGcDHNFXoyQexdRA0Cz8Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/firestore": "4.8.0",
++        "@firebase/firestore-types": "3.0.3",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/firestore-types": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/@firebase/firestore-types/-/firestore-types-3.0.3.tgz",
++      "integrity": "sha512-hD2jGdiWRxB/eZWF89xcK9gF8wvENDJkzpVFb4aGkzfEaKxVRD1kjz1t1Wj8VZEp2LCB53Yx1zD8mrhQu87R6Q==",
++      "license": "Apache-2.0",
++      "peerDependencies": {
++        "@firebase/app-types": "0.x",
++        "@firebase/util": "1.x"
++      }
++    },
++    "node_modules/@firebase/functions": {
++      "version": "0.12.9",
++      "resolved": "https://registry.npmjs.org/@firebase/functions/-/functions-0.12.9.tgz",
++      "integrity": "sha512-FG95w6vjbUXN84Ehezc2SDjGmGq225UYbHrb/ptkRT7OTuCiQRErOQuyt1jI1tvcDekdNog+anIObihNFz79Lg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check-interop-types": "0.3.3",
++        "@firebase/auth-interop-types": "0.2.4",
++        "@firebase/component": "0.6.18",
++        "@firebase/messaging-interop-types": "0.2.3",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/functions-compat": {
++      "version": "0.3.26",
++      "resolved": "https://registry.npmjs.org/@firebase/functions-compat/-/functions-compat-0.3.26.tgz",
++      "integrity": "sha512-A798/6ff5LcG2LTWqaGazbFYnjBW8zc65YfID/en83ALmkhu2b0G8ykvQnLtakbV9ajrMYPn7Yc/XcYsZIUsjA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/functions": "0.12.9",
++        "@firebase/functions-types": "0.6.3",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/functions-types": {
++      "version": "0.6.3",
++      "resolved": "https://registry.npmjs.org/@firebase/functions-types/-/functions-types-0.6.3.tgz",
++      "integrity": "sha512-EZoDKQLUHFKNx6VLipQwrSMh01A1SaL3Wg6Hpi//x6/fJ6Ee4hrAeswK99I5Ht8roiniKHw4iO0B1Oxj5I4plg==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/installations": {
++      "version": "0.6.18",
++      "resolved": "https://registry.npmjs.org/@firebase/installations/-/installations-0.6.18.tgz",
++      "integrity": "sha512-NQ86uGAcvO8nBRwVltRL9QQ4Reidc/3whdAasgeWCPIcrhOKDuNpAALa6eCVryLnK14ua2DqekCOX5uC9XbU/A==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/util": "1.12.1",
++        "idb": "7.1.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/installations-compat": {
++      "version": "0.2.18",
++      "resolved": "https://registry.npmjs.org/@firebase/installations-compat/-/installations-compat-0.2.18.tgz",
++      "integrity": "sha512-aLFohRpJO5kKBL/XYL4tN+GdwEB/Q6Vo9eZOM/6Kic7asSUgmSfGPpGUZO1OAaSRGwF4Lqnvi1f/f9VZnKzChw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/installations": "0.6.18",
++        "@firebase/installations-types": "0.5.3",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/installations-types": {
++      "version": "0.5.3",
++      "resolved": "https://registry.npmjs.org/@firebase/installations-types/-/installations-types-0.5.3.tgz",
++      "integrity": "sha512-2FJI7gkLqIE0iYsNQ1P751lO3hER+Umykel+TkLwHj6plzWVxqvfclPUZhcKFVQObqloEBTmpi2Ozn7EkCABAA==",
++      "license": "Apache-2.0",
++      "peerDependencies": {
++        "@firebase/app-types": "0.x"
++      }
++    },
++    "node_modules/@firebase/logger": {
++      "version": "0.4.4",
++      "resolved": "https://registry.npmjs.org/@firebase/logger/-/logger-0.4.4.tgz",
++      "integrity": "sha512-mH0PEh1zoXGnaR8gD1DeGeNZtWFKbnz9hDO91dIml3iou1gpOnLqXQ2dJfB71dj6dpmUjcQ6phY3ZZJbjErr9g==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/messaging": {
++      "version": "0.12.22",
++      "resolved": "https://registry.npmjs.org/@firebase/messaging/-/messaging-0.12.22.tgz",
++      "integrity": "sha512-GJcrPLc+Hu7nk+XQ70Okt3M1u1eRr2ZvpMbzbc54oTPJZySHcX9ccZGVFcsZbSZ6o1uqumm8Oc7OFkD3Rn1/og==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/installations": "0.6.18",
++        "@firebase/messaging-interop-types": "0.2.3",
++        "@firebase/util": "1.12.1",
++        "idb": "7.1.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/messaging-compat": {
++      "version": "0.2.22",
++      "resolved": "https://registry.npmjs.org/@firebase/messaging-compat/-/messaging-compat-0.2.22.tgz",
++      "integrity": "sha512-5ZHtRnj6YO6f/QPa/KU6gryjmX4Kg33Kn4gRpNU6M1K47Gm8kcQwPkX7erRUYEH1mIWptfvjvXMHWoZaWjkU7A==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/messaging": "0.12.22",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/messaging-interop-types": {
++      "version": "0.2.3",
++      "resolved": "https://registry.npmjs.org/@firebase/messaging-interop-types/-/messaging-interop-types-0.2.3.tgz",
++      "integrity": "sha512-xfzFaJpzcmtDjycpDeCUj0Ge10ATFi/VHVIvEEjDNc3hodVBQADZ7BWQU7CuFpjSHE+eLuBI13z5F/9xOoGX8Q==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/performance": {
++      "version": "0.7.7",
++      "resolved": "https://registry.npmjs.org/@firebase/performance/-/performance-0.7.7.tgz",
++      "integrity": "sha512-JTlTQNZKAd4+Q5sodpw6CN+6NmwbY72av3Lb6wUKTsL7rb3cuBIhQSrslWbVz0SwK3x0ZNcqX24qtRbwKiv+6w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/installations": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0",
++        "web-vitals": "^4.2.4"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/performance-compat": {
++      "version": "0.2.20",
++      "resolved": "https://registry.npmjs.org/@firebase/performance-compat/-/performance-compat-0.2.20.tgz",
++      "integrity": "sha512-XkFK5NmOKCBuqOKWeRgBUFZZGz9SzdTZp4OqeUg+5nyjapTiZ4XoiiUL8z7mB2q+63rPmBl7msv682J3rcDXIQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/performance": "0.7.7",
++        "@firebase/performance-types": "0.2.3",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/performance-types": {
++      "version": "0.2.3",
++      "resolved": "https://registry.npmjs.org/@firebase/performance-types/-/performance-types-0.2.3.tgz",
++      "integrity": "sha512-IgkyTz6QZVPAq8GSkLYJvwSLr3LS9+V6vNPQr0x4YozZJiLF5jYixj0amDtATf1X0EtYHqoPO48a9ija8GocxQ==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/remote-config": {
++      "version": "0.6.5",
++      "resolved": "https://registry.npmjs.org/@firebase/remote-config/-/remote-config-0.6.5.tgz",
++      "integrity": "sha512-fU0c8HY0vrVHwC+zQ/fpXSqHyDMuuuglV94VF6Yonhz8Fg2J+KOowPGANM0SZkLvVOYpTeWp3ZmM+F6NjwWLnw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/installations": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/remote-config-compat": {
++      "version": "0.2.18",
++      "resolved": "https://registry.npmjs.org/@firebase/remote-config-compat/-/remote-config-compat-0.2.18.tgz",
++      "integrity": "sha512-YiETpldhDy7zUrnS8e+3l7cNs0sL7+tVAxvVYU0lu7O+qLHbmdtAxmgY+wJqWdW2c9nDvBFec7QiF58pEUu0qQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/remote-config": "0.6.5",
++        "@firebase/remote-config-types": "0.4.0",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/remote-config-types": {
++      "version": "0.4.0",
++      "resolved": "https://registry.npmjs.org/@firebase/remote-config-types/-/remote-config-types-0.4.0.tgz",
++      "integrity": "sha512-7p3mRE/ldCNYt8fmWMQ/MSGRmXYlJ15Rvs9Rk17t8p0WwZDbeK7eRmoI1tvCPaDzn9Oqh+yD6Lw+sGLsLg4kKg==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/storage": {
++      "version": "0.13.14",
++      "resolved": "https://registry.npmjs.org/@firebase/storage/-/storage-0.13.14.tgz",
++      "integrity": "sha512-xTq5ixxORzx+bfqCpsh+o3fxOsGoDjC1nO0Mq2+KsOcny3l7beyBhP/y1u5T6mgsFQwI1j6oAkbT5cWdDBx87g==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/storage-compat": {
++      "version": "0.3.24",
++      "resolved": "https://registry.npmjs.org/@firebase/storage-compat/-/storage-compat-0.3.24.tgz",
++      "integrity": "sha512-XHn2tLniiP7BFKJaPZ0P8YQXKiVJX+bMyE2j2YWjYfaddqiJnROJYqSomwW6L3Y+gZAga35ONXUJQju6MB6SOQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/storage": "0.13.14",
++        "@firebase/storage-types": "0.8.3",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/storage-types": {
++      "version": "0.8.3",
++      "resolved": "https://registry.npmjs.org/@firebase/storage-types/-/storage-types-0.8.3.tgz",
++      "integrity": "sha512-+Muk7g9uwngTpd8xn9OdF/D48uiQ7I1Fae7ULsWPuKoCH3HU7bfFPhxtJYzyhjdniowhuDpQcfPmuNRAqZEfvg==",
++      "license": "Apache-2.0",
++      "peerDependencies": {
++        "@firebase/app-types": "0.x",
++        "@firebase/util": "1.x"
++      }
++    },
++    "node_modules/@firebase/util": {
++      "version": "1.12.1",
++      "resolved": "https://registry.npmjs.org/@firebase/util/-/util-1.12.1.tgz",
++      "integrity": "sha512-zGlBn/9Dnya5ta9bX/fgEoNC3Cp8s6h+uYPYaDieZsFOAdHP/ExzQ/eaDgxD3GOROdPkLKpvKY0iIzr9adle0w==",
++      "hasInstallScript": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@firebase/webchannel-wrapper": {
++      "version": "1.0.3",
++      "resolved": "https://registry.npmjs.org/@firebase/webchannel-wrapper/-/webchannel-wrapper-1.0.3.tgz",
++      "integrity": "sha512-2xCRM9q9FlzGZCdgDMJwc0gyUkWFtkosy7Xxr6sFgQwn+wMNIWd7xIvYNauU1r64B5L5rsGKy/n9TKJ0aAFeqQ==",
++      "license": "Apache-2.0"
++    },
+     "node_modules/@fontsource-variable/inter": {
+       "version": "5.2.5",
+       "resolved": "https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.2.5.tgz",
+@@ -728,6 +1337,37 @@
+         "url": "https://github.com/sponsors/ayuhito"
+       }
+     },
++    "node_modules/@grpc/grpc-js": {
++      "version": "1.9.16",
++      "resolved": "https://registry.npmjs.org/@grpc/grpc-js/-/grpc-js-1.9.16.tgz",
++      "integrity": "sha512-wE4Ut/olIzfKqp631XrG+wbF0v1vWFN4YL9FyXC2LJiG33DsV7PLzURjrCvY/6je2ntdRkeLpPDluzSRGaVltQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@grpc/proto-loader": "^0.7.8",
++        "@types/node": ">=12.12.47"
++      },
++      "engines": {
++        "node": "^8.13.0 || >=10.10.0"
++      }
++    },
++    "node_modules/@grpc/proto-loader": {
++      "version": "0.7.15",
++      "resolved": "https://registry.npmjs.org/@grpc/proto-loader/-/proto-loader-0.7.15.tgz",
++      "integrity": "sha512-tMXdRCfYVixjuFK+Hk0Q1s38gV9zDiDJfWL3h1rv4Qc39oILCu1TRTDt7+fGUI8K4G1Fj125Hx/ru3azECWTyQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "lodash.camelcase": "^4.3.0",
++        "long": "^5.0.0",
++        "protobufjs": "^7.2.5",
++        "yargs": "^17.7.2"
++      },
++      "bin": {
++        "proto-loader-gen-types": "build/bin/proto-loader-gen-types.js"
++      },
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/@jridgewell/gen-mapping": {
+       "version": "0.3.13",
+       "resolved": "https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz",
+@@ -784,6 +1424,63 @@
+       "integrity": "sha512-zHmKNS+3Jvu9K3zJBQfYQKT9Pn9IQt8s0q/eJC3CXKpWpyg6IBa+ivN9NgDn+fDT2AVjUh2YRZ//GXUueuAdCg==",
+       "license": "CC0-1.0"
+     },
++    "node_modules/@protobufjs/aspromise": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/aspromise/-/aspromise-1.1.2.tgz",
++      "integrity": "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/base64": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz",
++      "integrity": "sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/codegen": {
++      "version": "2.0.5",
++      "resolved": "https://registry.npmjs.org/@protobufjs/codegen/-/codegen-2.0.5.tgz",
++      "integrity": "sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/eventemitter": {
++      "version": "1.1.1",
++      "resolved": "https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz",
++      "integrity": "sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/fetch": {
++      "version": "1.1.1",
++      "resolved": "https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz",
++      "integrity": "sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==",
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "@protobufjs/aspromise": "^1.1.1"
++      }
++    },
++    "node_modules/@protobufjs/float": {
++      "version": "1.0.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/float/-/float-1.0.2.tgz",
++      "integrity": "sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/path": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/path/-/path-1.1.2.tgz",
++      "integrity": "sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/pool": {
++      "version": "1.1.0",
++      "resolved": "https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz",
++      "integrity": "sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/utf8": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz",
++      "integrity": "sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==",
++      "license": "BSD-3-Clause"
++    },
+     "node_modules/@react-three/fiber": {
+       "version": "8.17.10",
+       "resolved": "https://registry.npmjs.org/@react-three/fiber/-/fiber-8.17.10.tgz",
+@@ -1280,6 +1977,15 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@types/node": {
++      "version": "26.6.10",
++      "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.10.tgz",
++      "integrity": "sha512-WJuPHoGB8WNQuTksNF7SOQpnH02PXeDYz4iueWbBT6/hTWnShY5F3T/hoJA3fY9+uYReDZ7pyTKKx83jQa7aGg==",
++      "license": "MIT",
++      "dependencies": {
++        "undici-types": "~8.9.0"
++      }
++    },
+     "node_modules/@types/prop-types": {
+       "version": "15.7.15",
+       "resolved": "https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.15.tgz",
+@@ -1509,6 +2215,30 @@
+       "dev": true,
+       "license": "BSD-3-Clause"
+     },
++    "node_modules/ansi-regex": {
++      "version": "5.0.1",
++      "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz",
++      "integrity": "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/ansi-styles": {
++      "version": "4.3.0",
++      "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz",
++      "integrity": "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==",
++      "license": "MIT",
++      "dependencies": {
++        "color-convert": "^2.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-styles?sponsor=1"
++      }
++    },
+     "node_modules/assertion-error": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+@@ -1681,6 +2411,38 @@
+         "node": ">= 16"
+       }
+     },
++    "node_modules/cliui": {
++      "version": "8.0.1",
++      "resolved": "https://registry.npmjs.org/cliui/-/cliui-8.0.1.tgz",
++      "integrity": "sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==",
++      "license": "ISC",
++      "dependencies": {
++        "string-width": "^4.2.0",
++        "strip-ansi": "^6.0.1",
++        "wrap-ansi": "^7.0.0"
++      },
++      "engines": {
++        "node": ">=12"
++      }
++    },
++    "node_modules/color-convert": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz",
++      "integrity": "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==",
++      "license": "MIT",
++      "dependencies": {
++        "color-name": "~1.1.4"
++      },
++      "engines": {
++        "node": ">=7.0.0"
++      }
++    },
++    "node_modules/color-name": {
++      "version": "1.1.4",
++      "resolved": "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz",
++      "integrity": "sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==",
++      "license": "MIT"
++    },
+     "node_modules/convert-source-map": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz",
+@@ -1735,6 +2497,12 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/emoji-regex": {
++      "version": "8.0.0",
++      "resolved": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz",
++      "integrity": "sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==",
++      "license": "MIT"
++    },
+     "node_modules/es-module-lexer": {
+       "version": "1.7.0",
+       "resolved": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-1.7.0.tgz",
+@@ -1785,7 +2553,6 @@
+       "version": "3.2.0",
+       "resolved": "https://registry.npmjs.org/escalade/-/escalade-3.2.0.tgz",
+       "integrity": "sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==",
+-      "dev": true,
+       "license": "MIT",
+       "engines": {
+         "node": ">=6"
+@@ -1811,6 +2578,18 @@
+         "node": ">=12.0.0"
+       }
+     },
++    "node_modules/faye-websocket": {
++      "version": "0.11.4",
++      "resolved": "https://registry.npmjs.org/faye-websocket/-/faye-websocket-0.11.4.tgz",
++      "integrity": "sha512-CzbClwlXAuiRQAlUyfqPgvPoNKTckTPGfwZV4ZdAhVcP2lh9KUxJg2b5GkE7XbjKQ3YJnQ9z6D9ntLAlB+tP8g==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "websocket-driver": ">=0.5.1"
++      },
++      "engines": {
++        "node": ">=0.8.0"
++      }
++    },
+     "node_modules/fflate": {
+       "version": "0.8.3",
+       "resolved": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
+@@ -1831,6 +2610,66 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/firebase": {
++      "version": "11.10.0",
++      "resolved": "https://registry.npmjs.org/firebase/-/firebase-11.10.0.tgz",
++      "integrity": "sha512-nKBXoDzF0DrXTBQJlZa+sbC5By99ysYU1D6PkMRYknm0nCW7rJly47q492Ht7Ndz5MeYSBuboKuhS1e6mFC03w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/ai": "1.4.1",
++        "@firebase/analytics": "0.10.17",
++        "@firebase/analytics-compat": "0.2.23",
++        "@firebase/app": "0.13.2",
++        "@firebase/app-check": "0.10.1",
++        "@firebase/app-check-compat": "0.3.26",
++        "@firebase/app-compat": "0.4.2",
++        "@firebase/app-types": "0.9.3",
++        "@firebase/auth": "1.10.8",
++        "@firebase/auth-compat": "0.5.28",
++        "@firebase/data-connect": "0.3.10",
++        "@firebase/database": "1.0.20",
++        "@firebase/database-compat": "2.0.11",
++        "@firebase/firestore": "4.8.0",
++        "@firebase/firestore-compat": "0.3.53",
++        "@firebase/functions": "0.12.9",
++        "@firebase/functions-compat": "0.3.26",
++        "@firebase/installations": "0.6.18",
++        "@firebase/installations-compat": "0.2.18",
++        "@firebase/messaging": "0.12.22",
++        "@firebase/messaging-compat": "0.2.22",
++        "@firebase/performance": "0.7.7",
++        "@firebase/performance-compat": "0.2.20",
++        "@firebase/remote-config": "0.6.5",
++        "@firebase/remote-config-compat": "0.2.18",
++        "@firebase/storage": "0.13.14",
++        "@firebase/storage-compat": "0.3.24",
++        "@firebase/util": "1.12.1"
++      }
++    },
++    "node_modules/firebase/node_modules/@firebase/auth": {
++      "version": "1.10.8",
++      "resolved": "https://registry.npmjs.org/@firebase/auth/-/auth-1.10.8.tgz",
++      "integrity": "sha512-GpuTz5ap8zumr/ocnPY57ZanX02COsXloY6Y/2LYPAuXYiaJRf6BAGDEdRq1BMjP93kqQnKNuKZUTMZbQ8MNYA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.6.18",
++        "@firebase/logger": "0.4.4",
++        "@firebase/util": "1.12.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x",
++        "@react-native-async-storage/async-storage": "^1.18.1"
++      },
++      "peerDependenciesMeta": {
++        "@react-native-async-storage/async-storage": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/fsevents": {
+       "version": "2.3.3",
+       "resolved": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
+@@ -1856,6 +2695,27 @@
+         "node": ">=6.9.0"
+       }
+     },
++    "node_modules/get-caller-file": {
++      "version": "2.0.5",
++      "resolved": "https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz",
++      "integrity": "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==",
++      "license": "ISC",
++      "engines": {
++        "node": "6.* || 8.* || >= 10.*"
++      }
++    },
++    "node_modules/http-parser-js": {
++      "version": "0.5.10",
++      "resolved": "https://registry.npmjs.org/http-parser-js/-/http-parser-js-0.5.10.tgz",
++      "integrity": "sha512-Pysuw9XpUq5dVc/2SMHpuTY01RFl8fttgcyunjL7eEMhGM3cI4eOmiCycJDVCo/7O7ClfQD3SaI6ftDzqOXYMA==",
++      "license": "MIT"
++    },
++    "node_modules/idb": {
++      "version": "7.1.1",
++      "resolved": "https://registry.npmjs.org/idb/-/idb-7.1.1.tgz",
++      "integrity": "sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ==",
++      "license": "ISC"
++    },
+     "node_modules/ieee754": {
+       "version": "1.2.1",
+       "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+@@ -1876,6 +2736,15 @@
+       ],
+       "license": "BSD-3-Clause"
+     },
++    "node_modules/is-fullwidth-code-point": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz",
++      "integrity": "sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/is-number": {
+       "version": "7.0.0",
+       "resolved": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz",
+@@ -1939,6 +2808,18 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/lodash.camelcase": {
++      "version": "4.3.0",
++      "resolved": "https://registry.npmjs.org/lodash.camelcase/-/lodash.camelcase-4.3.0.tgz",
++      "integrity": "sha512-TwuEnCnxbc3rAvhf/LbG7tJUDzhqXyFnv3dtzLOPgCG/hODL7WFnsbwktkD7yUV0RrreP/l1PALq/YSg6VvjlA==",
++      "license": "MIT"
++    },
++    "node_modules/long": {
++      "version": "5.3.2",
++      "resolved": "https://registry.npmjs.org/long/-/long-5.3.2.tgz",
++      "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==",
++      "license": "Apache-2.0"
++    },
+     "node_modules/loose-envify": {
+       "version": "1.4.0",
+       "resolved": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+@@ -2101,6 +2982,29 @@
+         "node": "^10 || ^12 || >=14"
+       }
+     },
++    "node_modules/protobufjs": {
++      "version": "7.6.6",
++      "resolved": "https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz",
++      "integrity": "sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==",
++      "hasInstallScript": true,
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "@protobufjs/aspromise": "^1.1.2",
++        "@protobufjs/base64": "^1.1.2",
++        "@protobufjs/codegen": "^2.0.5",
++        "@protobufjs/eventemitter": "^1.1.1",
++        "@protobufjs/fetch": "^1.1.1",
++        "@protobufjs/float": "^1.0.2",
++        "@protobufjs/path": "^1.1.2",
++        "@protobufjs/pool": "^1.1.0",
++        "@protobufjs/utf8": "^1.1.1",
++        "@types/node": ">=13.7.0",
++        "long": "^5.3.2"
++      },
++      "engines": {
++        "node": ">=12.0.0"
++      }
++    },
+     "node_modules/react": {
+       "version": "18.3.1",
+       "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+@@ -2161,6 +3065,15 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/require-directory": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz",
++      "integrity": "sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/rollup": {
+       "version": "4.68.2",
+       "resolved": "https://registry.npmjs.org/rollup/-/rollup-4.68.2.tgz",
+@@ -2207,6 +3120,26 @@
+         "fsevents": "~2.3.2"
+       }
+     },
++    "node_modules/safe-buffer": {
++      "version": "5.2.1",
++      "resolved": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
++      "integrity": "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/feross"
++        },
++        {
++          "type": "patreon",
++          "url": "https://www.patreon.com/feross"
++        },
++        {
++          "type": "consulting",
++          "url": "https://feross.org/support"
++        }
++      ],
++      "license": "MIT"
++    },
+     "node_modules/scheduler": {
+       "version": "0.21.0",
+       "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.21.0.tgz",
+@@ -2257,6 +3190,32 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/string-width": {
++      "version": "4.2.3",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
++      "integrity": "sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==",
++      "license": "MIT",
++      "dependencies": {
++        "emoji-regex": "^8.0.0",
++        "is-fullwidth-code-point": "^3.0.0",
++        "strip-ansi": "^6.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/strip-ansi": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
++      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/suspend-react": {
+       "version": "0.1.3",
+       "resolved": "https://registry.npmjs.org/suspend-react/-/suspend-react-0.1.3.tgz",
+@@ -2329,6 +3288,12 @@
+         "node": ">=8.0"
+       }
+     },
++    "node_modules/tslib": {
++      "version": "2.9.1",
++      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
++      "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
++      "license": "0BSD"
++    },
+     "node_modules/typescript": {
+       "version": "5.6.3",
+       "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.6.3.tgz",
+@@ -2343,6 +3308,12 @@
+         "node": ">=14.17"
+       }
+     },
++    "node_modules/undici-types": {
++      "version": "8.9.0",
++      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
++      "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
++      "license": "MIT"
++    },
+     "node_modules/update-browserslist-db": {
+       "version": "1.3.4",
+       "resolved": "https://registry.npmjs.org/update-browserslist-db/-/update-browserslist-db-1.3.4.tgz",
+@@ -2540,6 +3511,35 @@
+         }
+       }
+     },
++    "node_modules/web-vitals": {
++      "version": "4.2.4",
++      "resolved": "https://registry.npmjs.org/web-vitals/-/web-vitals-4.2.4.tgz",
++      "integrity": "sha512-r4DIlprAGwJ7YM11VZp4R884m0Vmgr6EAKe3P+kO0PPj3Unqyvv59rczf6UiGcb9Z8QxZVcqKNwv/g0WNdWwsw==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/websocket-driver": {
++      "version": "0.8.0",
++      "resolved": "https://registry.npmjs.org/websocket-driver/-/websocket-driver-0.8.0.tgz",
++      "integrity": "sha512-upjjWCo/1ZysdZ3rMvXXUDk9PmbYne+wSD1t78HAvIvjmR+avda0MsLWhtkn5PW8Ht34EXhhWF6OseWJ8nTGlg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "http-parser-js": ">=0.5.1",
++        "safe-buffer": ">=5.1.0",
++        "websocket-extensions": ">=0.2.0"
++      },
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/websocket-extensions": {
++      "version": "0.2.0",
++      "resolved": "https://registry.npmjs.org/websocket-extensions/-/websocket-extensions-0.2.0.tgz",
++      "integrity": "sha512-vQaTTgDDgwlrreIJAprknlnvEtZMMxfLqoxyQYnWO8dgcz2qIzQNysCpwOekz8kqLvzrZ0dcaL9hejZ+2AszCA==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/why-is-node-running": {
+       "version": "2.3.0",
+       "resolved": "https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-2.3.0.tgz",
+@@ -2557,6 +3557,32 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/wrap-ansi": {
++      "version": "7.0.0",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz",
++      "integrity": "sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==",
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^4.0.0",
++        "string-width": "^4.1.0",
++        "strip-ansi": "^6.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
++      }
++    },
++    "node_modules/y18n": {
++      "version": "5.0.8",
++      "resolved": "https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz",
++      "integrity": "sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==",
++      "license": "ISC",
++      "engines": {
++        "node": ">=10"
++      }
++    },
+     "node_modules/yallist": {
+       "version": "3.1.1",
+       "resolved": "https://registry.npmjs.org/yallist/-/yallist-3.1.1.tgz",
+@@ -2564,6 +3590,33 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/yargs": {
++      "version": "17.7.3",
++      "resolved": "https://registry.npmjs.org/yargs/-/yargs-17.7.3.tgz",
++      "integrity": "sha512-GZtjxm/J/4TSxuL3FNYjCmLktBTnIw/rVmKSIyKeYAZpmJB2ig9VauCC5xsa82GNKVKDAqpOn3KVzNt0zmrU0g==",
++      "license": "MIT",
++      "dependencies": {
++        "cliui": "^8.0.1",
++        "escalade": "^3.1.1",
++        "get-caller-file": "^2.0.5",
++        "require-directory": "^2.1.1",
++        "string-width": "^4.2.3",
++        "y18n": "^5.0.5",
++        "yargs-parser": "^21.1.1"
++      },
++      "engines": {
++        "node": ">=12"
++      }
++    },
++    "node_modules/yargs-parser": {
++      "version": "21.1.1",
++      "resolved": "https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz",
++      "integrity": "sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==",
++      "license": "ISC",
++      "engines": {
++        "node": ">=12"
++      }
++    },
+     "node_modules/zustand": {
+       "version": "5.0.1",
+       "resolved": "https://registry.npmjs.org/zustand/-/zustand-5.0.1.tgz",
+diff --git a/package.json b/package.json
+index 92246e1..0b448d8 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "previva",
+   "private": true,
+-  "version": "3.0.0",
++  "version": "3.1.0",
+   "type": "module",
+   "description": "PREVIVA — videojuego web 3D educativo de riesgos y seguros desarrollado para Vivir Seguros",
+   "scripts": {
+@@ -19,6 +19,7 @@
+     "@fontsource/space-grotesk": "^5.2.5",
+     "@pmndrs/assets": "^1.7.0",
+     "@react-three/fiber": "^8.17.10",
++    "firebase": "^11.10.0",
+     "react": "^18.3.1",
+     "react-dom": "^18.3.1",
+     "three": "^0.170.0",
+diff --git a/src/App.tsx b/src/App.tsx
+index 826bc16..ce70e6b 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -13,6 +13,8 @@ import {
+   SettingsPanel, HelpPanel, PausePanel,
+ } from './ui/Panels';
+ import { TextMode } from './ui/TextMode';
++import { LoginScreen } from './ui/Login';
++import { useAuth, initAuth } from './game/auth';
+ import { exitCar } from './scene/PlayerCar';
+ import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
+ import { DriveHUD, InfractionBanner, DriveTouch, DocsPanel, SegurosPanel, RetenPanel, DriveReportPanel, InsurersPanel, MetroDestPanel, MetroRideHUD } from './ui/DrivingUI';
+@@ -21,7 +23,7 @@ import { PRACTICE_SPOTS } from './game/content/practice';
+ import { INSURANCE_BY_ID } from './game/content/insurance';
+ 
+ // Gancho de depuración para pruebas automatizadas (no expone datos sensibles).
+-(window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef };
++(window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, useAuth, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef };
+ 
+ const GameCanvas = lazy(() => import('./scene/GameCanvas'));
+ 
+@@ -132,6 +134,8 @@ function ActivePanel() {
+ 
+ export default function App() {
+   const screen = useGame((s) => s.screen);
++  const authStatus = useAuth((s) => s.status);
++  useEffect(() => { void initAuth(); }, []);
+   const settings = useGame((s) => s.settings);
+   const webgl = useMemo(hasWebGL, []);
+   const touch = useMemo(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), []);
+@@ -148,6 +152,8 @@ export default function App() {
+     document.documentElement.classList.toggle('reduced-motion', settings.reducedMotion);
+   }, [settings.largeText, settings.reducedMotion]);
+ 
++  if (authStatus === 'checking' || authStatus === 'signedOut') return <div className="app"><LoginScreen /></div>;
++
+   return (
+     <div className="app">
+       {screen === 'menu' && <MainMenu webgl={webgl} />}
+diff --git a/src/game/auth.ts b/src/game/auth.ts
+new file mode 100644
+index 0000000..0afdc84
+--- /dev/null
++++ b/src/game/auth.ts
+@@ -0,0 +1,99 @@
++// Inicio de sesión con Google (Firebase Authentication, plan Spark: sin costo).
++// La configuración pública del proyecto se lee en tiempo de ejecución desde /__/firebase/init.json,
++// que Firebase Hosting sirve automáticamente. En desarrollo, pruebas o la versión de un solo archivo
++// ese archivo no existe y el juego funciona sin inicio de sesión.
++import { create } from 'zustand';
++import type { Auth, User } from 'firebase/auth';
++import { useGame } from './store';
++
++export interface Player { uid: string; name: string; email: string; photo: string | null }
++type Status = 'checking' | 'disabled' | 'signedOut' | 'signedIn';
++
++interface AuthState { status: Status; user: Player | null; error: string | null; busy: boolean }
++export const useAuth = create<AuthState>(() => ({ status: 'checking', user: null, error: null, busy: false }));
++
++let auth: Auth | null = null;
++const SAVE = 'previva-save-v1';
++
++function toPlayer(u: User): Player {
++  return { uid: u.uid, name: u.displayName ?? '', email: u.email ?? '', photo: u.photoURL };
++}
++
++/** Cada cuenta tiene su propia partida en este dispositivo. La primera vez se conserva la partida previa sin cuenta. */
++async function loadSaveOf(uid: string | null) {
++  const key = uid ? `${SAVE}-${uid}` : SAVE;
++  try {
++    if (uid && localStorage.getItem(key) === null && localStorage.getItem(SAVE) !== null && !localStorage.getItem(SAVE + '-claimed')) {
++      localStorage.setItem(key, localStorage.getItem(SAVE)!);
++      localStorage.setItem(SAVE + '-claimed', uid);
++    }
++  } catch { /* almacenamiento bloqueado: se juega en memoria */ }
++  let has = false;
++  try { has = localStorage.getItem(key) !== null; } catch { has = false; }
++  useGame.persist.setOptions({ name: key });
++  if (has) await useGame.persist.rehydrate();
++  else useGame.getState().wipe(); // cuenta nueva: partida limpia (se guarda con su propia clave)
++}
++
++let started: Promise<void> | null = null;
++export function initAuth() { return (started ??= startAuth()); }
++
++async function startAuth() {
++  const off = location.protocol === 'file:';
++  let cfg: Record<string, string> | null = null;
++  if (!off) {
++    try {
++      const r = await fetch('/__/firebase/init.json', { cache: 'no-store' });
++      if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) cfg = await r.json();
++    } catch { cfg = null; }
++  }
++  if (!cfg?.apiKey) { useAuth.setState({ status: 'disabled' }); return; }
++  const [{ initializeApp }, fa] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
++  const app = initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId, messagingSenderId: cfg.messagingSenderId });
++  auth = fa.getAuth(app);
++  auth.languageCode = 'es';
++  await fa.setPersistence(auth, fa.browserLocalPersistence).catch(() => undefined);
++  fa.getRedirectResult(auth).catch((e) => useAuth.setState({ error: friendly(e) }));
++  fa.onAuthStateChanged(auth, async (u) => {
++    if (u) {
++      await loadSaveOf(u.uid);
++      useAuth.setState({ status: 'signedIn', user: toPlayer(u), busy: false, error: null });
++    } else {
++      useGame.setState({ screen: 'menu', panel: null, dialog: null });
++      useAuth.setState({ status: 'signedOut', user: null, busy: false });
++    }
++  });
++}
++
++function friendly(e: unknown): string {
++  const code = (e as { code?: string })?.code ?? '';
++  if (code.includes('popup-closed') || code.includes('cancelled-popup')) return 'Se cerró la ventana de Google antes de terminar. Inténtalo de nuevo.';
++  if (code.includes('unauthorized-domain')) return 'Este dominio no está autorizado para iniciar sesión. Avísale al administrador del juego.';
++  if (code.includes('operation-not-allowed')) return 'El inicio de sesión con Google aún no está activado en el proyecto. Avísale al administrador del juego.';
++  if (code.includes('network')) return 'Sin conexión a internet. Revisa tu red e inténtalo de nuevo.';
++  return 'No fue posible iniciar sesión. Inténtalo de nuevo.';
++}
++
++export async function signInGoogle() {
++  if (!auth) return;
++  const fa = await import('firebase/auth');
++  const provider = new fa.GoogleAuthProvider();
++  provider.setCustomParameters({ prompt: 'select_account' });
++  useAuth.setState({ busy: true, error: null });
++  try {
++    await fa.signInWithPopup(auth, provider);
++  } catch (e) {
++    const code = (e as { code?: string })?.code ?? '';
++    if (code.includes('popup-blocked') || code.includes('operation-not-supported')) {
++      await fa.signInWithRedirect(auth, provider);
++      return;
++    }
++    useAuth.setState({ busy: false, error: friendly(e) });
++  }
++}
++
++export async function signOutGoogle() {
++  if (!auth) return;
++  const fa = await import('firebase/auth');
++  await fa.signOut(auth);
++}
+diff --git a/src/styles.css b/src/styles.css
+index 8db4342..2628c5a 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -406,3 +406,17 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
+ .pick-chips .chip.rec { outline: 2px dashed #2e7d32; }
+ .pick-chips .chip.no { opacity: 0.6; }
+ .cover-list { display: grid; gap: 6px; margin: 8px 0; }
++
++/* Inicio de sesión con Google */
++.login-card { text-align: center; }
++.login-card .menu-brand { display: flex; justify-content: center; }
++.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 340px; margin: 10px auto 6px; background: #fff; border: 1px solid #dadce0; color: #3c4043; font-family: inherit; }
++.google-btn:hover:not(:disabled) { background: #f8faf9; border-color: #b9bec4; }
++.google-btn:disabled { opacity: 0.7; cursor: progress; }
++.account-chip { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: -8px -8px 14px; border-radius: 14px; background: rgba(0, 131, 48, 0.07); text-align: left; }
++.account-chip img, .account-chip .avatar-fallback { width: 32px; height: 32px; border-radius: 50%; flex: none; object-fit: cover; }
++.account-chip .avatar-fallback { display: grid; place-items: center; background: var(--green); color: #fff; font-weight: 700; }
++.account-name { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
++.account-name b, .account-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.account-name small { color: #5f6b66; }
++.btn.small { min-height: 34px; padding: 6px 10px; font-size: 0.85em; flex: none; }
+diff --git a/src/ui/Login.tsx b/src/ui/Login.tsx
+new file mode 100644
+index 0000000..9cbcce6
+--- /dev/null
++++ b/src/ui/Login.tsx
+@@ -0,0 +1,56 @@
++import { useAuth, signInGoogle } from '../game/auth';
++import { BrandLogo } from './common';
++import { GAME, BRAND } from '../game/brand';
++import { DISCLAIMER } from '../game/content/insurance';
++
++function GoogleG() {
++  return (
++    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
++      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" />
++      <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z" />
++      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
++      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
++    </svg>
++  );
++}
++
++export function LoginScreen() {
++  const { status, busy, error } = useAuth();
++  return (
++    <div className="menu-screen">
++      <div className="menu-card login-card">
++        <div className="menu-brand"><BrandLogo variant="light" height={64} /></div>
++        <h1 className="title">{GAME.name}</h1>
++        <p className="tagline">{GAME.tagline}</p>
++        {status === 'checking' ? (
++          <p className="lead" aria-live="polite">Cargando…</p>
++        ) : (
++          <>
++            <p className="lead">Ingresa con tu cuenta de Google para guardar tu progreso, tus insignias y tu personaje.</p>
++            <button className="btn big google-btn" disabled={busy} onClick={() => void signInGoogle()}>
++              <GoogleG /> {busy ? 'Conectando con Google…' : 'Ingresar con Google'}
++            </button>
++            {error && <p className="warn-box" role="alert">{error}</p>}
++            <p className="fine">
++              Al ingresar, Vivir Seguros recibe de Google solo tu nombre, tu correo y tu foto de perfil, que se usan únicamente para identificarte dentro del juego (Ley 1581 de 2012, protección de datos personales). Tu contraseña nunca pasa por el juego.
++            </p>
++          </>
++        )}
++        <p className="motto">{BRAND.motto}</p>
++        <p className="fine">{DISCLAIMER}</p>
++      </div>
++    </div>
++  );
++}
++
++export function AccountChip() {
++  const { status, user } = useAuth();
++  if (status !== 'signedIn' || !user) return null;
++  return (
++    <div className="account-chip">
++      {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" width={32} height={32} /> : <span className="avatar-fallback">{(user.name || user.email || '?').slice(0, 1).toUpperCase()}</span>}
++      <span className="account-name"><b>{user.name || 'Jugador'}</b><small>{user.email}</small></span>
++      <button className="btn small" onClick={async () => { const { signOutGoogle } = await import('../game/auth'); await signOutGoogle(); }}>Cerrar sesión</button>
++    </div>
++  );
++}
+diff --git a/src/ui/Menus.tsx b/src/ui/Menus.tsx
+index 8745ea2..4a583bb 100644
+--- a/src/ui/Menus.tsx
++++ b/src/ui/Menus.tsx
+@@ -5,6 +5,8 @@ import { GAME, BRAND } from '../game/brand';
+ import { DISCLAIMER, INTERMEDIARY_NOTE } from '../game/content/insurance';
+ import type { Appearance, Specialty } from '../game/types';
+ import { AvatarPreview } from './AvatarPreview';
++import { AccountChip } from './Login';
++import { useAuth } from '../game/auth';
+ 
+ export function MainMenu({ webgl }: { webgl: boolean }) {
+   const profile = useGame((s) => s.profile);
+@@ -13,6 +15,7 @@ export function MainMenu({ webgl }: { webgl: boolean }) {
+   return (
+     <div className="menu-screen">
+       <div className="menu-card">
++        <AccountChip />
+         <div className="menu-brand"><BrandLogo variant="light" height={64} /></div>
+         <h1 className="title">{GAME.name}</h1>
+         <p className="tagline">{GAME.tagline}</p>
+@@ -38,7 +41,7 @@ const PANTS = ['#2f3b4c', '#212121', '#5d4037', '#37474f', '#1b5e20'];
+ export function CharacterCreator() {
+   const newGame = useGame((s) => s.newGame);
+   const setScreen = useGame((s) => s.setScreen);
+-  const [name, setName] = useState('');
++  const [name, setName] = useState(() => (useAuth.getState().user?.name ?? '').split(' ')[0].slice(0, 24));
+   const [specialty, setSpecialty] = useState<Specialty>('explorador');
+   const [look, setLook] = useState<Appearance>({ skin: SKINS[2], hair: HAIRS[1], hairStyle: 'corto', shirt: '#ffffff', pants: PANTS[0], vest: true, body: 'm', outfit: 'explorador', jacket: '#00602a' });
+   const sw = (key: keyof Appearance, colors: string[]) => (
+diff --git a/tsconfig.tsbuildinfo b/tsconfig.tsbuildinfo
+index f2849e5..ec14cd0 100644
+--- a/tsconfig.tsbuildinfo
++++ b/tsconfig.tsbuildinfo
+@@ -1 +1 @@
+-{"root":["./src/App.tsx","./src/main.tsx","./src/game/audio.ts","./src/game/brand.ts","./src/game/cityData.ts","./src/game/claims.test.ts","./src/game/claims.ts","./src/game/driving.test.ts","./src/game/driving.ts","./src/game/game.test.ts","./src/game/highway.ts","./src/game/insurers.test.ts","./src/game/layout.ts","./src/game/metro.ts","./src/game/report.ts","./src/game/riskModel.ts","./src/game/scoring.ts","./src/game/store.ts","./src/game/street.test.ts","./src/game/types.ts","./src/game/world.ts","./src/game/content/accident.ts","./src/game/content/advisory.ts","./src/game/content/dialogs.ts","./src/game/content/helpers.ts","./src/game/content/insurance.ts","./src/game/content/insurers.ts","./src/game/content/missionClaims.ts","./src/game/content/practice.ts","./src/game/content/street.ts","./src/game/content/sectors/clinica.ts","./src/game/content/sectors/colegio.ts","./src/game/content/sectors/comercio.ts","./src/game/content/sectors/construccion.ts","./src/game/content/sectors/fabrica.ts","./src/game/content/sectors/hotel.ts","./src/game/content/sectors/index.ts","./src/game/content/sectors/mina.ts","./src/game/content/sectors/transporte.ts","./src/game/lms/lmsAdapter.ts","./src/scene/Avatar.tsx","./src/scene/City.tsx","./src/scene/GameCanvas.tsx","./src/scene/HQ.tsx","./src/scene/Highway.tsx","./src/scene/Human.tsx","./src/scene/InsuranceOffice.tsx","./src/scene/Interior.tsx","./src/scene/Lab.tsx","./src/scene/MallInterior.tsx","./src/scene/MetroRide.tsx","./src/scene/MetroScene.tsx","./src/scene/Objective.tsx","./src/scene/Player.tsx","./src/scene/PlayerCar.tsx","./src/scene/accidentScene.tsx","./src/scene/batch.tsx","./src/scene/buildings.tsx","./src/scene/cityDrive.tsx","./src/scene/cityExtras.tsx","./src/scene/cityKit.tsx","./src/scene/cityLife.tsx","./src/scene/common.tsx","./src/scene/environment.tsx","./src/scene/furniture.tsx","./src/scene/incidentFx.tsx","./src/scene/kit.tsx","./src/scene/mallStores.tsx","./src/scene/props.tsx","./src/scene/realTrees.tsx","./src/scene/textures.ts","./src/scene/vehicles.tsx","./src/ui/AvatarPreview.tsx","./src/ui/ClaimsUI.tsx","./src/ui/DrivingUI.tsx","./src/ui/HUD.tsx","./src/ui/HazardPanel.tsx","./src/ui/MapPanel.tsx","./src/ui/Menus.tsx","./src/ui/MissionUI.tsx","./src/ui/Panels.tsx","./src/ui/Portrait.tsx","./src/ui/ReportPanels.tsx","./src/ui/TextMode.tsx","./src/ui/common.tsx","./src/vendor/ez-tree/index.d.ts"],"version":"5.6.3"}
+\ No newline at end of file
++{"root":["./src/App.tsx","./src/main.tsx","./src/game/audio.ts","./src/game/auth.ts","./src/game/brand.ts","./src/game/cityData.ts","./src/game/claims.test.ts","./src/game/claims.ts","./src/game/driving.test.ts","./src/game/driving.ts","./src/game/game.test.ts","./src/game/highway.ts","./src/game/insurers.test.ts","./src/game/layout.ts","./src/game/metro.ts","./src/game/report.ts","./src/game/riskModel.ts","./src/game/scoring.ts","./src/game/store.ts","./src/game/street.test.ts","./src/game/types.ts","./src/game/world.ts","./src/game/content/accident.ts","./src/game/content/advisory.ts","./src/game/content/dialogs.ts","./src/game/content/helpers.ts","./src/game/content/insurance.ts","./src/game/content/insurers.ts","./src/game/content/missionClaims.ts","./src/game/content/practice.ts","./src/game/content/street.ts","./src/game/content/sectors/clinica.ts","./src/game/content/sectors/colegio.ts","./src/game/content/sectors/comercio.ts","./src/game/content/sectors/construccion.ts","./src/game/content/sectors/fabrica.ts","./src/game/content/sectors/hotel.ts","./src/game/content/sectors/index.ts","./src/game/content/sectors/mina.ts","./src/game/content/sectors/transporte.ts","./src/game/lms/lmsAdapter.ts","./src/scene/Avatar.tsx","./src/scene/City.tsx","./src/scene/GameCanvas.tsx","./src/scene/HQ.tsx","./src/scene/Highway.tsx","./src/scene/Human.tsx","./src/scene/InsuranceOffice.tsx","./src/scene/Interior.tsx","./src/scene/Lab.tsx","./src/scene/MallInterior.tsx","./src/scene/MetroRide.tsx","./src/scene/MetroScene.tsx","./src/scene/Objective.tsx","./src/scene/Player.tsx","./src/scene/PlayerCar.tsx","./src/scene/accidentScene.tsx","./src/scene/batch.tsx","./src/scene/buildings.tsx","./src/scene/cityDrive.tsx","./src/scene/cityExtras.tsx","./src/scene/cityKit.tsx","./src/scene/cityLife.tsx","./src/scene/common.tsx","./src/scene/environment.tsx","./src/scene/furniture.tsx","./src/scene/incidentFx.tsx","./src/scene/kit.tsx","./src/scene/mallStores.tsx","./src/scene/props.tsx","./src/scene/realTrees.tsx","./src/scene/textures.ts","./src/scene/vehicles.tsx","./src/ui/AvatarPreview.tsx","./src/ui/ClaimsUI.tsx","./src/ui/DrivingUI.tsx","./src/ui/HUD.tsx","./src/ui/HazardPanel.tsx","./src/ui/Login.tsx","./src/ui/MapPanel.tsx","./src/ui/Menus.tsx","./src/ui/MissionUI.tsx","./src/ui/Panels.tsx","./src/ui/Portrait.tsx","./src/ui/ReportPanels.tsx","./src/ui/TextMode.tsx","./src/ui/common.tsx","./src/vendor/ez-tree/index.d.ts"],"version":"5.6.3"}
+\ No newline at end of file

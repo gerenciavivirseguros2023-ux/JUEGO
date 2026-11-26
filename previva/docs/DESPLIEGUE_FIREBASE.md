@@ -126,3 +126,22 @@ El archivo `.github/workflows/firebase-hosting.yml` compila, prueba y publica el
 4. **Primera publicación:** en GitHub, abra *Actions → Publicar en Firebase Hosting → Run workflow*, o suba cualquier cambio a `main`. Al terminar, el registro muestra la dirección `https://<id>.web.app`.
 
 **Alternativa automática:** en su computador, dentro de la carpeta del proyecto, ejecute `firebase init hosting:github`. Este comando crea la cuenta de servicio y el secreto por usted, con el nombre `FIREBASE_SERVICE_ACCOUNT_<ID>`, y genera sus propios archivos de flujo. Si lo usa, borre `.github/workflows/firebase-hosting.yml` para no publicar dos veces.
+
+## Inicio de sesión con Google (v3.1)
+
+El juego exige ingresar con una cuenta de Google cuando se abre desde Firebase Hosting
+(`https://previva-neg.web.app`). Usa Firebase Authentication, que es gratuito en el plan Spark.
+
+- **Configuración:** el juego lee la configuración pública del proyecto en tiempo de ejecución desde
+  `/__/firebase/init.json`, que Firebase Hosting sirve solo. No hay claves en el código.
+- **Activación (una sola vez, en la consola de Firebase):** *Authentication → Comenzar → Método de acceso → Google →
+  Habilitar*, elegir el correo de asistencia del proyecto y *Guardar*.
+- **Dominios autorizados:** `previva-neg.web.app` y `previva-neg.firebaseapp.com` vienen autorizados por defecto
+  (*Authentication → Configuración → Dominios autorizados*). Si se usa un dominio propio, hay que agregarlo allí.
+- **Partidas:** cada cuenta tiene su propia partida guardada en el navegador del dispositivo. La primera cuenta que
+  ingresa en un dispositivo conserva la partida previa sin cuenta.
+- **Datos personales:** el juego solo recibe nombre, correo y foto de perfil. No los envía a ningún otro servicio.
+  Se muestran en el menú junto al botón *Cerrar sesión*. Antes de una campaña, Vivir Seguros debe publicar o
+  enlazar su política de tratamiento de datos (Ley 1581 de 2012).
+- **Sin inicio de sesión:** en desarrollo local, en las pruebas automáticas, o en la versión de un solo archivo, el juego
+  funciona sin cuenta (allí no existe `/__/firebase/init.json`).
