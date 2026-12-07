@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { BAQ_STOP_IDS } from './content/barranquilla';
+import { CITY_STOP_IDS, CAPITAL_BY_ID } from './content/capitals';
 import type {
   Finding, MissionProgress, Profile, SceneId, SectorDef, SectorId, Settings, VisitRecord,
 } from './types';
@@ -18,7 +20,8 @@ export type Panel =
   | 'map' | 'inventory' | 'pause' | 'settings' | 'insurance' | 'risks' | 'missions'
   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
-  | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso';
+  | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
+  | 'viaje' | 'baqRuta' | 'arlCaso';
 
 export interface DialogState {
   speaker: string;
@@ -38,6 +41,8 @@ export const BADGES = {
   conductor: 'Conductor Responsable',
   siniestros: 'Gestor de Siniestros',
   asesor: 'Asesor Integral',
+  caribe: 'Explorador del Caribe',
+  colombia: 'Viajero por Colombia',
 };
 
 interface Persisted {
@@ -51,6 +56,11 @@ interface Persisted {
   tutorialSeen: boolean;
   /** escuela de conducción: documentos, lección e infracciones */
   drive: DriveState;
+  /** Barranquilla: paradas de la ruta de aprendizaje visitadas */
+  baqStops?: Record<string, true>;
+  /** capitales: paradas visitadas ("ciudad:parada") y ciudades visitadas */
+  cityStops?: Record<string, true>;
+  citiesVisited?: Record<string, true>;
 }
 
 export interface DriveState {
@@ -92,6 +102,16 @@ interface Runtime {
   /** simulacro de sismo en curso */
   quake: 'none' | 'shaking' | 'evacuar' | 'done';
   officeReturn: { x: number; z: number; yaw: number } | null;
+  /** al salir de un interior compartido (centro comercial, aseguradora) se vuelve a esta escena */
+  exitTo: { scene: SceneId; x: number; z: number; yaw: number; mall?: string } | null;
+  /** capital que se está recorriendo (escena genérica 'capital') */
+  cityId: string;
+  /** destino elegido en el mapa para la guía amarilla (GPS) */
+  guide: { x: number; z: number; label: string } | null;
+  /** Barranquilla: fin del aguacero simulado (ms de performance.now) */
+  baqRain: number;
+  /** caso de accidente laboral en la bodega portuaria */
+  arlStep: 'none' | 'aviso' | 'caso' | 'fin';
   /** título grande de misión (inicio / superada) que se desvanece solo */
   banner: { id: number; title: string; subtitle?: string; kind: 'start' | 'passed' | 'retry' | 'info' } | null;
   /** objetivo actual mostrado como subtítulo temporal */
@@ -106,7 +126,7 @@ interface Runtime {
 
 interface Actions {
   setScreen: (s: Screen) => void;
-  newGame: (p: Profile) => void;
+  newGame: (p: Profile, start?: () => void) => void;
   goScene: (s: SceneId, spawn?: { x: number; z: number; yaw: number }) => Promise<void>;
   openPanel: (p: Panel | null) => void;
   say: (d: Omit<DialogState, 'idx'>) => void;
@@ -127,6 +147,11 @@ interface Actions {
   toast: (text: string, kind?: Toast['kind']) => void;
   setNearby: (n: { id: string; label: string } | null) => void;
   wipe: () => void;
+  /** marca una parada de la ruta de Barranquilla (XP e insignia al completarlas) */
+  visitStop: (id: string) => void;
+  /** marca una parada de una capital y registra la ciudad como visitada */
+  visitCityStop: (city: string, stop: string) => void;
+  markCityVisited: (city: string) => void;
 }
 
 export type GameState = Persisted & Runtime & Actions;
@@ -167,6 +192,9 @@ const initialPersisted: Persisted = {
   settings: DEFAULT_SETTINGS,
   tutorialSeen: false,
   drive: DEFAULT_DRIVE,
+  baqStops: {},
+  cityStops: {},
+  citiesVisited: {},
 };
 
 // localStorage puede fallar (modo privado, bloqueos): degradar a memoria.
@@ -207,6 +235,11 @@ export const useGame = create<GameState>()(
       claimSector: null,
       quake: 'none',
       officeReturn: null,
+      exitTo: null,
+      cityId: 'cali',
+      guide: null,
+      baqRain: 0,
+      arlStep: 'none',
       banner: null,
       objective: null,
       help: null,
@@ -217,9 +250,9 @@ export const useGame = create<GameState>()(
 
       setScreen: (screen) => set({ screen }),
 
-      newGame: (profile) => {
+      newGame: (profile, start) => {
         set({ ...initialPersisted, settings: get().settings, profile, screen: 'game' });
-        void get().goScene('hq');
+        if (start) start(); else void get().goScene('hq');
       },
 
       goScene: async (scene, spawn) => {
@@ -239,6 +272,9 @@ export const useGame = create<GameState>()(
           sector,
           spawn: spawn ?? (sector ? sectorSpawn(sector) : defaultSpawn(scene)),
           loading: { active: false, label: '', progress: 1 },
+          // en Bogotá los interiores compartidos vuelven a la ciudad de siempre
+          ...(scene === 'city' || scene === 'hq' || scene === 'metro' || scene === 'carretera' ? { exitTo: null } : {}),
+          guide: null,
         });
       },
 
@@ -371,6 +407,44 @@ export const useGame = create<GameState>()(
       setNearby: (nearby) => set({ nearby }),
 
       wipe: () => set({ ...initialPersisted, screen: 'menu' }),
+
+      visitCityStop: (city, stop) => {
+        const key = `${city}:${stop}`;
+        const cur = get().cityStops ?? {};
+        if (cur[key]) return;
+        const cityStops = { ...cur, [key]: true as const };
+        const done = CITY_STOP_IDS.filter((s) => cityStops[`${city}:${s}`]).length;
+        get().toast(`${CAPITAL_BY_ID[city]?.name ?? city}: ${done}/${CITY_STOP_IDS.length} paradas`, 'ok');
+        set({ cityStops, xp: get().xp + (done === CITY_STOP_IDS.length ? 40 : 10) });
+        if (done === CITY_STOP_IDS.length) get().toast(`¡Recorriste ${CAPITAL_BY_ID[city]?.name ?? city}!`, 'badge');
+      },
+      markCityVisited: (city) => {
+        const cur = get().citiesVisited ?? {};
+        if (cur[city]) return;
+        const citiesVisited = { ...cur, [city]: true as const };
+        let badges = get().badges;
+        if (Object.keys(citiesVisited).length >= 10 && !badges.includes(BADGES.colombia)) {
+          badges = [...badges, BADGES.colombia];
+          get().toast('Insignia obtenida: ' + BADGES.colombia, 'badge');
+        }
+        set({ citiesVisited, badges });
+      },
+
+      visitStop: (id) => {
+        const cur = get().baqStops ?? {};
+        if (cur[id]) return;
+        const baqStops = { ...cur, [id]: true as const };
+        let xp = get().xp + 10;
+        let badges = get().badges;
+        const total = BAQ_STOP_IDS.length;
+        const done = BAQ_STOP_IDS.filter((s) => baqStops[s]).length;
+        get().toast(`Ruta Barranquilla: ${done}/${total} paradas`, 'ok');
+        if (done === total && !badges.includes(BADGES.caribe)) {
+          badges = [...badges, BADGES.caribe]; xp += 100;
+          get().toast('Insignia obtenida: ' + BADGES.caribe, 'badge');
+        }
+        set({ baqStops, xp, badges });
+      },
     }),
     {
       name: 'previva-save-v1',
@@ -378,7 +452,7 @@ export const useGame = create<GameState>()(
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
         profile: s.profile, missions: s.missions, xp: s.xp, badges: s.badges, history: s.history,
-        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive,
+        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Persisted>;
@@ -395,6 +469,9 @@ export function defaultSpawn(scene: SceneId) {
   if (scene === 'metro') return { x: -1.5, z: -26, yaw: 0 };
   if (scene === 'centrocomercial') return { x: 0, z: 15, yaw: Math.PI };
   if (scene === 'carretera') return { x: 0, z: 0, yaw: 0 };
+  if (scene === 'barranquilla') return { x: -80, z: 60, yaw: -Math.PI / 2 };
+  if (scene === 'bodega') return { x: 0, z: 10, yaw: Math.PI };
+  if (scene === 'capital') return { x: 0, z: 14, yaw: Math.PI };
   return { x: 0, z: 0, yaw: Math.PI / 2 }; // el interior reubica en su entrada
 }
 

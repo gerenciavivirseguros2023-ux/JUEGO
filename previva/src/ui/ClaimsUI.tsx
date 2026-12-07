@@ -19,7 +19,7 @@ function award(badge: string, record: { sector: string; company: string; score: 
 }
 
 /** Pregunta con opciones y retroalimentación inmediata. */
-function Quiz({ prompt, options, onRight }: { prompt: string; options: { text: string; ok: boolean; why: string }[]; onRight: () => void }) {
+export function Quiz({ prompt, options, onRight }: { prompt: string; options: { text: string; ok: boolean; why: string }[]; onRight: () => void }) {
   const [pick, setPick] = useState<number | null>(null);
   const chosen = pick !== null ? options[pick] : null;
   return (

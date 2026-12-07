@@ -101,6 +101,7 @@ export default function City() {
     setColliders(cols);
     world.bounds = { x0: -CITY_HALF + 4, x1: CITY_HALF - 4, z0: -CITY_HALF + 4, z1: CITY_HALF - 4 };
     world.occluders = occ.current ? [occ.current] : [];
+    useGame.getState().markCityVisited('bogota');
     return () => { setColliders([]); world.occluders = []; world.groundY = () => 0; };
   }, [fillers, trees, kit]);
 

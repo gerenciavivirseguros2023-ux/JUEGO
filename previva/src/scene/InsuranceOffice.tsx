@@ -33,7 +33,7 @@ export default function InsuranceOffice() {
     world.occluders = walls.current ? [...walls.current.children] : [];
     return () => { setColliders([]); world.occluders = []; };
   }, []);
-  useInteractable({ id: 'office-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('city', useGame.getState().officeReturn ?? { x: OFFICE_DOOR[0], z: OFFICE_DOOR[1] - 2, yaw: Math.PI }); } }, []);
+  useInteractable({ id: 'office-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); const ex = useGame.getState().exitTo; if (ex) { void goScene(ex.scene, ex); return; } void goScene('city', useGame.getState().officeReturn ?? { x: OFFICE_DOOR[0], z: OFFICE_DOOR[1] - 2, yaw: Math.PI }); } }, []);
 
   const talk = () => {
     const st = useGame.getState();

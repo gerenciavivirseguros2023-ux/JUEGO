@@ -12,12 +12,17 @@ import { BRAND } from '../game/brand';
 import { METRO_STATIONS, stationStreetSpawn, MALL_DOOR } from '../game/metro';
 import { ACCIDENT } from '../game/content/accident';
 import { startQuake } from '../scene/accidentScene';
+import { BAQ, BAQ_STOPS, BAQ_MALL_DOOR, BODEGA_DOOR, BAQ_ARRIVAL } from '../game/content/barranquilla';
+import { CAPITAL_BY_ID, CITY_STOP_IDS } from '../game/content/capitals';
+import { CAP, capitalMallDoor, mallNameOf } from '../scene/CapitalCity';
+import { useState } from 'react';
 
 export function MapPanel() {
   const scene = useGame((s) => s.scene);
+  const sector = useGame((s) => s.sector);
   return (
-    <Modal title={scene === 'city' ? 'Mapa de sectores' : 'Plano del lugar'} onClose={closePanel} wide>
-      {scene === 'city' ? <CityMap /> : scene === 'hq' ? <HqMap /> : <InteriorMap />}
+    <Modal title={scene === 'city' ? 'Mapa de Bogotá' : scene === 'barranquilla' ? 'Mapa de Barranquilla' : scene === 'capital' ? `Mapa de ${CAPITAL_BY_ID[useGame.getState().cityId]?.name ?? ''}` : 'Plano del lugar'} onClose={closePanel} wide>
+      {scene === 'city' ? <CityMap /> : scene === 'hq' ? <HqMap /> : scene === 'barranquilla' ? <BaqMap /> : scene === 'capital' ? <CapitalMap /> : sector ? <InteriorMap /> : <PlainMap />}
     </Modal>
   );
 }
@@ -90,12 +95,13 @@ function CityMap() {
           <text x={ACCIDENT.car[0]} y={ACCIDENT.car[1] + 2.4} textAnchor="middle" fontSize={7} fill="#fff">⚠</text>
           <MapLabel x={ACCIDENT.car[0]} y={ACCIDENT.car[1] - 9} text="Siniestro vial (práctica)" color="#ff8a80" />
         </g>
-        {world.objective && <circle cx={world.objective.x} cy={world.objective.z} r={4} fill="none" stroke="#f2c94c" strokeWidth={2} />}
+        <GuideLine />
         <circle cx={world.player.x} cy={world.player.z} r={4} fill="#fff" stroke="#000" />
       </svg>
       <div className="actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn" onClick={() => { closePanel(); startQuake(); }}>🌎 Iniciar simulacro de sismo</button>
         <button className="btn" onClick={() => useGame.getState().openPanel('proteccion')}>🛡 Mi protección personal</button>
+        <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir ciudad (Barranquilla, Cali, Medellín…)</button>
       </div>
       <div className="map-legend">
         <span><i style={{ background: '#d32f2f' }} /> Siniestro vial</span>
@@ -168,6 +174,146 @@ function InteriorMap() {
         <circle cx={world.player.x} cy={world.player.z} r={0.6} fill="#1565c0" stroke="#fff" strokeWidth={0.2} />
         <text x={layout.exit[0] + 1} y={layout.exit[1] + 0.4} fontSize={1} fill="#1565c0">SALIDA</text>
       </svg>
+    </>
+  );
+}
+
+/** Plano sencillo para interiores sin distribución por salas (centro comercial, oficinas, bodega). */
+function PlainMap() {
+  const scene = useGame((s) => s.scene);
+  const exitTo = useGame((s) => s.exitTo);
+  const inBaq = scene === 'bodega' || exitTo?.scene === 'barranquilla';
+  return (
+    <>
+      <p className="note">Busca la salida marcada con ► para volver a la calle.</p>
+      {inBaq && <div className="actions" style={{ justifyContent: 'flex-start' }}><button className="btn" onClick={() => useGame.getState().openPanel('baqRuta')}>🧭 Ruta Barranquilla</button></div>}
+    </>
+  );
+}
+
+function BaqMap() {
+  const goScene = useGame((s) => s.goScene);
+  const stops = useGame((s) => s.baqStops ?? {});
+  const vb = { x: -110, z: -130, w: 252, h: 256 };
+  const R = (r: { x0: number; x1: number; z0: number; z1: number }, fill: string, extra?: object) => <rect x={r.x0} y={r.z0} width={r.x1 - r.x0} height={r.z1 - r.z0} fill={fill} {...extra} />;
+  const [fast, setFast] = useState(false);
+  const go = (x: number, z: number, yaw = 0, label = 'Destino') => { closePanel(); if (fast) void goScene('barranquilla', { x, z, yaw }); else useGame.setState({ guide: { x, z, label } }); };
+  return (
+    <>
+      <p className="note">Toca un lugar y la <b>guía amarilla</b> te lleva hasta allá (en el minimapa y con una baliza de luz). Los círculos numerados son las paradas de la Ruta Barranquilla (verde = visitada).</p>
+      <label className="check"><input type="checkbox" checked={fast} onChange={(e) => setFast(e.target.checked)} /> Viaje rápido (aparecer directamente en el lugar)</label>
+      <svg viewBox={`${vb.x} ${vb.z} ${vb.w} ${vb.h}`} className="map-svg" role="img" aria-label="Mapa de Barranquilla">
+        <rect x={vb.x} y={vb.z} width={vb.w} height={vb.h} fill="#c9c08f" />
+        <rect x={vb.x} y={vb.z} width={BAQ.riverEdge - vb.x} height={vb.h} fill="#8a7a55" />
+        <text x={-105} y={20} fontSize={6} fill="#fff" transform="rotate(-90 -105 20)">RÍO MAGDALENA</text>
+        {R(BAQ.malecon, '#e6d7b4')}
+        {R({ x0: BAQ.avenida.x0, x1: BAQ.avenida.x1, z0: BAQ.calle30.z0, z1: 122 }, '#555')}
+        {R({ x0: -72, x1: 138, z0: BAQ.calle30.z0, z1: BAQ.calle30.z1 }, '#555')}
+        {R({ x0: BAQ.paseo.x0, x1: BAQ.paseo.x1, z0: 0, z1: 30 }, '#555')}
+        {R({ x0: BAQ.paseo.x0, x1: BAQ.paseo.x1, z0: BAQ.paseo.median0, z1: BAQ.paseo.median1 }, '#d8cdb0')}
+        {R({ x0: BAQ.carrera.x0, x1: BAQ.carrera.x1, z0: 30, z1: 122 }, '#555')}
+        {R(BAQ.arroyo, '#6d8fa8')}
+        {R(BAQ.port, '#a8a294')}
+        {R(BAQ.bodega, '#0b5394')}
+        {R(BAQ.market, '#d9b77a')}
+        {R(BAQ.shed, '#b0bec5')}
+        {R({ x0: BAQ.mall.x - BAQ.mall.w / 2, x1: BAQ.mall.x + BAQ.mall.w / 2, z0: BAQ.mall.z - BAQ.mall.d / 2, z1: BAQ.mall.z + BAQ.mall.d / 2 }, '#00838f')}
+        {R(BAQ.church, '#efe3c8')}
+        {R({ x0: 34.5, x1: 75.5, z0: -32, z1: -25 }, '#1e5aa8')}
+        <circle cx={BAQ.ventana.x} cy={BAQ.ventana.z} r={9} fill="#e53935" />
+        <g style={{ cursor: 'pointer' }} onClick={() => go(BAQ_ARRIVAL.x, BAQ_ARRIVAL.z, BAQ_ARRIVAL.yaw)}><MapLabel x={-86} y={-20} text="Gran Malecón" color="#fff59d" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(BODEGA_DOOR.x, BODEGA_DOOR.z + 2.6)}><MapLabel x={-60} y={-100} text="Puerto · Terminal Caribe (ARL)" color="#90caf9" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(0, 12, Math.PI)}><MapLabel x={0} y={15} text="Paseo Bolívar" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(10, 50, Math.PI)}><MapLabel x={40} y={56} text="Mercado público" color="#ffe082" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(34, -13, -Math.PI / 2)}><MapLabel x={25} y={-18} text="Calle de arroyo" color="#81d4fa" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(BAQ_MALL_DOOR.x, BAQ_MALL_DOOR.z + 2, Math.PI)}><MapLabel x={BAQ.mall.x} y={BAQ.mall.z} text="C.C. Brisas del Caribe" color="#b2ebf2" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(55, -21, Math.PI)}><MapLabel x={55} y={-36} text="Aseguradoras" color="#bbdefb" /></g>
+        <g style={{ cursor: 'pointer' }} onClick={() => go(BAQ.ventana.x - 12, BAQ.ventana.z + 14, Math.PI)}><MapLabel x={BAQ.ventana.x} y={BAQ.ventana.z - 13} text="Ventana al Mundo" /></g>
+        {BAQ_STOPS.map((s, i) => (
+          <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => go(s.spot.x, s.spot.z, s.spot.yaw)}>
+            <circle cx={s.spot.x} cy={s.spot.z} r={4.2} fill={stops[s.id] ? '#2e7d32' : '#f2b705'} stroke="#fff" strokeWidth={1} />
+            <text x={s.spot.x} y={s.spot.z + 2} textAnchor="middle" fontSize={5} fontWeight={700} fill="#fff">{i + 1}</text>
+          </g>
+        ))}
+        <GuideLine />
+      </svg>
+      <div className="actions" style={{ justifyContent: 'flex-start' }}>
+        <button className="btn primary" onClick={() => useGame.getState().openPanel('baqRuta')}>🧭 Ruta Barranquilla</button>
+        <button className="btn" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir otra ciudad</button>
+      </div>
+    </>
+  );
+}
+
+/** Línea amarilla desde el jugador hasta el destino actual (la misma guía del minimapa). */
+function GuideLine() {
+  const o = world.objective;
+  const px = world.player.x, pz = world.player.z;
+  return (
+    <g pointerEvents="none">
+      {o && <>
+        <line x1={px} y1={pz} x2={o.x} y2={o.z} stroke="rgba(0,0,0,.45)" strokeWidth={5} strokeLinecap="round" />
+        <line x1={px} y1={pz} x2={o.x} y2={o.z} stroke="#f2c94c" strokeWidth={3} strokeLinecap="round" strokeDasharray="6 4" />
+        <circle cx={o.x} cy={o.z} r={5} fill="#f2c94c" stroke="#3a2a00" strokeWidth={1.5} />
+        <text x={o.x} y={o.z + 2.2} textAnchor="middle" fontSize={6} fill="#3a2a00">★</text>
+      </>}
+      <circle cx={px} cy={pz} r={3.8} fill="#fff" stroke="#000" />
+    </g>
+  );
+}
+
+function CapitalMap() {
+  const cityId = useGame((s) => s.cityId);
+  const stops = useGame((s) => s.cityStops ?? {});
+  const goScene = useGame((s) => s.goScene);
+  const [fast, setFast] = useState(false);
+  const c = CAPITAL_BY_ID[cityId];
+  if (!c) return null;
+  const go = (x: number, z: number, label: string) => { closePanel(); if (fast) void goScene('capital', { x, z, yaw: Math.PI }); else useGame.setState({ guide: { x, z, label } }); };
+  const R = (x0: number, z0: number, x1: number, z1: number, fill: string) => <rect x={x0} y={z0} width={x1 - x0} height={z1 - z0} fill={fill} />;
+  const door = capitalMallDoor();
+  const stopPos: Record<string, [number, number]> = { guia: [CAP.npc.guia[0], CAP.npc.guia[1]], trabajo: [CAP.npc.trabajo[0], CAP.npc.trabajo[1]], hogar: [CAP.npc.hogar[0], CAP.npc.hogar[1]], aseguradora: [31, -17], centrocomercial: [door.x, door.z] };
+  const stopName: Record<string, string> = { guia: c.npcs[0]?.title ?? 'Guía', trabajo: c.npcs[1]?.title ?? 'Trabajo', hogar: c.npcs[2]?.title ?? 'Hogar', aseguradora: 'Aseguradoras', centrocomercial: mallNameOf(c) };
+  const near = c.landmarks.filter((l) => !['far', 'farW', 'farE'].includes(l.slot));
+  const lmPos = (slot: string): [number, number] => slot === 'plaza' ? [0, 0] : slot === 'north' ? [0, -50] : slot === 'river' ? [CAP.riverEdge + 8, -30] : slot === 'sea' ? [0, CAP.seaEdge - 6] : (CAP.slots[slot] ?? [0, 0]);
+  return (
+    <>
+      <p className="note">{c.name} · {c.dept} · {c.temp} °C. Toca un lugar o una parada y la <b>guía amarilla</b> te lleva. Paradas: {CITY_STOP_IDS.filter((s) => stops[`${c.id}:${s}`]).length}/{CITY_STOP_IDS.length}.</p>
+      <label className="check"><input type="checkbox" checked={fast} onChange={(e) => setFast(e.target.checked)} /> Viaje rápido (aparecer directamente en el lugar)</label>
+      <svg viewBox="-125 -125 250 250" className="map-svg" role="img" aria-label={`Mapa de ${c.name}`}>
+        <rect x={-125} y={-125} width={250} height={250} fill="#c9c08f" />
+        {c.env.river && R(-125, -125, CAP.riverEdge, 125, '#5a7f95')}
+        {c.env.sea && R(-125, CAP.seaEdge, 125, 125, '#2a8fb0')}
+        {R(-118, -30, 118, -22, '#555')}{R(-118, 22, 118, 30, '#555')}{R(-30, -118, -22, 118, '#555')}{R(22, -118, 30, 118, '#555')}
+        {R(-22, -22, 22, 22, '#e6d7b4')}
+        {R(CAP.market.x0, CAP.market.z0, CAP.market.x1, CAP.market.z1, '#d9b77a')}
+        {R(CAP.mall.x - CAP.mall.w / 2, CAP.mall.z - CAP.mall.d / 2, CAP.mall.x + CAP.mall.w / 2, CAP.mall.z + CAP.mall.d / 2, '#00695c')}
+        {R(32.7, -20.4, 38.1, 20.4, '#1e5aa8')}
+        {near.map((l, i) => { const [x, z] = lmPos(l.slot); return (
+          <g key={i} style={{ cursor: 'pointer' }} onClick={() => go(x + (l.slot === 'north' ? 0 : 6), z + (l.slot === 'north' ? 20 : 8), l.label)}>
+            <MapLabel x={x} y={z - 2 + (i % 2) * 9} text={l.label.length > 26 ? l.label.slice(0, 25) + '…' : l.label} color="#fff59d" />
+          </g>
+        ); })}
+        {CITY_STOP_IDS.map((s, i) => { const [x, z] = stopPos[s]; return (
+          <g key={s} style={{ cursor: 'pointer' }} onClick={() => go(x, z + 1.6, stopName[s])}>
+            <circle cx={x} cy={z} r={4.2} fill={stops[`${c.id}:${s}`] ? '#2e7d32' : '#f2b705'} stroke="#fff" strokeWidth={1} />
+            <text x={x} y={z + 2} textAnchor="middle" fontSize={5} fontWeight={700} fill="#fff">{i + 1}</text>
+          </g>
+        ); })}
+        <GuideLine />
+      </svg>
+      <ul className="route-list">
+        {CITY_STOP_IDS.map((s, i) => (
+          <li key={s} className={stops[`${c.id}:${s}`] ? 'done' : ''}>
+            <span className="route-check">{stops[`${c.id}:${s}`] ? '✓' : i + 1}</span>
+            <div><b>{stopName[s]}</b>{c.npcs.find((n) => n.stop === s) && <><br /><small>{c.npcs.find((n) => n.stop === s)!.lesson}</small></>}</div>
+            <button className="btn small" onClick={() => go(stopPos[s][0], stopPos[s][1] + 1.6, stopName[s])}>Guiarme</button>
+          </li>
+        ))}
+      </ul>
+      <div className="actions" style={{ justifyContent: 'flex-start' }}>
+        <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir otra ciudad</button>
+      </div>
     </>
   );
 }

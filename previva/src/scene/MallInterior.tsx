@@ -22,6 +22,8 @@ import { MALL_DOOR } from '../game/metro';
 import type { Rect } from '../game/layout';
 
 type V3 = [number, number, number];
+/** El mismo interior se usa en Bogotá (Guayacán Plaza) y en Barranquilla (Brisas del Caribe). */
+export const mallName = () => { const ex = useGame.getState().exitTo; return ex?.mall ?? (ex?.scene === 'barranquilla' ? 'Brisas del Caribe' : 'Guayacán Plaza'); };
 const BOX = GEO.box;
 const B = ({ p, s, m, shadow = true }: { p: V3; s: V3; m: THREE.Material; shadow?: boolean }) => <mesh geometry={BOX} material={m} position={p} scale={s} castShadow={shadow} receiveShadow />;
 
@@ -123,10 +125,10 @@ export default function MallInterior() {
     world.bounds = { x0: -35.6, x1: W / 2 - 1, z0: -23.6, z1: D / 2 - 0.3 };
     world.groundY = () => 0;
     world.occluders = walls.current ? [...walls.current.children] : [];
-    useGame.getState().showHelp('Bienvenido al Centro Comercial Guayacán Plaza. Puedes entrar a las tiendas, a las oficinas de aseguradoras y a los consultorios. Ubica las salidas de emergencia y el punto de encuentro.');
+    useGame.getState().showHelp(`Bienvenido al Centro Comercial ${mallName()}. Puedes entrar a las tiendas, a las oficinas de aseguradoras y a los consultorios. Ubica las salidas de emergencia y el punto de encuentro.`);
     return () => { setColliders([]); world.occluders = []; };
   }, [cols]);
-  useInteractable({ id: 'mall-exit', x: 0, z: D / 2 - 1.2, r: 2.6, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('city', { x: MALL_DOOR.x, z: MALL_DOOR.z + 2.4, yaw: 0 }); } }, []);
+  useInteractable({ id: 'mall-exit', x: 0, z: D / 2 - 1.2, r: 2.6, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); const ex = useGame.getState().exitTo; if (ex) { void goScene(ex.scene, ex); return; } void goScene('city', { x: MALL_DOOR.x, z: MALL_DOOR.z + 2.4, yaw: 0 }); } }, []);
 
   const floor = pbr('porcelain', [W / 2, D / 2], { tint: '#ece8e1' });
   const wallM = pbr('plaster', [8, 2], { tint: '#f4f1ea' });
@@ -220,7 +222,7 @@ export default function MallInterior() {
         {[[-29.4, 16.8], [W / 2 - 0.35, 2], [-12, -D / 2 + 0.45], [12, -D / 2 + 0.45]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><Prop def={{ type: 'extinguisher', x: 0, z: 0 }} /></group>)}
         <group position={[-3.6, 0, D / 2 - 0.35]} rotation={[0, Math.PI, 0]}><Prop def={{ type: 'evacMap', x: 0, z: 0 }} /></group>
         <Label text="SALIDA · PUNTO DE ENCUENTRO EN LA PLAZOLETA EXTERIOR" p={[0, 3.2, D / 2 - 0.2]} r={[0, Math.PI, 0]} w={5.6} h={0.4} bg="#2e7d32" fg="#fff" />
-        <Label text="CENTRO COMERCIAL GUAYACÁN PLAZA" p={[0, H1 + 2.6, -D / 2 + 0.25]} w={10} h={0.9} bg="#0b6b3a" fg="#ffffff" />
+        <Label text={"CENTRO COMERCIAL " + mallName().toUpperCase()} p={[0, H1 + 2.6, -D / 2 + 0.25]} w={10} h={0.9} bg="#0b6b3a" fg="#ffffff" />
         <Marker x={0} z={D / 2 - 0.6} y={3} symbol="⇩" color="#1565c0" range={4} />
         <ClickGround w={W} d={D} onPick={(x, z) => (world.route = [[x, z]])} />
         <RouteMarker />
@@ -251,7 +253,7 @@ export default function MallInterior() {
       <StoreStaff />
       <Npc id="npc-mall-guarda" x={4} z={15.6} face={Math.PI} name="Don Jairo" role="Guarda de seguridad" shirt="#263238"
         look={{ body: 'm', outfit: 'trabajo', shirt: '#263238', pants: '#212121', hair: '#9e9e9e', skin: '#c68e6a', badge: true }}
-        onTalk={() => say({ speaker: 'Don Jairo', role: 'Guarda de seguridad', lines: ['Bienvenido a Guayacán Plaza. Los baños y la plazoleta de comidas quedan al fondo a la derecha.', 'Cuide sus pertenencias y no deje bolsos sin vigilancia.'] })} />
+        onTalk={() => say({ speaker: 'Don Jairo', role: 'Guarda de seguridad', lines: [`Bienvenido a ${mallName()}. Los baños y la plazoleta de comidas quedan al fondo a la derecha.`, 'Cuide sus pertenencias y no deje bolsos sin vigilancia.'] })} />
     </>
   );
 }

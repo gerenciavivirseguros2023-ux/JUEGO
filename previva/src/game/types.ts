@@ -12,9 +12,9 @@ export type SectorId =
   | 'clinica'
   | 'comercio';
 
-export type SceneId = 'city' | 'hq' | 'carretera' | 'aseguradora' | 'metro' | 'centrocomercial' | SectorId;
+export type SceneId = 'city' | 'hq' | 'carretera' | 'aseguradora' | 'metro' | 'centrocomercial' | 'barranquilla' | 'bodega' | 'capital' | SectorId;
 /** escenarios propios (no son sectores de misión con carga diferida) */
-export const SPECIAL_SCENES = ['city', 'hq', 'carretera', 'aseguradora', 'metro', 'centrocomercial'] as const;
+export const SPECIAL_SCENES = ['city', 'hq', 'carretera', 'aseguradora', 'metro', 'centrocomercial', 'barranquilla', 'bodega', 'capital'] as const;
 
 /** Jerarquía de controles (Decreto 1072 de 2015, art. 2.2.4.6.24). */
 export type ControlLevel = 'eliminacion' | 'sustitucion' | 'ingenieria' | 'administrativo' | 'epp' | 'inadecuado';

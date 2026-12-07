@@ -1,5 +1,29 @@
 # Informe de pruebas — PREVIVA
 
+## Versión 3.3 — Capitales de Colombia y guía amarilla (30 de noviembre de 2026)
+
+- **Resultados:** prueba de punta a punta **110/110** (11 nuevas); pruebas unitarias **60/60** (5 nuevas de las capitales); revisión de marcas OK.
+- **Verificaciones nuevas:**
+  - ciudad de inicio elegida en el creador de personaje (Quibdó);
+  - guía amarilla hacia la siguiente parada en Barranquilla y en las capitales;
+  - destino elegido desde el mapa de la ciudad;
+  - selector de ciudades: viaje a Cali, centro comercial propio y regreso, oficina de aseguradora;
+  - las 30 capitales departamentales cargan con sus personajes, centro comercial y punto de viajes;
+  - insignia *Viajero por Colombia*.
+- **Corregido:** en Barranquilla no había guía amarilla (no se calculaba un objetivo fuera de Bogotá).
+
+## Versión 3.2 — Barranquilla (29 de noviembre de 2026)
+
+- **Resultados:** prueba de punta a punta **99/99** (13 nuevas); pruebas unitarias **55/55** (5 nuevas de Barranquilla); revisión de marcas OK.
+- **Verificaciones nuevas:**
+  - viaje desde el mapa de Bogotá a Barranquilla y regreso;
+  - paradas de la Ruta Barranquilla al conversar (malecón, electricista del mercado, vendedora de frutas);
+  - aguacero simulado: el arroyo corre, arrastra un carro vacío y bloquea el paso;
+  - bodega de Terminal Caribe Logística: presentación de SST, accidente de Ramón, 4 decisiones y liquidación comparada (al día, en mora, sin afiliar);
+  - C.C. Brisas del Caribe y oficina de aseguradora, con regreso a Barranquilla;
+  - avance de la ruta (7/10 en la prueba).
+- **Corregido en esta versión:** la tecla E no avanzaba los diálogos de varias líneas que terminan en opciones (ahora avanza hasta la última línea).
+
 ## Versión 3.0 — Siniestros y asesoría (25 de noviembre de 2026)
 
 - **Resultados:** prueba de punta a punta **86/86**; pruebas unitarias **50/50**, con 7 nuevas del motor de siniestros (deducible, infraseguro, exclusión, garantía, alcohol, ADRES); revisión de marcas OK.

@@ -9,6 +9,9 @@ import { buildLayout } from '../game/layout';
 import { levelFromXp } from '../game/scoring';
 import { BrandLogo } from './common';
 import { BRAND } from '../game/brand';
+import { CAPITAL_BY_ID } from '../game/content/capitals';
+
+const capitalPlace = (id: string) => { const c = CAPITAL_BY_ID[id]; return c ? `${c.name}, ${c.dept} · ${c.temp} °C` : ''; };
 
 export function HUD() {
   const { profile, xp, scene, sector, missions, nearby, settings, openPanel, panel, dialog } = useGame();
@@ -18,7 +21,7 @@ export function HUD() {
   const found = trackDef && m ? trackDef.spots.filter((s) => s.hazard && m.findings[s.id]).length : 0;
   const inspected = m ? Object.keys(m.findings).length : 0;
   const metroSt = useGame((s) => s.metroStation);
-  const place = scene === 'city' ? 'Bogotá D.C. · Distrito Vivir' : scene === 'hq' ? 'Centro Vivir Seguros' : scene === 'metro' ? `Metro · Estación ${STATION_BY_ID[metroSt]?.name ?? ''}` : scene === 'centrocomercial' ? 'Centro Comercial Guayacán Plaza' : scene === 'carretera' ? 'Vía a la sabana' : scene === 'aseguradora' ? 'Oficina de seguros' : sector?.company ?? '';
+  const place = scene === 'city' ? 'Bogotá D.C. · Distrito Vivir' : scene === 'hq' ? 'Centro Vivir Seguros' : scene === 'metro' ? `Metro · Estación ${STATION_BY_ID[metroSt]?.name ?? ''}` : scene === 'centrocomercial' ? (useGame.getState().exitTo?.mall ? `C.C. ${useGame.getState().exitTo?.mall}` : useGame.getState().exitTo?.scene === 'barranquilla' ? 'Barranquilla · C.C. Brisas del Caribe' : 'Centro Comercial Guayacán Plaza') : scene === 'capital' ? capitalPlace(useGame.getState().cityId) : scene === 'barranquilla' ? 'Barranquilla, Atlántico · 32 °C' : scene === 'bodega' ? 'Terminal Caribe Logística · Puerto'  : scene === 'carretera' ? 'Vía a la sabana' : scene === 'aseguradora' ? 'Oficina de seguros' : sector?.company ?? '';
   const ring = 2 * Math.PI * 20;
   const manager = trackDef?.npcs.find((n) => n.manager);
   const objective = useGame((s) => s.objective);
@@ -113,9 +116,9 @@ function Minimap() {
       g.clearRect(0, 0, W, H);
       g.save();
       g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.clip();
-      g.fillStyle = scene === 'city' ? '#5e7f52' : '#1f2925';
+      g.fillStyle = scene === 'city' ? '#5e7f52' : scene === 'barranquilla' || scene === 'capital' ? '#c9c08f' : '#1f2925';
       g.fillRect(0, 0, W, H);
-      const scale = scene === 'city' ? 1.15 : 3.4;
+      const scale = scene === 'city' || scene === 'barranquilla' || scene === 'capital' ? 1.15 : 3.4;
       const px = world.player.x, pz = world.player.z;
       // rotar el mapa para que la dirección de la cámara quede arriba
       const heading = world.camera.yaw;
@@ -130,6 +133,25 @@ function Minimap() {
         for (const r of ROADS) { g.fillRect(tx(-CITY_HALF), tz(r - 5), CITY_HALF * 2 * scale, 10 * scale); g.fillRect(tx(r - 5), tz(-CITY_HALF), 10 * scale, CITY_HALF * 2 * scale); }
         g.fillStyle = BRAND.green; g.fillRect(tx(-14), tz(-10), 28 * scale, 20 * scale);
         for (const m of SECTOR_META) { g.fillStyle = m.roof; g.fillRect(tx(m.block[0] - 15), tz(m.block[1] - 10), 30 * scale, 20 * scale); }
+      } else if (scene === 'capital') {
+        const cc = CAPITAL_BY_ID[st.cityId];
+        if (cc?.env.river) { g.fillStyle = '#5a7f95'; g.fillRect(tx(-500), tz(-500), 388 * scale, 1000 * scale); }
+        if (cc?.env.sea) { g.fillStyle = '#2a8fb0'; g.fillRect(tx(-500), tz(112), 1000 * scale, 400 * scale); }
+        g.fillStyle = '#d8cdb0'; g.fillRect(tx(-22), tz(-22), 44 * scale, 44 * scale);
+        g.fillStyle = '#3d4247';
+        for (const r of [-26, 26]) { g.fillRect(tx(-118), tz(r - 4), 236 * scale, 8 * scale); g.fillRect(tx(r - 4), tz(-118), 8 * scale, 236 * scale); }
+        g.fillStyle = '#d9b77a'; g.fillRect(tx(-20), tz(48), 40 * scale, 52 * scale);
+        g.fillStyle = '#00695c'; g.fillRect(tx(54), tz(64), 44 * scale, 24 * scale);
+        g.fillStyle = '#8d6e63'; g.fillRect(tx(-11), tz(-65), 22 * scale, 30 * scale);
+      } else if (scene === 'barranquilla') {
+        g.fillStyle = '#8a7a55'; g.fillRect(tx(-400), tz(-400), (400 - 100) * scale, 800 * scale);
+        g.fillStyle = '#e6d7b4'; g.fillRect(tx(-100), tz(-42), 27 * scale, 164 * scale);
+        g.fillStyle = '#3d4247';
+        g.fillRect(tx(-72), tz(-46), 12 * scale, 168 * scale); g.fillRect(tx(-72), tz(-46), 210 * scale, 12 * scale);
+        g.fillRect(tx(-58), tz(0), 118 * scale, 7 * scale); g.fillRect(tx(-58), tz(23), 118 * scale, 7 * scale); g.fillRect(tx(-13), tz(30), 10 * scale, 92 * scale);
+        g.fillStyle = '#a8a294'; g.fillRect(tx(-99), tz(-127), 75 * scale, 75 * scale);
+        g.fillStyle = '#d9b77a'; g.fillRect(tx(2), tz(44), 72 * scale, 74 * scale);
+        g.fillStyle = '#00838f'; g.fillRect(tx(34), tz(-95), 52 * scale, 26 * scale);
       } else if (layout) {
         for (const r of layout.rooms) { g.fillStyle = r.def.floor ?? '#999'; g.fillRect(tx(r.x0), tz(r.z0), (r.x1 - r.x0) * scale, (r.z1 - r.z0) * scale); }
         g.strokeStyle = '#f2f2f2'; g.lineWidth = 2;

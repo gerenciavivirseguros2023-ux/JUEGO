@@ -77,6 +77,8 @@ export function useContextHelp() {
   const screen = useGame((s) => s.screen);
   useEffect(() => {
     if (loading || screen !== 'game') return;
+    // las ciudades del viaje y sus interiores muestran su propia ayuda
+    if (['barranquilla', 'bodega', 'capital', 'centrocomercial', 'aseguradora', 'metro', 'carretera'].includes(scene)) return;
     const kind = scene === 'city' ? 'city' : scene === 'hq' ? 'hq' : 'sector';
     if (shownHelp.has(kind)) return;
     shownHelp.add(kind);

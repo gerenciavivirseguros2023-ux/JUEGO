@@ -45,6 +45,50 @@ Fuentes consultadas:
 - https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=65325 (Decreto 1886 de 2015)
 - https://www.anm.gov.co/sites/default/files/decreto_1886_de_2015.pdf
 
+## Barranquilla (v3.2)
+
+Escenario recreado de forma simplificada a partir de información pública consultada el 29 de noviembre
+de 2026. Los lugares públicos (río Magdalena, Gran Malecón, Paseo Bolívar, mercado público, puerto,
+Ventana al Mundo, puente atirantado) se representan sin pretender exactitud cartográfica. Comercios,
+empresas (Terminal Caribe Logística S.A.S., C.C. Brisas del Caribe), aseguradoras y personas son ficticios.
+
+| Contenido | Afirmación en el juego | Base y estado |
+|---|---|---|
+| Reporte de accidente de trabajo | El empleador lo reporta (FURAT) a la ARL y a la EPS dentro de los 2 días hábiles siguientes | Decreto 1295 de 1994 y Resolución 156 de 2005. **Confirmar.** |
+| Investigación del accidente | Dentro de los 15 días, con el COPASST | Resolución 1401 de 2007. **Confirmar.** |
+| Incapacidad temporal | La ARL paga un subsidio del 100 % del salario base de cotización | Ley 776 de 2002. **Confirmar.** |
+| Trabajador sin afiliar | La empresa responde por todas las prestaciones y puede ser sancionada | Régimen general de riesgos laborales. Redacción general. |
+| Empresa en mora | La mora no desafilia automáticamente al trabajador; la ARL lo atiende y cobra los aportes con intereses | Ley 1562 de 2012, art. 7 (según lectura general). **Validar con el área jurídica.** |
+| Independientes | Vendedores, recicladores y carretilleros pueden afiliarse a riesgos laborales | Decreto 1563 de 2016 (afiliación voluntaria). |
+| Trabajo en alturas | Desde 2 m: curso, permiso, arnés y línea de vida, plan de rescate | Resolución 4272 de 2021. |
+| Arroyos | 15 cm de agua en movimiento pueden tumbar a una persona y 60 cm arrastrar un carro | Cifras de referencia usadas por organismos de gestión del riesgo; se presentan como aproximadas. |
+| Arroyos canalizados | “Se han canalizado muchos, pero quedan calles peligrosas” | Prensa local 2024–2026 (El Heraldo, El Tiempo, La FM): 9 de los 15 arroyos más peligrosos canalizados; el de la calle 85 seguía pendiente. |
+| Pólizas | El SOAT no cubre daños del vehículo; pólizas de autos, hogar e incendio pueden excluir eventos (por ejemplo, conexiones ilegales o entrar a un arroyo a sabiendas) | Redacción general: “según las condiciones de cada póliza”. |
+
+Fuentes consultadas (29 de noviembre de 2026):
+- https://www.elheraldo.co/barranquilla/cuales-son-las-actividades-que-pueden-realizarse-en-el-malecon-del-rio-1111039
+- https://www.elheraldo.co/barranquilla/2024/04/28/recuperacion-del-espacio-publico-en-el-centro-mejora-el-comercio-formal-en-barranquilla-1089959/
+- https://www.elheraldo.co/barranquilla/2018/09/03/incendio-consume-10-puestos-de-ventas-ambulantes-en-barranquillita-537628/
+- https://www.supertransporte.gov.co/documentos/2026/Agosto/DelegadaPuertos_06/11_Sociedad_Portuaria_Regional_de_Barranquilla_S_A.pdf
+- https://www.eltiempo.com/colombia/barranquilla/la-megaobra-subterranea-con-la-que-barranquilla-canaliza-a-uno-de-los-arroyos-mas-temibles-de-la-ciudad-3451447
+- https://www.elheraldo.co/atlantico/barranquilla/2024/09/27/distrito-recibio-dos-propuestas-para-canalizacion-de-arroyo-de-la-calle-85/
+- https://www.cronista.com/informacion-gral/ventana-al-mundo-barranquilla-un-simbolo-de-una-ciudad-que-te-invita-a-vivirla-e-invertir-en-ella
+
+## Capitales de Colombia (v3.3)
+
+- Se incluyen las 32 capitales: Bogotá (capital del país y de Cundinamarca) y las capitales de los otros 31 departamentos.
+- Cada ciudad es una **recreación simplificada** sobre un trazado común (plaza principal con catedral, vías, mercado,
+  centro comercial y aseguradoras ficticias), con sus sitios emblemáticos y su entorno representados de forma
+  reconocible. **No son réplicas exactas** ni mapas a escala.
+- Los sitios emblemáticos son lugares públicos conocidos (catedrales, plazas, monumentos, cerros, ríos, puentes,
+  volcanes). Las esculturas se representan de forma estilizada y genérica, sin reproducir obras protegidas.
+- Comercios, centros comerciales, aseguradoras, empresas y personajes son ficticios.
+- Los riesgos citados son de conocimiento público y se presentan de forma general (por ejemplo: amenaza sísmica en
+  Cali, Armenia, Popayán y Bucaramanga; volcanes Galeras, Puracé, Nevado del Ruiz y Nevado del Tolima; avenida
+  torrencial de Mocoa de 2017; huracán Iota de 2020 en el archipiélago; inundaciones del Atrato, el Sinú y la
+  Orinoquía; deslizamientos en laderas). **Antes de una campaña, revisar con el área técnica y jurídica** las
+  afirmaciones sobre seguros (coberturas "según las condiciones de cada póliza") y los datos históricos.
+
 ## Revisión recomendada antes de producción
 
 1. Validación técnica de cada zona por un profesional SST (probabilidad/consecuencia de referencia y controles).

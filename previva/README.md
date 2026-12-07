@@ -44,6 +44,20 @@ npm run preview    # servir dist/ localmente
 
 ## Qué incluye
 
+- **Las 32 capitales de Colombia** (v3.3): Bogotá, Barranquilla y las otras 30 capitales departamentales, con
+  selector de ciudad (al crear el personaje, desde el mapa o en el punto de viajes de cada ciudad). Cada capital tiene
+  sus sitios emblemáticos (por ejemplo, Cristo Rey y el Gato del Río en Cali; Metrocable y Plaza Botero en Medellín;
+  la catedral sobre el Atrato en Quibdó; el volcán Galeras en Pasto; la Torre del Reloj y las murallas en Cartagena),
+  su entorno (río, mar, montaña, volcán, selva o sabana), su clima, su gente y tres personajes con lecciones de
+  prevención y seguros según los riesgos del lugar. La **guía amarilla** (minimapa, baliza y mapa) lleva a la siguiente
+  parada o al destino que se elija en el mapa. Insignia *Viajero por Colombia* al visitar 10 ciudades.
+- **Barranquilla** (v3.2), con viaje entre ciudades desde el mapa o el punto de viajes.
+  Barranquilla tiene el Gran Malecón sobre el río Magdalena, el puerto con grúas y contenedores, el Paseo
+  Bolívar, el mercado público con ventas informales, una calle de arroyo con aguacero simulado, la Ventana
+  al Mundo, el C.C. Brisas del Caribe y oficinas de aseguradoras. En la bodega de **Terminal Caribe
+  Logística** (empresa ficticia) se vive un accidente de trabajo y la gestión con la ARL. La **Ruta
+  Barranquilla** (10 paradas) da la insignia *Explorador del Caribe*.
+
 - **Ciudad 3D abierta** con avenidas, cebras, semáforos, señales, árboles, colinas, nubes,
   peatones con rutas predefinidas y vehículos que **frenan ante las personas** (sin atropellos).
 - **Centro Vivir Seguros** (punto de inicio): recepción con **VIVA — tu guía de prevención**,

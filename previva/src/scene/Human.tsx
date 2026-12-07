@@ -23,9 +23,11 @@ export interface HumanLook extends Partial<Appearance> {
   helmet?: boolean;
   badge?: boolean;
   outfit?: 'asesor' | 'explorador' | 'casual' | 'trabajo' | 'bata' | 'chef';
+  /** sombrero vueltiao (Caribe colombiano) o gorra */
+  hat?: 'vueltiao' | 'gorra' | 'aguadeno' | 'llanero';
 }
 
-export const DEFAULT_HUMAN: Required<Omit<HumanLook, 'helmet' | 'badge'>> = {
+export const DEFAULT_HUMAN: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> = {
   skin: '#c68e6a', hair: '#3b2a1f', hairStyle: 'corto', shirt: '#ffffff', pants: '#2f3b4c', vest: false,
   body: 'm', jacket: '#1f2a33', outfit: 'explorador',
 } as never;
@@ -85,7 +87,7 @@ interface Built {
 
 const builtCache = new Map<string, Built>();
 
-function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge'>> & { helmet: boolean; badge: boolean }): Built {
+function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }): Built {
   const key = JSON.stringify(L);
   const hit = builtCache.get(key);
   if (hit) return hit;
@@ -199,6 +201,26 @@ function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge'>> & { helmet:
       hp.push(prep(G.sphere, shade(L.hair, 0.95), [0, 0.045, 0.032], [0.25, 0, 0], [0.078, 0.062, 0.08]));
       hp.push(prep(G.box(0.05, 0.01, 0.012), shade(L.hair, 0.9), [0, 0.066, 0.1])); // bigote
     }
+    if (L.hat === 'vueltiao') {
+      // ala con franjas concéntricas negras sobre caña flecha clara, copa con franjas
+      const cream = '#ece0bf', black = '#1d1a16';
+      const rings: [number, string, number][] = [[0.205, cream, 0.008], [0.178, black, 0.0095], [0.152, cream, 0.011], [0.128, black, 0.0125]];
+      rings.forEach(([r, c, h]) => hp.push(prep(G.cyl(r, r, h, 24), c, [0, 0.192, 0.004])));
+      hp.push(prep(G.cyl(0.074, 0.1, 0.105, 18), cream, [0, 0.25, 0.004]));
+      hp.push(prep(G.cyl(0.1, 0.103, 0.022, 18), black, [0, 0.212, 0.004]));
+      hp.push(prep(G.cyl(0.085, 0.09, 0.016, 18), black, [0, 0.27, 0.004]));
+      hp.push(prep(G.cyl(0.075, 0.075, 0.006, 18), black, [0, 0.303, 0.004]));
+    } else if (L.hat === 'aguadeno' || L.hat === 'llanero') {
+      // aguadeño: paja blanca con cinta negra; llanero (pelo e' guama): fieltro oscuro de ala ancha
+      const body = L.hat === 'aguadeno' ? '#f2ede0' : '#4e3b2a', band = L.hat === 'aguadeno' ? '#1d1a16' : '#2a1f16';
+      hp.push(prep(G.cyl(0.2, 0.2, 0.01, 24), body, [0, 0.192, 0.004]));
+      hp.push(prep(G.cyl(0.078, 0.098, 0.11, 18), body, [0, 0.252, 0.004]));
+      hp.push(prep(G.cyl(0.1, 0.101, 0.026, 18), band, [0, 0.214, 0.004]));
+      hp.push(prep(G.sphere, body, [0, 0.305, 0.004], [0, 0, 0], [0.078, 0.022, 0.078]));
+    } else if (L.hat === 'gorra') {
+      hp.push(prep(G.hemi, '#c62828', [0, 0.15, -0.004], [-0.15, 0, 0], [0.104, 0.1, 0.108]));
+      hp.push(prep(G.box(0.15, 0.008, 0.1), '#b71c1c', [0, 0.165, 0.12], [0.12, 0, 0]));
+    }
   } else {
     hp.push(prep(G.hemi, '#f9c80e', [0, 0.13, 0], [-0.1, 0, 0], [0.115, 0.125, 0.125]));
     hp.push(prep(G.cyl(0.13, 0.13, 0.012, 20), '#f2b705', [0, 0.14, 0.02], [0, 0, 0], [1, 1, 1.12]));
@@ -272,7 +294,7 @@ const SKIN_LOW = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 // ---------------- componente ----------------
 export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: boolean; seed?: number }>(function Human({ look, seed = 0 }, ref) {
-  const L = useMemo(() => ({ ...DEFAULT_HUMAN, ...look, helmet: !!look?.helmet, badge: !!look?.badge }) as Required<Omit<HumanLook, 'helmet' | 'badge'>> & { helmet: boolean; badge: boolean }, [look]);
+  const L = useMemo(() => ({ ...DEFAULT_HUMAN, ...look, helmet: !!look?.helmet, badge: !!look?.badge }) as Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }, [look]);
   const B = useMemo(() => buildHuman(L), [L]);
   const SKIN_MAT = isLowShading() ? SKIN_LOW : SKIN_STD;
   const d = B.dims;

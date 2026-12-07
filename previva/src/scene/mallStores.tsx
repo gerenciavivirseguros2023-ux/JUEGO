@@ -228,7 +228,7 @@ export function StoreStaff() {
             const ins = INSURER_BY_ID[s.insurer!];
             say({
               speaker: s.staff.name, role: s.staff.role,
-              lines: [`Bienvenido a ${ins.name}, ahora también en Guayacán Plaza. ${ins.profile}`],
+              lines: [`Bienvenido a ${ins.name}, ahora también en ${useGame.getState().exitTo?.mall ?? (useGame.getState().exitTo?.scene === 'barranquilla' ? 'Brisas del Caribe' : 'Guayacán Plaza')}. ${ins.profile}`],
               choices: [
                 { text: ins.soat ? 'SOAT, seguro de autos y portafolio' : 'Ver nuestro portafolio', action: () => { useGame.setState({ dialog: null, insurerId: ins.id }); useGame.getState().openPanel('seguros'); } },
                 { text: 'Comparar aseguradoras', action: () => { useGame.setState({ dialog: null }); useGame.getState().openPanel('insurers'); } },

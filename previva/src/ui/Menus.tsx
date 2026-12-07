@@ -7,6 +7,8 @@ import type { Appearance, Specialty } from '../game/types';
 import { AvatarPreview } from './AvatarPreview';
 import { AccountChip } from './Login';
 import { useAuth } from '../game/auth';
+import { ALL_CITIES } from '../game/content/capitals';
+import { travelTo } from './BaqUI';
 
 export function MainMenu({ webgl }: { webgl: boolean }) {
   const profile = useGame((s) => s.profile);
@@ -41,6 +43,7 @@ const PANTS = ['#2f3b4c', '#212121', '#5d4037', '#37474f', '#1b5e20'];
 export function CharacterCreator() {
   const newGame = useGame((s) => s.newGame);
   const setScreen = useGame((s) => s.setScreen);
+  const [startCity, setStartCity] = useState('bogota');
   const [name, setName] = useState(() => (useAuth.getState().user?.name ?? '').split(' ')[0].slice(0, 24));
   const [specialty, setSpecialty] = useState<Specialty>('explorador');
   const [look, setLook] = useState<Appearance>({ skin: SKINS[2], hair: HAIRS[1], hairStyle: 'corto', shirt: '#ffffff', pants: PANTS[0], vest: true, body: 'm', outfit: 'explorador', jacket: '#00602a' });
@@ -85,9 +88,15 @@ export function CharacterCreator() {
           <label>Pantalón</label>{sw('pants', PANTS)}
           <label className="check"><input type="checkbox" checked={look.vest} onChange={(e) => setLook({ ...look, vest: e.target.checked })} /> Chaleco reflectivo</label>
           {look.body !== 'f' && <label className="check"><input type="checkbox" checked={!!look.beard} onChange={(e) => setLook({ ...look, beard: e.target.checked })} /> Barba</label>}
+          <label>Ciudad de inicio
+            <select value={startCity} onChange={(e) => setStartCity(e.target.value)} aria-label="Ciudad de inicio">
+              {ALL_CITIES.map((c) => <option key={c.id} value={c.id}>{c.name} — {c.dept}</option>)}
+            </select>
+          </label>
+          <small className="muted">En Bogotá está el Centro Vivir Seguros con las misiones de inspección. Puedes viajar a cualquier capital desde el mapa.</small>
           <div className="row end">
             <button className="btn" onClick={() => setScreen('menu')}>Volver</button>
-            <button className="btn primary big" onClick={() => newGame({ name: name.trim(), specialty, appearance: look })}>Comenzar aventura</button>
+            <button className="btn primary big" onClick={() => newGame({ name: name.trim(), specialty, appearance: look }, startCity === 'bogota' ? undefined : () => travelTo(startCity))}>Comenzar aventura</button>
           </div>
         </div>
       </div>

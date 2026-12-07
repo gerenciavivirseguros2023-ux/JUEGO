@@ -1,0 +1,2422 @@
+diff --git a/README.md b/README.md
+index fc73d38..5a1becf 100644
+--- a/README.md
++++ b/README.md
+@@ -44,6 +44,13 @@ npm run preview    # servir dist/ localmente
+ 
+ ## Qué incluye
+ 
++- **Dos ciudades:** Bogotá y **Barranquilla** (v3.2), con viaje entre ellas desde el mapa o el punto de viajes.
++  Barranquilla tiene el Gran Malecón sobre el río Magdalena, el puerto con grúas y contenedores, el Paseo
++  Bolívar, el mercado público con ventas informales, una calle de arroyo con aguacero simulado, la Ventana
++  al Mundo, el C.C. Brisas del Caribe y oficinas de aseguradoras. En la bodega de **Terminal Caribe
++  Logística** (empresa ficticia) se vive un accidente de trabajo y la gestión con la ARL. La **Ruta
++  Barranquilla** (10 paradas) da la insignia *Explorador del Caribe*.
++
+ - **Ciudad 3D abierta** con avenidas, cebras, semáforos, señales, árboles, colinas, nubes,
+   peatones con rutas predefinidas y vehículos que **frenan ante las personas** (sin atropellos).
+ - **Centro Vivir Seguros** (punto de inicio): recepción con **VIVA — tu guía de prevención**,
+diff --git a/docs/CONTENIDO_Y_NORMATIVA.md b/docs/CONTENIDO_Y_NORMATIVA.md
+index 654d074..3ff6431 100644
+--- a/docs/CONTENIDO_Y_NORMATIVA.md
++++ b/docs/CONTENIDO_Y_NORMATIVA.md
+@@ -45,6 +45,35 @@ Fuentes consultadas:
+ - https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=65325 (Decreto 1886 de 2015)
+ - https://www.anm.gov.co/sites/default/files/decreto_1886_de_2015.pdf
+ 
++## Barranquilla (v3.2)
++
++Escenario recreado de forma simplificada a partir de información pública consultada el 29 de noviembre
++de 2026. Los lugares públicos (río Magdalena, Gran Malecón, Paseo Bolívar, mercado público, puerto,
++Ventana al Mundo, puente atirantado) se representan sin pretender exactitud cartográfica. Comercios,
++empresas (Terminal Caribe Logística S.A.S., C.C. Brisas del Caribe), aseguradoras y personas son ficticios.
++
++| Contenido | Afirmación en el juego | Base y estado |
++|---|---|---|
++| Reporte de accidente de trabajo | El empleador lo reporta (FURAT) a la ARL y a la EPS dentro de los 2 días hábiles siguientes | Decreto 1295 de 1994 y Resolución 156 de 2005. **Confirmar.** |
++| Investigación del accidente | Dentro de los 15 días, con el COPASST | Resolución 1401 de 2007. **Confirmar.** |
++| Incapacidad temporal | La ARL paga un subsidio del 100 % del salario base de cotización | Ley 776 de 2002. **Confirmar.** |
++| Trabajador sin afiliar | La empresa responde por todas las prestaciones y puede ser sancionada | Régimen general de riesgos laborales. Redacción general. |
++| Empresa en mora | La mora no desafilia automáticamente al trabajador; la ARL lo atiende y cobra los aportes con intereses | Ley 1562 de 2012, art. 7 (según lectura general). **Validar con el área jurídica.** |
++| Independientes | Vendedores, recicladores y carretilleros pueden afiliarse a riesgos laborales | Decreto 1563 de 2016 (afiliación voluntaria). |
++| Trabajo en alturas | Desde 2 m: curso, permiso, arnés y línea de vida, plan de rescate | Resolución 4272 de 2021. |
++| Arroyos | 15 cm de agua en movimiento pueden tumbar a una persona y 60 cm arrastrar un carro | Cifras de referencia usadas por organismos de gestión del riesgo; se presentan como aproximadas. |
++| Arroyos canalizados | “Se han canalizado muchos, pero quedan calles peligrosas” | Prensa local 2024–2026 (El Heraldo, El Tiempo, La FM): 9 de los 15 arroyos más peligrosos canalizados; el de la calle 85 seguía pendiente. |
++| Pólizas | El SOAT no cubre daños del vehículo; pólizas de autos, hogar e incendio pueden excluir eventos (por ejemplo, conexiones ilegales o entrar a un arroyo a sabiendas) | Redacción general: “según las condiciones de cada póliza”. |
++
++Fuentes consultadas (29 de noviembre de 2026):
++- https://www.elheraldo.co/barranquilla/cuales-son-las-actividades-que-pueden-realizarse-en-el-malecon-del-rio-1111039
++- https://www.elheraldo.co/barranquilla/2024/04/28/recuperacion-del-espacio-publico-en-el-centro-mejora-el-comercio-formal-en-barranquilla-1089959/
++- https://www.elheraldo.co/barranquilla/2018/09/03/incendio-consume-10-puestos-de-ventas-ambulantes-en-barranquillita-537628/
++- https://www.supertransporte.gov.co/documentos/2026/Agosto/DelegadaPuertos_06/11_Sociedad_Portuaria_Regional_de_Barranquilla_S_A.pdf
++- https://www.eltiempo.com/colombia/barranquilla/la-megaobra-subterranea-con-la-que-barranquilla-canaliza-a-uno-de-los-arroyos-mas-temibles-de-la-ciudad-3451447
++- https://www.elheraldo.co/atlantico/barranquilla/2024/09/27/distrito-recibio-dos-propuestas-para-canalizacion-de-arroyo-de-la-calle-85/
++- https://www.cronista.com/informacion-gral/ventana-al-mundo-barranquilla-un-simbolo-de-una-ciudad-que-te-invita-a-vivirla-e-invertir-en-ella
++
+ ## Revisión recomendada antes de producción
+ 
+ 1. Validación técnica de cada zona por un profesional SST (probabilidad/consecuencia de referencia y controles).
+diff --git a/docs/INFORME_PRUEBAS.md b/docs/INFORME_PRUEBAS.md
+index a4acece..35bf995 100644
+--- a/docs/INFORME_PRUEBAS.md
++++ b/docs/INFORME_PRUEBAS.md
+@@ -1,5 +1,17 @@
+ # Informe de pruebas — PREVIVA
+ 
++## Versión 3.2 — Barranquilla (29 de noviembre de 2026)
++
++- **Resultados:** prueba de punta a punta **99/99** (13 nuevas); pruebas unitarias **55/55** (5 nuevas de Barranquilla); revisión de marcas OK.
++- **Verificaciones nuevas:**
++  - viaje desde el mapa de Bogotá a Barranquilla y regreso;
++  - paradas de la Ruta Barranquilla al conversar (malecón, electricista del mercado, vendedora de frutas);
++  - aguacero simulado: el arroyo corre, arrastra un carro vacío y bloquea el paso;
++  - bodega de Terminal Caribe Logística: presentación de SST, accidente de Ramón, 4 decisiones y liquidación comparada (al día, en mora, sin afiliar);
++  - C.C. Brisas del Caribe y oficina de aseguradora, con regreso a Barranquilla;
++  - avance de la ruta (7/10 en la prueba).
++- **Corregido en esta versión:** la tecla E no avanzaba los diálogos de varias líneas que terminan en opciones (ahora avanza hasta la última línea).
++
+ ## Versión 3.0 — Siniestros y asesoría (25 de noviembre de 2026)
+ 
+ - **Resultados:** prueba de punta a punta **86/86**; pruebas unitarias **50/50**, con 7 nuevas del motor de siniestros (deducible, infraseguro, exclusión, garantía, alcohol, ADRES); revisión de marcas OK.
+diff --git a/package.json b/package.json
+index 0b448d8..f7d9faa 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "previva",
+   "private": true,
+-  "version": "3.1.0",
++  "version": "3.2.0",
+   "type": "module",
+   "description": "PREVIVA — videojuego web 3D educativo de riesgos y seguros desarrollado para Vivir Seguros",
+   "scripts": {
+diff --git a/src/App.tsx b/src/App.tsx
+index ce70e6b..f60de81 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -14,6 +14,7 @@ import {
+ } from './ui/Panels';
+ import { TextMode } from './ui/TextMode';
+ import { LoginScreen } from './ui/Login';
++import { ViajePanel, BaqRutaPanel, ArlCasoPanel } from './ui/BaqUI';
+ import { useAuth, initAuth } from './game/auth';
+ import { exitCar } from './scene/PlayerCar';
+ import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
+@@ -51,7 +52,7 @@ function useKeyboard() {
+         return;
+       }
+       if (st.dialog) {
+-        if ((k === 'e' || k === 'enter' || k === ' ') && !st.dialog.choices) { e.preventDefault(); st.advanceDialog(); }
++        if ((k === 'e' || k === 'enter' || k === ' ') && (!st.dialog.choices || st.dialog.idx < st.dialog.lines.length - 1)) { e.preventDefault(); st.advanceDialog(); }
+         return;
+       }
+       if (st.panel) return;
+@@ -126,6 +127,9 @@ function ActivePanel() {
+     case 'sismo': return <SismoPanel />;
+     case 'agencia': return <AgenciaPanel />;
+     case 'proteccion': return <ProteccionPanel />;
++    case 'viaje': return <ViajePanel />;
++    case 'baqRuta': return <BaqRutaPanel />;
++    case 'arlCaso': return <ArlCasoPanel />;
+     case 'reten': return <RetenPanel />;
+     case 'driveReport': return <DriveReportPanel />;
+     default: return null;
+diff --git a/src/game/barranquilla.test.ts b/src/game/barranquilla.test.ts
+new file mode 100644
+index 0000000..27cac41
+--- /dev/null
++++ b/src/game/barranquilla.test.ts
+@@ -0,0 +1,31 @@
++import { describe, it, expect } from 'vitest';
++import { BAQ_STOPS, BAQ_STOP_IDS, BAQ_NPCS, ARL_CASE, ARL_SCENARIOS, arlCosts, BAQ, BAQ_INSURERS } from './content/barranquilla';
++import { INSURER_BY_ID } from './content/insurers';
++
++describe('Barranquilla', () => {
++  it('las paradas de la ruta son únicas y quedan dentro del escenario', () => {
++    expect(new Set(BAQ_STOP_IDS).size).toBe(BAQ_STOPS.length);
++    for (const s of BAQ_STOPS) {
++      expect(s.spot.x).toBeGreaterThan(BAQ.bounds.x0);
++      expect(s.spot.x).toBeLessThan(BAQ.bounds.x1);
++      expect(s.spot.z).toBeGreaterThan(BAQ.bounds.z0);
++      expect(s.spot.z).toBeLessThan(BAQ.bounds.z1);
++    }
++  });
++  it('cada parada con personaje apunta a una parada existente', () => {
++    for (const n of BAQ_NPCS) if (n.stop) expect(BAQ_STOP_IDS).toContain(n.stop);
++  });
++  it('cada pregunta del caso ARL tiene exactamente una respuesta correcta', () => {
++    for (const q of ARL_CASE) expect(q.options.filter((o) => o.ok)).toHaveLength(1);
++    expect(ARL_SCENARIOS.map((s) => s.id)).toEqual(['aldia', 'mora', 'sin']);
++  });
++  it('el subsidio por incapacidad es el 100 % del salario diario por los días de incapacidad', () => {
++    const c = arlCosts();
++    const sub = c.items.find((i) => /Subsidio/.test(i.label))!;
++    expect(sub.value).toBe(Math.round((1_900_000 / 30) * 20));
++    expect(c.total).toBe(c.items.reduce((a, b) => a + b.value, 0));
++  });
++  it('las aseguradoras de Barranquilla son las ficticias del juego', () => {
++    for (const id of BAQ_INSURERS) expect(INSURER_BY_ID[id]).toBeTruthy();
++  });
++});
+diff --git a/src/game/content/barranquilla.ts b/src/game/content/barranquilla.ts
+new file mode 100644
+index 0000000..0b9f1f4
+--- /dev/null
++++ b/src/game/content/barranquilla.ts
+@@ -0,0 +1,196 @@
++// Barranquilla (Atlántico): datos del escenario, ruta de aprendizaje y caso de riesgos laborales.
++// Lugares públicos reales (río Magdalena, Gran Malecón, Paseo Bolívar, puerto, Ventana al Mundo) recreados
++// de forma simplificada. Empresas, comercios, aseguradoras y personas son ficticios.
++// Los valores en pesos son ilustrativos. La normativa citada debe validarse con un abogado antes de campañas.
++
++// ---------------- trazado (x: oeste→este, z: norte→sur; el río queda al oeste) ----------------
++export const BAQ = {
++  bounds: { x0: -99, x1: 138, z0: -127, z1: 122 },
++  riverEdge: -100,
++  malecon: { x0: -100, x1: -73, z0: -42, z1: 122 },
++  avenida: { x0: -72, x1: -60 }, // avenida del Río (norte-sur, al lado del malecón)
++  calle30: { z0: -46, z1: -34 }, // vía principal este-oeste (con bus articulado)
++  paseo: { x0: -58, x1: 60, z0: 0, z1: 30, median0: 7, median1: 23 }, // Paseo Bolívar
++  carrera: { x0: -13, x1: -3 }, // carrera hacia el mercado (norte-sur, al sur del paseo)
++  port: { x0: -99, x1: -24, z0: -127, z1: -52, gateX: -44 },
++  bodega: { x0: -52, x1: -28, z0: -118, z1: -88 }, // edificio de Terminal Caribe Logística
++  market: { x0: 2, x1: 74, z0: 44, z1: 118 },
++  shed: { x0: 34, x1: 72, z0: 60, z1: 102 }, // galería techada del mercado
++  arroyo: { x0: 20, x1: 30, z0: -33, z1: -1 }, // calle que se vuelve arroyo con el aguacero
++  mall: { x: 60, z: -82, w: 52, d: 26 },
++  ventana: { x: 104, z: -10 },
++  church: { x0: 64, x1: 82, z0: 4, z1: 26 },
++};
++
++export const BAQ_ARRIVAL = { x: -80, z: 60, yaw: -Math.PI / 2 };
++export const BODEGA_DOOR = { x: -40, z: -86.4 };
++export const BAQ_MALL_DOOR = { x: BAQ.mall.x, z: BAQ.mall.z + BAQ.mall.d / 2 + 1.4 };
++export const PORT_GATE = { x: BAQ.port.gateX, z: BAQ.port.z1 };
++
++export const BAQ_INSURERS = ['ceiba', 'arrayan', 'frailejon', 'guadua', 'orquidea', 'cordillera'];
++
++// ---------------- ruta de aprendizaje ----------------
++export interface BaqStop { id: string; title: string; place: string; spot: { x: number; z: number; yaw: number }; lesson: string }
++export const BAQ_STOPS: BaqStop[] = [
++  { id: 'malecon', title: 'El río y el malecón', place: 'Gran Malecón', spot: { x: -86, z: 30, yaw: Math.PI }, lesson: 'El Magdalena tiene corrientes fuertes: no es para bañarse. En el malecón, cuidado con ciclistas y patinetas.' },
++  { id: 'calor', title: 'Calor y trabajo al sol', place: 'Malecón, puesto de raspao', spot: { x: -84, z: 82, yaw: Math.PI }, lesson: 'Hidratación, sombra y pausas: el golpe de calor es un riesgo real para quienes trabajan en la calle.' },
++  { id: 'puerto', title: 'Entrar a un puerto', place: 'Portería del puerto', spot: { x: PORT_GATE.x + 3, z: PORT_GATE.z + 3, yaw: Math.PI }, lesson: 'Visitante con casco, chaleco y por el sendero peatonal. Las mercancías viajan con seguro de transporte.' },
++  { id: 'bodega', title: 'Accidente de trabajo y ARL', place: 'Terminal Caribe Logística', spot: { x: BODEGA_DOOR.x, z: BODEGA_DOOR.z + 2.5, yaw: Math.PI }, lesson: 'Atender, reportar a la ARL dentro de los 2 días hábiles, investigar y corregir.' },
++  { id: 'frutas', title: 'Vender en el mercado', place: 'Mercado, puesto de frutas', spot: { x: 10, z: 56, yaw: 0 }, lesson: 'Los trabajadores independientes pueden afiliarse a riesgos laborales. Un microseguro puede proteger la mercancía.' },
++  { id: 'cables', title: 'Conexiones eléctricas', place: 'Mercado, poste de la esquina', spot: { x: 22, z: 74, yaw: 0 }, lesson: 'Los cables tomados del poste causan electrocuciones e incendios de puestos completos.' },
++  { id: 'gas', title: 'Fritos y cilindros de gas', place: 'Mercado, puesto de fritos', spot: { x: 10, z: 96, yaw: 0 }, lesson: 'Cilindro lejos del fogón, regulador revisado y extintor a mano.' },
++  { id: 'arroyo', title: 'Los arroyos', place: 'Calle de arroyo', spot: { x: 34, z: -13, yaw: -Math.PI / 2 }, lesson: 'Con aguacero nunca se cruza un arroyo, ni a pie ni en carro.' },
++  { id: 'aseguradora', title: 'Asesoría en la ciudad', place: 'Oficinas de aseguradoras', spot: { x: 48, z: -21, yaw: Math.PI }, lesson: 'Compara coberturas, exclusiones y deducibles antes de comprar.' },
++  { id: 'centrocomercial', title: 'Centro comercial', place: 'C.C. Brisas del Caribe', spot: { x: BAQ_MALL_DOOR.x, z: BAQ_MALL_DOOR.z + 2, yaw: Math.PI }, lesson: 'Ubica salidas de emergencia y el punto de encuentro donde estés.' },
++];
++export const BAQ_STOP_IDS = BAQ_STOPS.map((s) => s.id);
++
++// ---------------- personajes con diálogo ----------------
++export interface BaqNpc {
++  id: string; x: number; z: number; face: number; name: string; role: string; stop?: string;
++  look: { body: 'm' | 'f'; outfit?: 'asesor' | 'explorador' | 'casual' | 'trabajo' | 'bata' | 'chef'; shirt: string; pants: string; hairStyle?: 'corto' | 'largo' | 'recogido' | 'rizado' | 'rapado'; hair: string; skin: string; beard?: boolean; vest?: boolean; helmet?: boolean; badge?: boolean; hat?: 'vueltiao' | 'gorra' };
++  stand?: string;
++  lines: string[];
++}
++
++export const BAQ_NPCS: BaqNpc[] = [
++  { id: 'baq-guia', x: -86, z: 30, face: 0, name: 'Carlos Barrios', role: 'Guía del malecón', stop: 'malecon',
++    look: { body: 'm', outfit: 'casual', shirt: '#ffffff', pants: '#d7ccc8', hair: '#121212', skin: '#6b4430', hairStyle: 'rapado', hat: 'vueltiao' },
++    lines: [
++      '¡Ajá, bienvenido a Barranquilla! Este es el Gran Malecón, sobre el río Magdalena, el más largo de Colombia.',
++      'Aquí la gente camina, trota, monta bicicleta y come a la orilla del río. Respete el carril de bicicletas: muchos golpes pasan por caminar distraído por ahí.',
++      'El río se ve tranquilo, pero tiene corrientes fuertes y remolinos. No es para bañarse. Si alguien cae al agua, no se lance: grite, pida ayuda al 123 y tírele algo que flote.',
++      'Los kioscos de comida tienen seguro de responsabilidad civil: si un cliente se lesiona por una falla del negocio, la póliza puede responder según sus condiciones.',
++    ] },
++  { id: 'baq-raspao', x: -84, z: 82, face: 0, name: 'Sandra Polo', role: 'Vendedora de raspao', stop: 'calor', stand: 'fruitCart',
++    look: { body: 'f', outfit: 'casual', shirt: '#ff7043', pants: '#37474f', hair: '#121212', skin: '#5c3b25', hairStyle: 'rizado', hat: 'gorra' },
++    lines: [
++      '¡Raspao de tamarindo, de kola y de mora! Con este calor de 34 grados se vende solo.',
++      'Pero el sol también cobra: hace dos años me dio un golpe de calor. Mareo, dolor de cabeza, dejé de sudar… terminé en urgencias.',
++      'Ahora tomo agua cada rato aunque no tenga sed, uso gorra y manga larga clara, y me corro a la sombra de las palmeras al mediodía.',
++      'Me afilié a riesgos laborales como independiente. Si me enfermo por el trabajo o me accidento, no quedo desamparada.',
++    ] },
++  { id: 'baq-portero', x: PORT_GATE.x + 3, z: PORT_GATE.z + 1.6, face: 0, name: 'Don Abel Mercado', role: 'Portería del puerto', stop: 'puerto',
++    look: { body: 'm', outfit: 'trabajo', shirt: '#1e3a5f', pants: '#263238', hair: '#9e9e9e', skin: '#8d5a3b', vest: true, badge: true },
++    lines: [
++      'Buenas. Esto es zona portuaria: aquí entran y salen barcos, contenedores, grúas y tractocamiones todo el día.',
++      'Como visitante tiene que usar casco y chaleco, y caminar solo por el sendero peatonal amarillo. Nunca pase por debajo de una carga suspendida.',
++      'Cada contenedor que ve viaja asegurado: el seguro de transporte de mercancías protege la carga por pérdida o daño durante el trayecto, según la póliza.',
++      'La bodega de Terminal Caribe Logística queda al fondo. Pregunte por la ingeniera Ingrid, la coordinadora de seguridad y salud en el trabajo.',
++    ] },
++  { id: 'baq-frutas', x: 10, z: 56, face: Math.PI, name: 'Doña Ofelia', role: 'Vendedora de frutas', stop: 'frutas', stand: 'fruitCart',
++    look: { body: 'f', outfit: 'casual', shirt: '#fdd835', pants: '#4e342e', hair: '#2b1d14', skin: '#6b4430', hairStyle: 'recogido' },
++    lines: [
++      '¡Mango, guanábana, níspero, corozo pa’l jugo! Llevo treinta años en el mercado, mijo.',
++      'Aquí casi todos somos independientes. Yo me afilié a salud, pensión y riesgos laborales: si me corto con el cuchillo o me caigo cargando huacales, tengo con qué responder.',
++      'También pagamos entre varios vecinos un microseguro para la mercancía. Hace unos años un incendio quemó diez puestos en una noche y los que no tenían nada quedaron en ceros.',
++      'Y el carro de mercado nunca en la mitad del andén: la gente se tropieza y el lío es para uno.',
++    ] },
++  { id: 'baq-cables', x: 22, z: 74, face: Math.PI, name: 'Rafael “Rafa” Ospino', role: 'Electricista del mercado', stop: 'cables',
++    look: { body: 'm', outfit: 'trabajo', shirt: '#546e7a', pants: '#263238', hair: '#121212', skin: '#8d5a3b', helmet: true, vest: true },
++    lines: [
++      'Mire ese poste: esa maraña de cables son conexiones piratas que bajan a los puestos. Le dicen “chazas pegadas al poste”.',
++      'Eso se recalienta, hace corto y se prende. Una chispa con los toldos de plástico y se quema la cuadra entera. Y si llueve, cualquiera se electrocuta.',
++      'La solución es una acometida legal con tablero, breakers y polo a tierra. Cuesta, pero un incendio cuesta mucho más.',
++      'Ojo: muchas pólizas de incendio pueden objetar el pago si el siniestro viene de una conexión ilegal. Lean las exclusiones.',
++    ] },
++  { id: 'baq-fritos', x: 10, z: 96, face: Math.PI, name: 'Yeimy Charris', role: 'Vendedora de fritos', stop: 'gas', stand: 'arepaGrill',
++    look: { body: 'f', outfit: 'chef', shirt: '#ffffff', pants: '#1a237e', hair: '#121212', skin: '#5c3b25', hairStyle: 'recogido' },
++    lines: [
++      '¡Arepa ’e huevo, carimañola, empanada! Todo recién frito, ¡ajá!',
++      'El aceite caliente es peligroso: quemaduras en manos y brazos. Uso guante largo y nunca dejo el fogón solo.',
++      'El cilindro de gas lo tengo a dos metros, parado, a la sombra, con regulador y manguera revisados. Si huele a gas, cierro la válvula y no prendo nada.',
++      'Y aquí está mi extintor. Si se prende el aceite, jamás se le echa agua: se tapa la olla y se apaga el fuego.',
++    ] },
++  { id: 'baq-carretillero', x: 26, z: 108, face: Math.PI / 2, name: 'Jader Pacheco', role: 'Carretillero', stand: 'recycleCart',
++    look: { body: 'm', outfit: 'casual', shirt: '#43a047', pants: '#3e2723', hair: '#121212', skin: '#4a2f1f', hairStyle: 'rapado' },
++    lines: [
++      'Muevo bultos de plátano y yuca desde los camiones hasta los puestos. Son como 50 kilos por viaje.',
++      'Aprendí a cargar con las piernas y no con la espalda, y a no torcerme con el bulto encima. Ya tengo dos compañeros con hernia.',
++      'Con el pago del día cotizo a riesgos laborales como independiente. Una lesión de espalda sin protección deja a la familia sin comida.',
++    ] },
++  { id: 'baq-defensa', x: 33, z: -16, face: -Math.PI / 2, name: 'Liliana Rada', role: 'Voluntaria de gestión del riesgo', stop: 'arroyo',
++    look: { body: 'f', outfit: 'trabajo', shirt: '#ff6f00', pants: '#263238', hair: '#2b1d14', skin: '#8d5a3b', hairStyle: 'recogido', vest: true, badge: true },
++    lines: [
++      'Esta calle parece normal, pero cuando cae un aguacero fuerte se convierte en un arroyo: el agua baja con muchísima fuerza hacia el río.',
++      'En la ciudad se han canalizado muchos arroyos, pero todavía quedan calles peligrosas. Con lluvia fuerte, la regla es una sola: no cruce, espere a que baje.',
++      'Unos 15 centímetros de agua en movimiento pueden tumbar a una persona, y unos 60 centímetros pueden arrastrar un carro.',
++      'Recuerde: el SOAT no paga los daños del carro. Eso depende de una póliza de autos y de sus condiciones; varias pueden objetar si el conductor entra a un arroyo a sabiendas. Y para la casa, revise si su póliza de hogar cubre inundación.',
++    ] },
++];
++
++// ---------------- frases del malecón y del centro (personajes ambientales) ----------------
++export const BAQ_KIOSKS = [
++  { name: 'Kiosco La Brisa', bg: '#00897b' },
++  { name: 'Pescao Frito El Manglar', bg: '#1565c0' },
++  { name: 'Arepa ’e Huevo La Mona', bg: '#e65100' },
++  { name: 'Jugos Bocas de Ceniza', bg: '#f9a825' },
++  { name: 'Cocteles El Caimán', bg: '#6a1b9a' },
++];
++
++export const BAQ_SHOPS: { name: string; bg: string; awning: string }[] = [
++  { name: 'Almacén El Progreso', bg: '#0d47a1', awning: '#90caf9' },
++  { name: 'Telas La Costeña', bg: '#ad1457', awning: '#f8bbd0' },
++  { name: 'Calzado El Prado', bg: '#4e342e', awning: '#d7ccc8' },
++  { name: 'Óptica del Centro', bg: '#37474f', awning: '#b0bec5' },
++  { name: 'Droguería La Caribeña', bg: '#00897b', awning: '#80cbc4' },
++  { name: 'Panadería La Bola de Oro', bg: '#8d5524', awning: '#ffcc80' },
++  { name: 'Variedades San Nicolás', bg: '#c62828', awning: '#ef9a9a' },
++  { name: 'Ferretería El Puerto', bg: '#e65100', awning: '#ffb74d' },
++  { name: 'Celulares Bahía', bg: '#283593', awning: '#9fa8da' },
++  { name: 'Sastrería Guayabera Fina', bg: '#1b5e20', awning: '#c5e1a5' },
++  { name: 'Restaurante Arroz de Lisa', bg: '#795548', awning: '#ffe0b2' },
++  { name: 'Joyería El Paseo', bg: '#4a148c', awning: '#ce93d8' },
++  { name: 'Helados La Brisa', bg: '#0277bd', awning: '#81d4fa' },
++  { name: 'Librería Caribe', bg: '#3e2723', awning: '#bcaaa4' },
++  { name: 'Peluquería Mi Tumbao', bg: '#d81b60', awning: '#f48fb1' },
++  { name: 'Distribuidora Magdalena', bg: '#2e7d32', awning: '#a5d6a7' },
++];
++
++// ---------------- caso de accidente de trabajo (bodega portuaria) ----------------
++export interface ArlQuestion { q: string; options: { text: string; ok: boolean; why: string }[] }
++export const ARL_CASE: ArlQuestion[] = [
++  { q: 'Ramón resbaló al bajar de una estiba y se lastimó el tobillo. ¿Qué se hace primero?',
++    options: [
++      { text: 'Subirlo a una moto y llevarlo rápido a la clínica más cercana', ok: false, why: 'Moverlo sin valoración puede empeorar una fractura, y la atención debe darse en la red de la ARL.' },
++      { text: 'Asegurar la zona, avisar al brigadista para los primeros auxilios y llamar a la línea de atención de la ARL', ok: true, why: 'Primero la persona: zona segura, primeros auxilios y la ARL indica dónde atenderlo.' },
++      { text: 'Pedirle que termine el turno y que vaya a la EPS después', ok: false, why: 'Un accidente de trabajo se atiende de inmediato y lo cubre la ARL, no la EPS.' },
++    ] },
++  { q: '¿Cuándo debe la empresa reportar el accidente?',
++    options: [
++      { text: 'Solo si la incapacidad pasa de un mes', ok: false, why: 'Todo accidente de trabajo se reporta, aunque parezca leve.' },
++      { text: 'Dentro de los 2 días hábiles siguientes, con el formato de reporte (FURAT), a la ARL y a la EPS', ok: true, why: 'Es la obligación del empleador. Reportar tarde complica la atención y puede generar sanciones.' },
++      { text: 'Mejor no reportarlo para no dañar los indicadores', ok: false, why: 'Ocultar un accidente deja al trabajador sin cobertura y expone a la empresa a sanciones.' },
++    ] },
++  { q: 'Ramón queda con 20 días de incapacidad. ¿Quién le paga mientras se recupera?',
++    options: [
++      { text: 'Nadie: son días no trabajados', ok: false, why: 'La incapacidad por accidente de trabajo tiene un subsidio económico.' },
++      { text: 'La ARL: paga la atención médica y un subsidio del 100 % de su salario base de cotización', ok: true, why: 'En riesgos laborales, la ARL asume las prestaciones asistenciales y el subsidio por incapacidad temporal.' },
++      { text: 'La EPS, como cualquier enfermedad', ok: false, why: 'El origen es laboral: responde la ARL.' },
++    ] },
++  { q: '¿Y después de atenderlo?',
++    options: [
++      { text: 'Investigar el accidente con el COPASST dentro de los 15 días y corregir la causa (escalera fija, piso antideslizante, capacitación)', ok: true, why: 'Investigar evita que se repita. La ARL puede asesorar a la empresa en las medidas.' },
++      { text: 'Buscar al culpable y descontarle el día', ok: false, why: 'La investigación busca causas y controles, no culpables.' },
++      { text: 'Nada más, ya se reportó', ok: false, why: 'Sin corregir la causa, el próximo accidente puede ser más grave.' },
++    ] },
++];
++
++/** Costos ilustrativos del caso de Ramón (salario base $1.900.000, 20 días de incapacidad). */
++export function arlCosts() {
++  const salary = 1_900_000;
++  const subsidio = Math.round((salary / 30) * 20);
++  const items = [
++    { label: 'Urgencias, radiografías y yeso', value: 2_350_000 },
++    { label: 'Consultas de control y fisioterapia', value: 1_480_000 },
++    { label: 'Subsidio por incapacidad (20 días al 100 %)', value: subsidio },
++  ];
++  const total = items.reduce((a, b) => a + b.value, 0);
++  return { items, total };
++}
++
++export const ARL_SCENARIOS = [
++  { id: 'aldia', title: 'Empresa afiliada y al día', tone: 'ok', who: 'La ARL', text: 'Atiende a Ramón en su red, paga el subsidio y asesora a la empresa en prevención. La empresa no asume los costos de la atención.' },
++  { id: 'mora', title: 'Empresa afiliada pero en mora', tone: 'warn', who: 'La ARL, con cobro a la empresa', text: 'La mora no desafilia automáticamente al trabajador: la ARL lo atiende, pero le cobra a la empresa los aportes atrasados con intereses y la empresa se expone a sanciones.' },
++  { id: 'sin', title: 'Trabajador sin afiliar', tone: 'bad', who: 'La empresa, de su bolsillo', text: 'La empresa debe pagar toda la atención, la incapacidad y lo que resulte (incluso una pensión si hubiera invalidez), además de multas.' },
++];
+diff --git a/src/game/store.ts b/src/game/store.ts
+index e9c62cd..bdd2ef9 100644
+--- a/src/game/store.ts
++++ b/src/game/store.ts
+@@ -1,5 +1,6 @@
+ import { create } from 'zustand';
+ import { persist, createJSONStorage } from 'zustand/middleware';
++import { BAQ_STOP_IDS } from './content/barranquilla';
+ import type {
+   Finding, MissionProgress, Profile, SceneId, SectorDef, SectorId, Settings, VisitRecord,
+ } from './types';
+@@ -18,7 +19,8 @@ export type Panel =
+   | 'map' | 'inventory' | 'pause' | 'settings' | 'insurance' | 'risks' | 'missions'
+   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
+   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
+-  | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso';
++  | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
++  | 'viaje' | 'baqRuta' | 'arlCaso';
+ 
+ export interface DialogState {
+   speaker: string;
+@@ -38,6 +40,7 @@ export const BADGES = {
+   conductor: 'Conductor Responsable',
+   siniestros: 'Gestor de Siniestros',
+   asesor: 'Asesor Integral',
++  caribe: 'Explorador del Caribe',
+ };
+ 
+ interface Persisted {
+@@ -51,6 +54,8 @@ interface Persisted {
+   tutorialSeen: boolean;
+   /** escuela de conducción: documentos, lección e infracciones */
+   drive: DriveState;
++  /** Barranquilla: paradas de la ruta de aprendizaje visitadas */
++  baqStops?: Record<string, true>;
+ }
+ 
+ export interface DriveState {
+@@ -92,6 +97,12 @@ interface Runtime {
+   /** simulacro de sismo en curso */
+   quake: 'none' | 'shaking' | 'evacuar' | 'done';
+   officeReturn: { x: number; z: number; yaw: number } | null;
++  /** al salir de un interior compartido (centro comercial, aseguradora) se vuelve a esta escena */
++  exitTo: { scene: SceneId; x: number; z: number; yaw: number } | null;
++  /** Barranquilla: fin del aguacero simulado (ms de performance.now) */
++  baqRain: number;
++  /** caso de accidente laboral en la bodega portuaria */
++  arlStep: 'none' | 'aviso' | 'caso' | 'fin';
+   /** título grande de misión (inicio / superada) que se desvanece solo */
+   banner: { id: number; title: string; subtitle?: string; kind: 'start' | 'passed' | 'retry' | 'info' } | null;
+   /** objetivo actual mostrado como subtítulo temporal */
+@@ -127,6 +138,8 @@ interface Actions {
+   toast: (text: string, kind?: Toast['kind']) => void;
+   setNearby: (n: { id: string; label: string } | null) => void;
+   wipe: () => void;
++  /** marca una parada de la ruta de Barranquilla (XP e insignia al completarlas) */
++  visitStop: (id: string) => void;
+ }
+ 
+ export type GameState = Persisted & Runtime & Actions;
+@@ -167,6 +180,7 @@ const initialPersisted: Persisted = {
+   settings: DEFAULT_SETTINGS,
+   tutorialSeen: false,
+   drive: DEFAULT_DRIVE,
++  baqStops: {},
+ };
+ 
+ // localStorage puede fallar (modo privado, bloqueos): degradar a memoria.
+@@ -207,6 +221,9 @@ export const useGame = create<GameState>()(
+       claimSector: null,
+       quake: 'none',
+       officeReturn: null,
++      exitTo: null,
++      baqRain: 0,
++      arlStep: 'none',
+       banner: null,
+       objective: null,
+       help: null,
+@@ -239,6 +256,8 @@ export const useGame = create<GameState>()(
+           sector,
+           spawn: spawn ?? (sector ? sectorSpawn(sector) : defaultSpawn(scene)),
+           loading: { active: false, label: '', progress: 1 },
++          // en Bogotá los interiores compartidos vuelven a la ciudad de siempre
++          ...(scene === 'city' || scene === 'hq' || scene === 'metro' || scene === 'carretera' ? { exitTo: null } : {}),
+         });
+       },
+ 
+@@ -371,6 +390,22 @@ export const useGame = create<GameState>()(
+       setNearby: (nearby) => set({ nearby }),
+ 
+       wipe: () => set({ ...initialPersisted, screen: 'menu' }),
++
++      visitStop: (id) => {
++        const cur = get().baqStops ?? {};
++        if (cur[id]) return;
++        const baqStops = { ...cur, [id]: true as const };
++        let xp = get().xp + 10;
++        let badges = get().badges;
++        const total = BAQ_STOP_IDS.length;
++        const done = BAQ_STOP_IDS.filter((s) => baqStops[s]).length;
++        get().toast(`Ruta Barranquilla: ${done}/${total} paradas`, 'ok');
++        if (done === total && !badges.includes(BADGES.caribe)) {
++          badges = [...badges, BADGES.caribe]; xp += 100;
++          get().toast('Insignia obtenida: ' + BADGES.caribe, 'badge');
++        }
++        set({ baqStops, xp, badges });
++      },
+     }),
+     {
+       name: 'previva-save-v1',
+@@ -378,7 +413,7 @@ export const useGame = create<GameState>()(
+       storage: createJSONStorage(() => safeStorage),
+       partialize: (s) => ({
+         profile: s.profile, missions: s.missions, xp: s.xp, badges: s.badges, history: s.history,
+-        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive,
++        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops,
+       }),
+       merge: (persisted, current) => {
+         const p = (persisted ?? {}) as Partial<Persisted>;
+@@ -395,6 +430,8 @@ export function defaultSpawn(scene: SceneId) {
+   if (scene === 'metro') return { x: -1.5, z: -26, yaw: 0 };
+   if (scene === 'centrocomercial') return { x: 0, z: 15, yaw: Math.PI };
+   if (scene === 'carretera') return { x: 0, z: 0, yaw: 0 };
++  if (scene === 'barranquilla') return { x: -80, z: 60, yaw: -Math.PI / 2 };
++  if (scene === 'bodega') return { x: 0, z: 10, yaw: Math.PI };
+   return { x: 0, z: 0, yaw: Math.PI / 2 }; // el interior reubica en su entrada
+ }
+ 
+diff --git a/src/game/types.ts b/src/game/types.ts
+index fd02bc7..7fe3858 100644
+--- a/src/game/types.ts
++++ b/src/game/types.ts
+@@ -12,9 +12,9 @@ export type SectorId =
+   | 'clinica'
+   | 'comercio';
+ 
+-export type SceneId = 'city' | 'hq' | 'carretera' | 'aseguradora' | 'metro' | 'centrocomercial' | SectorId;
++export type SceneId = 'city' | 'hq' | 'carretera' | 'aseguradora' | 'metro' | 'centrocomercial' | 'barranquilla' | 'bodega' | SectorId;
+ /** escenarios propios (no son sectores de misión con carga diferida) */
+-export const SPECIAL_SCENES = ['city', 'hq', 'carretera', 'aseguradora', 'metro', 'centrocomercial'] as const;
++export const SPECIAL_SCENES = ['city', 'hq', 'carretera', 'aseguradora', 'metro', 'centrocomercial', 'barranquilla', 'bodega'] as const;
+ 
+ /** Jerarquía de controles (Decreto 1072 de 2015, art. 2.2.4.6.24). */
+ export type ControlLevel = 'eliminacion' | 'sustitucion' | 'ingenieria' | 'administrativo' | 'epp' | 'inadecuado';
+diff --git a/src/scene/Barranquilla.tsx b/src/scene/Barranquilla.tsx
+new file mode 100644
+index 0000000..d2cd76c
+--- /dev/null
++++ b/src/scene/Barranquilla.tsx
+@@ -0,0 +1,503 @@
++// Barranquilla: Gran Malecón sobre el río Magdalena, puerto con grúas y contenedores, Paseo Bolívar en el
++// centro histórico, mercado público con ventas informales, calle de arroyo, Ventana al Mundo, centro comercial
++// y oficinas de aseguradoras. Recreación simplificada con fines educativos; negocios y personas ficticios.
++import { useEffect, useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import * as THREE from 'three';
++import { GEO, Label } from './kit';
++import { MAT, Plant } from './furniture';
++import { pbr } from './textures';
++import { StaticBatch } from './batch';
++import { Lights, Npc, useInteractable, Marker, ClickGround, RouteMarker } from './common';
++import { OutdoorEnvironment } from './environment';
++import { Prop } from './props';
++import { Shop, shopDoor, shopRects, type ShopUnit, GlassTower, type TowerDef, BusStop } from './cityLife';
++import type { HumanLook } from './Human';
++import { Vehicle, type VehicleKind } from './vehicles';
++import {
++  B, C, Slab, River, Palm, CableBridge, QuayCrane, ContainerYard, CargoShip, VentanaAlMundo, Church, Monument, Kiosk,
++  MarketStall, MarketShed, TangledPole, LowBlock, Stroller, LaneCar, ArroyoWater, Rain, Debris, RiverLife, type Lane,
++} from './baqParts';
++import { setColliders, world } from '../game/world';
++import { useGame } from '../game/store';
++import { sfx } from '../game/audio';
++import { INSURER_BY_ID } from '../game/content/insurers';
++import type { Rect } from '../game/layout';
++import {
++  BAQ, BAQ_NPCS, BAQ_KIOSKS, BAQ_SHOPS, BAQ_INSURERS, BODEGA_DOOR, BAQ_MALL_DOOR, BAQ_ARRIVAL, type BaqNpc,
++} from '../game/content/barranquilla';
++
++// ---------------- personas: ropa fresca, colores vivos, sombreros ----------------
++export const BAQ_LOOKS: HumanLook[] = [
++  { body: 'm', outfit: 'casual', shirt: '#ffffff', pants: '#d7ccc8', hair: '#121212', skin: '#5c3b25', hairStyle: 'rapado', hat: 'vueltiao' },
++  { body: 'f', outfit: 'casual', shirt: '#ff4081', pants: '#ffffff', hairStyle: 'rizado', hair: '#121212', skin: '#6b4430' },
++  { body: 'm', outfit: 'casual', shirt: '#fdd835', pants: '#37474f', hair: '#121212', skin: '#8d5a3b', hairStyle: 'rizado' },
++  { body: 'f', outfit: 'casual', shirt: '#00bcd4', pants: '#1a237e', hairStyle: 'largo', hair: '#2b1d14', skin: '#a86f4c' },
++  { body: 'm', outfit: 'casual', shirt: '#f5f0e1', pants: '#5d4037', hair: '#9e9e9e', skin: '#c68e6a', beard: true, hat: 'vueltiao' },
++  { body: 'f', outfit: 'casual', shirt: '#ff9800', pants: '#263238', hairStyle: 'recogido', hair: '#121212', skin: '#4a2f1f' },
++  { body: 'm', outfit: 'casual', shirt: '#43a047', pants: '#212121', hair: '#121212', skin: '#4a2f1f', hairStyle: 'rapado', hat: 'gorra' },
++  { body: 'f', outfit: 'casual', shirt: '#ffffff', pants: '#0d47a1', hairStyle: 'rizado', hair: '#3b2a1f', skin: '#8d5a3b' },
++  { body: 'm', outfit: 'asesor', shirt: '#f5f5f5', jacket: '#f5f5f5', pants: '#424242', hair: '#121212', skin: '#a86f4c' },
++  { body: 'f', outfit: 'casual', shirt: '#e040fb', pants: '#ffeb3b', hairStyle: 'largo', hair: '#121212', skin: '#5c3b25' },
++  { body: 'm', outfit: 'casual', shirt: '#1e88e5', pants: '#e0e0e0', hair: '#2b1d14', skin: '#e0b08a' },
++  { body: 'f', outfit: 'casual', shirt: '#f44336', pants: '#212121', hairStyle: 'recogido', hair: '#2b1d14', skin: '#c68e6a', hat: 'vueltiao' },
++];
++
++const WALLS = ['#f6e7c1', '#cde7e4', '#f3c6a5', '#d5e8c8', '#f7d9e3', '#e6dcf3', '#fbe3a8', '#c9e2f2', '#f2d0b5', '#e2efd9'];
++
++function buildShops(): { units: ShopUnit[]; insurers: ShopUnit[] } {
++  const units: ShopUnit[] = [];
++  let k = 0;
++  const add = (x: number, z: number, yaw: number) => {
++    const lb = BAQ_SHOPS[k % BAQ_SHOPS.length];
++    units.push({ x, z, yaw, w: 6.6, shop: k, floors: 1 + (k % 3), wall: WALLS[k % WALLS.length], plaster: true, label: { name: lb.name, bg: lb.bg, awning: lb.awning } });
++    k++;
++  };
++  for (let x = -51; x <= 52; x += 6.8) {
++    if (Math.abs(x - 25) >= 8.5) add(x, -5.4, 0); // costado norte del Paseo Bolívar
++    if (x < -16.5 || x > 0.5) add(x, 35.4, Math.PI); // costado sur
++  }
++  for (let x = -54; x <= 14; x += 6.8) add(x, -28.6, Math.PI); // frente a la calle principal
++  for (const x of [79.6, 86.4]) add(x, -28.6, Math.PI);
++  const insurers: ShopUnit[] = BAQ_INSURERS.map((id, i) => ({ x: 38 + i * 6.8, z: -28.6, yaw: Math.PI, w: 6.6, shop: 100 + i, floors: 2, wall: '#f4f1ea', insurer: id }));
++  return { units, insurers };
++}
++
++const FILLERS: { x: number; z: number; w: number; d: number; h: number }[] = [
++  // manzanas interiores del centro
++  { x: -48, z: -17, w: 14, d: 14, h: 9 }, { x: -31, z: -17, w: 14, d: 14, h: 12 }, { x: -14, z: -17, w: 14, d: 14, h: 8 }, { x: 4, z: -17, w: 16, d: 14, h: 10 },
++  { x: 45, z: -17, w: 12, d: 14, h: 11 }, { x: 60, z: -17, w: 16, d: 14, h: 9 }, { x: 78, z: -17, w: 14, d: 14, h: 13 },
++  // barrio al sur-occidente
++  { x: -50, z: 50, w: 14, d: 12, h: 7 }, { x: -32, z: 50, w: 14, d: 12, h: 9 }, { x: -50, z: 70, w: 14, d: 14, h: 6 }, { x: -32, z: 70, w: 14, d: 14, h: 8 },
++  { x: -50, z: 92, w: 14, d: 14, h: 9 }, { x: -32, z: 92, w: 14, d: 14, h: 7 }, { x: -50, z: 112, w: 14, d: 10, h: 6 }, { x: -32, z: 112, w: 14, d: 10, h: 8 },
++  // oriente
++  { x: 86, z: 45, w: 14, d: 14, h: 10 }, { x: 104, z: 45, w: 14, d: 14, h: 14 }, { x: 122, z: 45, w: 14, d: 14, h: 9 },
++  { x: 86, z: 70, w: 14, d: 14, h: 8 }, { x: 122, z: 70, w: 14, d: 14, h: 12 }, { x: 86, z: 96, w: 14, d: 14, h: 9 }, { x: 104, z: 96, w: 14, d: 14, h: 7 }, { x: 122, z: 100, w: 14, d: 14, h: 10 },
++  // al norte de la calle principal, junto a la estación del bus
++  { x: -12, z: -64, w: 14, d: 14, h: 9 }, { x: 8, z: -64, w: 14, d: 14, h: 12 }, { x: -12, z: -90, w: 14, d: 18, h: 8 }, { x: 8, z: -92, w: 14, d: 18, h: 10 }, { x: -4, z: -116, w: 30, d: 12, h: 7 },
++];
++const TOWERS: TowerDef[] = [
++  { x: 100, z: -70, w: 14, d: 14, h: 58, seed: 1 }, { x: 124, z: -78, w: 12, d: 12, h: 72, seed: 2 }, { x: 102, z: -104, w: 14, d: 12, h: 46, seed: 3 },
++  { x: 126, z: -112, w: 12, d: 14, h: 64, seed: 0 }, { x: 108, z: 72, w: 12, d: 12, h: 40, seed: 2 },
++];
++// puestos informales del mercado (pasillos entre filas)
++const STALLS: { x: number; z: number; yaw: number; seed: number; umbrella?: boolean }[] = (() => {
++  const out: { x: number; z: number; yaw: number; seed: number; umbrella?: boolean }[] = [];
++  let k = 0;
++  for (let z = 50; z <= 114; z += 7) {
++    for (const x of [5, 15, 25]) { if ((x === 25 && z > 66 && z < 80) || (x === 15 && z > 102)) continue; out.push({ x, z, yaw: x === 15 ? Math.PI : 0, seed: k, umbrella: k % 3 === 0 }); k++; }
++  }
++  // bajo la galería techada
++  for (let x = 38; x <= 68; x += 6) for (const z of [66, 74, 88, 96]) { out.push({ x, z, yaw: z === 74 || z === 96 ? Math.PI : 0, seed: k }); k++; }
++  // en el andén del paseo (ventas estacionarias)
++  for (const x of [6, 14, 22]) { out.push({ x, z: 41.5, yaw: Math.PI, seed: k, umbrella: true }); k++; }
++  return out;
++})();
++const STALL_SPOTS = new Set(BAQ_NPCS.map((n) => `${n.x}|${n.z}`));
++
++const LANES: { lane: Lane; kinds: VehicleKind[] }[] = [
++  { lane: { a: [-63, -40], b: [-63, 121] }, kinds: ['sedan', 'taxi', 'suv', 'hatch'] },
++  { lane: { a: [-69, 121], b: [-69, -40] }, kinds: ['taxi', 'pickup', 'sedan'] },
++  { lane: { a: [-70, -37], b: [137, -37] }, kinds: ['bus', 'sedan', 'taxi', 'suv'] },
++  { lane: { a: [137, -43], b: [-70, -43] }, kinds: ['bus', 'taxi', 'hatch', 'pickup'] },
++  { lane: { a: [-57, 3.5], b: [59, 3.5] }, kinds: ['taxi', 'sedan'] },
++  { lane: { a: [59, 26.5], b: [-57, 26.5] }, kinds: ['taxi', 'hatch'] },
++  { lane: { a: [-6, 31], b: [-6, 121] }, kinds: ['pickup', 'taxi'] },
++  { lane: { a: [-10, 121], b: [-10, 31] }, kinds: ['taxi', 'sedan'] },
++];
++const CAR_COLORS = ['#fdd835', '#eceff1', '#c62828', '#1e3a5f', '#212121', '#90a4ae', '#2e7d32', '#ef6c00'];
++
++const ARROYO_WET: Rect[] = [
++  { x0: BAQ.arroyo.x0, x1: BAQ.arroyo.x1, z0: BAQ.arroyo.z0, z1: BAQ.arroyo.z1 },
++  { x0: -12, x1: 32, z0: BAQ.calle30.z0, z1: BAQ.calle30.z1 },
++];
++
++export default function Barranquilla() {
++  const quality = useGame((s) => s.settings.quality);
++  const occ = useRef<THREE.Group>(null!);
++  const { units, insurers } = useMemo(buildShops, []);
++  const palms = useMemo(() => {
++    const out: [number, number][] = [];
++    for (let z = -36; z <= 120; z += 12) { out.push([-95, z]); out.push([-79.5, z + 6]); }
++    for (let x = -52; x <= 56; x += 10) { out.push([x, 9.5]); out.push([x + 5, 20.5]); }
++    for (let a = 0; a < 10; a++) out.push([BAQ.ventana.x + Math.cos(a * 0.63) * 22, BAQ.ventana.z + Math.sin(a * 0.63) * 17]);
++    return out.filter(([x, z]) => !(Math.abs(x) < 6 && Math.abs(z - 15) < 6));
++  }, []);
++  world.vehicles = [];
++  world.groundY = () => 0;
++
++  const baseCols = useMemo(() => {
++    const cols: Rect[] = [];
++    const box = (x: number, z: number, w: number, d: number) => cols.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
++    shopRects(units).forEach((r) => cols.push(r));
++    shopRects(insurers).forEach((r) => cols.push(r));
++    FILLERS.forEach((f) => box(f.x, f.z, f.w, f.d));
++    TOWERS.forEach((t) => box(t.x, t.z, t.w + 0.6, t.d + 0.6));
++    palms.forEach(([x, z]) => box(x, z, 0.7, 0.7));
++    BAQ_KIOSKS.forEach((_, i) => box(-88, KIOSK_Z[i], 3.6, 5.2));
++    box(0, 15, 9, 9); // monumento
++    STALLS.forEach((s) => box(s.x, s.z, 3.2, 1.8));
++    const m = BAQ.mall; box(m.x, m.z, m.w, m.d);
++    const c = BAQ.church; cols.push({ x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1 });
++    // Ventana al Mundo (dos columnas)
++    for (const s of [-1, 1]) box(BAQ.ventana.x + Math.cos(0.5) * s * 8.75, BAQ.ventana.z - Math.sin(0.5) * s * 8.75, 5.5, 5.5);
++    // puerto: cerramiento con portería, patio de contenedores, grúas y bodega
++    const P = BAQ.port;
++    cols.push({ x0: P.x0, x1: P.gateX - 4, z0: P.z1 - 0.3, z1: P.z1 + 0.3 }, { x0: P.gateX + 4, x1: P.x1, z0: P.z1 - 0.3, z1: P.z1 + 0.3 });
++    cols.push({ x0: P.x1 - 0.3, x1: P.x1 + 0.3, z0: P.z0, z1: P.z1 });
++    cols.push({ x0: -87, x1: -57.5, z0: -124, z1: -58 });
++    for (const cz of [-108, -76]) for (const dx of [-3, 5]) for (const dz of [-5, 5]) box(-92 + dx, cz + dz, 1.4, 1.4);
++    const W = BAQ.bodega; cols.push({ x0: W.x0, x1: W.x1, z0: W.z0, z1: W.z1 });
++    box(-50.5, -60, 3, 3); // caseta de vigilancia
++    box(-34, -70, 3, 9); box(-29, -70, 3, 9); // tractocamiones
++    // mercado: postes de la galería y poste de cables
++    box(22, 72, 0.6, 0.6);
++    box(-90, -34, 8, 1.2); // letrero del malecón
++    box(10, -50.5, 22, 2.2); // estación del bus
++    return cols;
++  }, [units, insurers, palms]);
++
++  useEffect(() => {
++    setColliders(baseCols);
++    world.bounds = { ...BAQ.bounds };
++    world.occluders = occ.current ? [occ.current] : [];
++    useGame.getState().showHelp('¡Bienvenido a Barranquilla! Recorre el malecón, el puerto, el Paseo Bolívar y el mercado. Abre el mapa (M) para ver la Ruta Barranquilla.');
++    return () => { setColliders([]); world.occluders = []; world.vehicles = []; useGame.setState({ baqRain: 0 }); };
++  }, [baseCols]);
++
++  const nWalk = quality === 'baja' ? 8 : quality === 'media' ? 16 : 26;
++  const nCars = quality === 'baja' ? 1 : quality === 'media' ? 2 : 3;
++  const asphalt = pbr('asphalt', [4, 40]);
++  const pavers = pbr('pavers', [10, 40], { tint: '#efe4cf' });
++  const sidewalk = pbr('concrete', [20, 20], { tint: '#d9d2c3' });
++
++  return (
++    <>
++      <StaticBatch>
++        <OutdoorEnvironment />
++        <Lights />
++        {/* suelo general y andenes */}
++        <Slab x0={BAQ.riverEdge} x1={170} z0={-160} z1={160} y={0} m={pbr('grass', [60, 60], { tint: '#b7b77a' })} />
++        <Slab x0={-60} x1={140} z0={-127} z1={122} y={0.01} m={sidewalk} />
++        {/* malecón: adoquín, ciclorruta y baranda */}
++        <Slab x0={BAQ.malecon.x0} x1={BAQ.malecon.x1} z0={BAQ.malecon.z0} z1={BAQ.malecon.z1} y={0.025} m={pavers} />
++        <Slab x0={-77.5} x1={-74.5} z0={BAQ.malecon.z0} z1={BAQ.malecon.z1} y={0.032} m={MAT.std('#b23a2e', 0.8)} />
++        {Array.from({ length: 40 }, (_, i) => <B key={i} p={[-76, 0.04, BAQ.malecon.z0 + 2 + i * 4.1]} s={[0.12, 0.02, 1.6]} m={MAT.std('#fafafa', 0.6)} shadow={false} />)}
++        {[0.35, 0.7, 1.08].map((y) => <B key={y} p={[-99.6, y, 40]} s={[0.07, y > 1 ? 0.09 : 0.04, 164]} m={MAT.chrome()} />)}
++        {Array.from({ length: 42 }, (_, i) => <B key={'post' + i} p={[-99.6, 0.55, -41 + i * 4]} s={[0.12, 1.1, 0.12]} m={MAT.chrome()} />)}
++        {/* bancas y luminarias del malecón */}
++        {Array.from({ length: 13 }, (_, i) => (
++          <group key={'bench' + i}>
++            <group position={[-97.6, 0, -30 + i * 12]} rotation={[0, Math.PI / 2, 0]}><Prop def={{ type: 'bench', x: 0, z: 0 }} /></group>
++            <C p={[-90.5, 2.6, -24 + i * 12]} s={[0.14, 5.2, 0.14]} m={MAT.blackMetal()} />
++            <B p={[-90.5, 5.2, -24 + i * 12]} s={[0.9, 0.18, 0.4]} m={MAT.emissive('#fff6e0', 0.3)} />
++          </group>
++        ))}
++        <B p={[-90, 1.8, -34]} s={[8, 3.6, 0.6]} m={MAT.std('#00897b', 0.5)} />
++        <Label text="GRAN MALECÓN" p={[-90, 2.2, -33.65]} w={7.4} h={1.3} bg="#00897b" fg="#ffffff" />
++        <Label text="Río Magdalena" p={[-90, 0.85, -33.65]} w={4} h={0.5} bg="#00897b" fg="#fff59d" />
++
++        {/* vías */}
++        <Slab x0={BAQ.avenida.x0} x1={BAQ.avenida.x1} z0={BAQ.calle30.z0} z1={122} y={0.03} m={asphalt} />
++        <Slab x0={-72} x1={138} z0={BAQ.calle30.z0} z1={BAQ.calle30.z1} y={0.031} m={asphalt} />
++        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.z0} z1={BAQ.paseo.median0} y={0.03} m={asphalt} />
++        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.median1} z1={BAQ.paseo.z1} y={0.03} m={asphalt} />
++        <Slab x0={-60} x1={BAQ.paseo.x0} z0={0} z1={30} y={0.03} m={asphalt} />
++        <Slab x0={BAQ.carrera.x0} x1={BAQ.carrera.x1} z0={30} z1={122} y={0.03} m={asphalt} />
++        <Slab x0={BAQ.arroyo.x0} x1={BAQ.arroyo.x1} z0={BAQ.arroyo.z0 - 1} z1={BAQ.arroyo.z1 + 1} y={0.03} m={asphalt} />
++        {/* línea central */}
++        <Slab x0={-66.1} x1={-65.9} z0={-34} z1={122} y={0.04} m={MAT.std('#fdd835', 0.6)} />
++        <Slab x0={-60} x1={138} z0={-40.1} z1={-39.9} y={0.04} m={MAT.std('#fdd835', 0.6)} />
++        {/* Paseo Bolívar: separador peatonal */}
++        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.median0} z1={BAQ.paseo.median1} y={0.05} m={pavers} />
++        {Array.from({ length: 10 }, (_, i) => <group key={'pb' + i} position={[-45 + i * 10, 0, 15]} rotation={[0, i % 2 ? 0 : Math.PI, 0]}>{Math.abs(-45 + i * 10) > 6 && <Prop def={{ type: 'bench', x: 0, z: 0 }} />}</group>)}
++        <Monument x={0} z={15} />
++        <Church {...BAQ.church} />
++        <Slab x0={60} x1={64} z0={0} z1={30} y={0.05} m={pavers} />
++        {/* calle de arroyo: señales y rejilla */}
++        {[-30, -18, -6].map((z) => (
++          <group key={z} position={[BAQ.arroyo.x1 + 1.6, 0, z]}>
++            <C p={[0, 1.3, 0]} s={[0.08, 2.6, 0.08]} m={MAT.std('#9aa0a6', 0.4, 0.6)} />
++            {[-1, 1].map((sd) => (
++              <group key={sd} rotation={[0, sd * Math.PI / 2, 0]}>
++                <Label text="⚠ ZONA DE ARROYO" p={[0, 2.5, 0.03]} w={1.6} h={0.5} bg="#fdd835" fg="#212121" />
++                <Label text="No cruce con lluvia" p={[0, 2.05, 0.03]} w={1.6} h={0.32} bg="#c62828" fg="#ffffff" />
++              </group>
++            ))}
++          </group>
++        ))}
++        <B p={[25, 0.04, -33.5]} s={[10, 0.03, 0.8]} m={MAT.std('#37474f', 0.4, 0.6)} />
++        {/* plaza de la Ventana al Mundo */}
++        <VentanaAlMundo x={BAQ.ventana.x} z={BAQ.ventana.z} />
++
++        <group ref={occ}>
++          {units.map((u, i) => <Shop key={i} u={u} />)}
++          {insurers.map((u, i) => <Shop key={'i' + i} u={u} />)}
++          {FILLERS.map((f, i) => <LowBlock key={i} {...f} color={WALLS[(i * 3) % WALLS.length]} seed={i} />)}
++          {TOWERS.map((t, i) => <GlassTower key={i} t={t} />)}
++          <BaqMall />
++          <Port />
++        </group>
++
++        {/* malecón: kioscos */}
++        {BAQ_KIOSKS.map((k, i) => <Kiosk key={k.name} x={-88} z={KIOSK_Z[i]} name={k.name} bg={k.bg} yaw={Math.PI / 2} />)}
++        {/* mercado */}
++        <MarketShed {...BAQ.shed} />
++        {STALLS.filter((s) => !STALL_SPOTS.has(`${s.x}|${s.z}`)).map((s, i) => <MarketStall key={i} {...s} />)}
++        <TangledPole x={22} z={72} targets={[[25, 66], [15, 71], [25, 80], [15, 78], [30, 74]]} />
++        <BusStop x={-56} z={-48} yaw={0} />
++        <BrtStation />
++        {palms.map(([x, z], i) => <Palm key={i} x={x} z={z} seed={i} h={8 + (i % 4)} />)}
++        {[[-58, 33], [58, -2], [-58, -2], [58, 33]].map(([x, z], i) => <Plant key={i} p={[x, 0, z]} size={1.3} pot="#8d6e63" />)}
++        <River edge={BAQ.riverEdge} />
++        <CableBridge z={-300} x0={-560} x1={-40} />
++      </StaticBatch>
++
++      {/* elementos dinámicos */}
++      <CargoShip x={-114} z={-92} len={64} />
++      <RiverLife edge={BAQ.riverEdge} />
++      <ContainerYard x0={-86} x1={-58} z0={-124} z1={-58} />
++      {BAQ_NPCS.map((n) => <BaqPerson key={n.id} n={n} />)}
++      <Workers />
++      <Doors insurers={insurers} />
++      <TravelPoint />
++      {LANES.flatMap((l, li) => Array.from({ length: l.lane.a[1] === -37 || l.lane.a[1] === -43 ? nCars + 1 : nCars }, (_, k) => {
++        const idx = li * 6 + k;
++        const len = Math.hypot(l.lane.b[0] - l.lane.a[0], l.lane.b[1] - l.lane.a[1]);
++        const kind = l.kinds[k % l.kinds.length];
++        return <LaneCar key={idx} idx={idx} lane={l.lane} kind={kind} color={kind === 'bus' ? '#c62828' : kind === 'taxi' ? '#fdd835' : CAR_COLORS[(idx * 3) % CAR_COLORS.length]} t0={(len / (nCars + 1)) * k + li * 7} speed={kind === 'bus' ? 7 : 8 + (idx % 3)} />;
++      }))}
++      <Walkers n={nWalk} />
++      <ArroyoWater rects={[{ ...BAQ.arroyo, z0: BAQ.arroyo.z0 - 1, dir: 'z' }, { x0: -12, x1: 32, z0: BAQ.calle30.z0, z1: BAQ.calle30.z1, dir: 'x' }]} />
++      <Debris path={[[25, 0], [25, -40], [-10, -40]]} />
++      <Rain />
++      <RainController base={baseCols} />
++      <ClickGround w={260} d={260} cx={20} cz={0} onPick={(x, z) => (world.route = [[x, z]])} />
++      <RouteMarker />
++    </>
++  );
++}
++
++const KIOSK_Z = [-25, 5, 45, 65, 110];
++
++/** Centro comercial Brisas del Caribe (exterior). */
++function BaqMall() {
++  const { x, z, w, d } = BAQ.mall;
++  const h = 15;
++  const glass = MAT.glass('#86c5d8', 0.55);
++  return (
++    <group position={[x, 0, z]}>
++      <B p={[0, h / 2, 0]} s={[w, h, d]} m={pbr('concrete', [w / 4, h / 4], { tint: '#f1ece2' })} />
++      <B p={[0, 7.5, d / 2 + 0.05]} s={[w - 8, 12, 0.1]} m={glass} shadow={false} />
++      <B p={[0, 7, d / 2 - 1.2]} s={[w - 10, 11, 0.2]} m={MAT.emissive('#fff1d6', 0.35)} shadow={false} />
++      {Array.from({ length: 15 }, (_, i) => <B key={i} p={[-(w - 8) / 2 + i * 3.14, 7.5, d / 2 + 0.12]} s={[0.14, 12, 0.16]} m={MAT.blackMetal()} />)}
++      {/* velas tensadas tipo brisa marina */}
++      {[-14, 0, 14].map((sx, i) => <mesh key={sx} geometry={GEO.cone} material={MAT.std(i === 1 ? '#00acc1' : '#ffffff', 0.6)} position={[sx, h + 3, d / 2 - 3]} rotation={[0, 0, Math.PI]} scale={[10, 4, 6]} castShadow />)}
++      <B p={[0, 4.2, d / 2 + 3]} s={[16, 0.35, 6]} m={MAT.std('#f4f4f2', 0.5)} />
++      {[-7, 7].map((sx) => <C key={sx} p={[sx, 2.1, d / 2 + 5.6]} s={[0.3, 4.2, 0.3]} m={MAT.std('#2a2d31', 0.4, 0.6)} />)}
++      <B p={[0, h + 0.3, 0]} s={[w + 0.4, 0.6, d + 0.4]} m={MAT.std('#d7d2c8', 0.8)} />
++      <B p={[0, h - 1.6, d / 2 + 0.4]} s={[28, 2.4, 0.4]} m={MAT.std('#00838f', 0.4)} />
++      <Label text="CENTRO COMERCIAL BRISAS DEL CARIBE" p={[0, h - 1.6, d / 2 + 0.65]} w={27} h={1.9} bg="#00838f" fg="#ffffff" />
++      {/* parqueadero */}
++      {Array.from({ length: 10 }, (_, i) => <group key={'car' + i} position={[-22 + i * 4.8, 0, d / 2 + 13 + (i % 2) * 0.3]} rotation={[0, i % 3 ? 0 : Math.PI, 0]}><Vehicle kind={(['sedan', 'suv', 'taxi', 'hatch', 'pickup'] as VehicleKind[])[i % 5]} color={CAR_COLORS[i % CAR_COLORS.length]} /></group>)}
++    </group>
++  );
++}
++
++/** Puerto: muelle, grúas, cerramiento, portería y bodega de Terminal Caribe Logística. */
++function Port() {
++  const P = BAQ.port, W = BAQ.bodega;
++  const fence = MAT.std('#90a4ae', 0.5, 0.5);
++  const bw = W.x1 - W.x0, bd = W.z1 - W.z0, bx = (W.x0 + W.x1) / 2, bz = (W.z0 + W.z1) / 2;
++  return (
++    <group>
++      <Slab x0={P.x0} x1={P.x1} z0={P.z0} z1={P.z1} y={0.035} m={pbr('concrete', [30, 30], { tint: '#b9b4a9' })} />
++      <Slab x0={P.x0} x1={-90} z0={P.z0} z1={P.z1} y={0.04} m={pbr('concrete', [4, 30], { tint: '#a39c8e' })} />
++      {/* rieles de las grúas y defensas del muelle */}
++      {[-97, -89].map((x) => <B key={x} p={[x, 0.08, (P.z0 + P.z1) / 2]} s={[0.25, 0.1, P.z1 - P.z0]} m={MAT.blackMetal()} />)}
++      {Array.from({ length: 9 }, (_, i) => <B key={i} p={[-99.3, 0.2, P.z0 + 6 + i * 8]} s={[0.5, 0.9, 1.6]} m={MAT.std('#212121', 0.9)} />)}
++      <QuayCrane x={-92} z={-108} />
++      <QuayCrane x={-92} z={-76} color="#f9a825" />
++      {/* sendero peatonal amarillo desde la portería hasta la bodega */}
++      <Slab x0={P.gateX - 1.2} x1={P.gateX + 1.2} z0={W.z1 + 0.4} z1={P.z1} y={0.045} m={MAT.std('#fbc02d', 0.7)} />
++      {Array.from({ length: 12 }, (_, i) => <B key={'pz' + i} p={[P.gateX, 0.055, P.z1 - 2 - i * 3]} s={[1.6, 0.01, 0.4]} m={MAT.std('#ffffff', 0.6)} shadow={false} />)}
++      {/* cerramiento */}
++      {[[P.x0, P.gateX - 4], [P.gateX + 4, P.x1]].map(([a, b], i) => (
++        <group key={i}>
++          <B p={[(a + b) / 2, 1.2, P.z1]} s={[b - a, 2.4, 0.06]} m={MAT.std('#b0bec5', 0.5, 0.4)} shadow={false} />
++          {Array.from({ length: Math.floor((b - a) / 4) + 1 }, (_, k) => <B key={k} p={[a + k * 4, 1.3, P.z1]} s={[0.12, 2.6, 0.12]} m={fence} />)}
++        </group>
++      ))}
++      <B p={[P.x1, 1.2, (P.z0 + P.z1) / 2]} s={[0.06, 2.4, P.z1 - P.z0]} m={MAT.std('#b0bec5', 0.5, 0.4)} shadow={false} />
++      <group position={[P.gateX - 3.4, 0, P.z1 + 0.4]}><Prop def={{ type: 'barrierGate', x: 0, z: 0 }} /></group>
++      <group position={[-50.5, 0, -60]}><Prop def={{ type: 'guardHouse', x: 0, z: 0 }} /></group>
++      <B p={[P.gateX, 3.6, P.z1]} s={[9, 0.6, 0.5]} m={MAT.std('#1e3a5f', 0.5)} />
++      <Label text="ZONA PORTUARIA · USO OBLIGATORIO DE CASCO Y CHALECO" p={[P.gateX, 3.6, P.z1 + 0.3]} w={8.6} h={0.5} bg="#1e3a5f" fg="#ffffff" both />
++      {/* bodega de Terminal Caribe Logística */}
++      <group position={[bx, 0, bz]}>
++        <B p={[0, 6, 0]} s={[bw, 12, bd]} m={pbr('metal', [bw / 3, 4], { tint: '#cfd8dc' })} />
++        <mesh geometry={GEO.cyl} material={MAT.std('#90a4ae', 0.4, 0.6)} position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[bw, bd, 4]} />
++        <B p={[0, 9.6, bd / 2 + 0.1]} s={[bw - 2, 2, 0.2]} m={MAT.std('#0b5394', 0.5)} />
++        <Label text="TERMINAL CARIBE LOGÍSTICA S.A.S." p={[0, 9.6, bd / 2 + 0.22]} w={bw - 3} h={1.5} bg="#0b5394" fg="#ffffff" />
++        <B p={[BODEGA_DOOR.x - bx, 1.6, bd / 2 + 0.06]} s={[2.6, 3.2, 0.1]} m={MAT.std('#37474f', 0.5, 0.4)} />
++        <B p={[6, 2.6, bd / 2 + 0.06]} s={[6, 5.2, 0.12]} m={MAT.std('#78909c', 0.5, 0.4)} />
++        {Array.from({ length: 8 }, (_, i) => <B key={i} p={[6, 0.4 + i * 0.65, bd / 2 + 0.13]} s={[6, 0.05, 0.02]} m={MAT.std('#546e7a', 0.5)} shadow={false} />)}
++        <Label text="SEGURIDAD Y SALUD EN EL TRABAJO · 312 DÍAS SIN ACCIDENTES" p={[-5.4, 4.2, bd / 2 + 0.12]} w={6} h={0.55} bg="#2e7d32" fg="#ffffff" />
++      </group>
++      {/* tractocamiones con contenedor */}
++      {[-34, -29].map((x, i) => (
++        <group key={x} position={[x, 0, -70]}>
++          <Prop def={{ type: 'truck', x: 0, z: 0, color: i ? '#c62828' : '#1565c0' }} />
++        </group>
++      ))}
++      {Array.from({ length: 6 }, (_, i) => <group key={'cone' + i} position={[P.gateX + 2, 0, -56 - i * 5]}><Prop def={{ type: 'cone', x: 0, z: 0 }} /></group>)}
++    </group>
++  );
++}
++
++function BrtStation() {
++  return (
++    <group position={[10, 0, -50.5]}>
++      <B p={[0, 0.45, 0]} s={[22, 0.9, 2.2]} m={pbr('concrete', [6, 1], { tint: '#cfd8dc' })} />
++      <B p={[0, 3.6, 0]} s={[22.4, 0.2, 3]} m={MAT.std('#c62828', 0.5)} />
++      {[-10, -5, 0, 5, 10].map((x) => <C key={x} p={[x, 2.2, -0.9]} s={[0.16, 2.8, 0.16]} m={MAT.blackMetal()} />)}
++      <B p={[0, 2.2, 1.06]} s={[21.6, 2.2, 0.05]} m={MAT.glass('#bcd9e2', 0.3)} shadow={false} />
++      <Label text="ESTACIÓN · BUS ARTICULADO" p={[0, 3.6, 1.52]} w={8} h={0.45} bg="#c62828" fg="#ffffff" />
++    </group>
++  );
++}
++
++// ---------------- personajes con diálogo ----------------
++function BaqPerson({ n }: { n: BaqNpc }) {
++  const say = useGame((s) => s.say);
++  const done = useGame((s) => !!(n.stop && s.baqStops?.[n.stop]));
++  const talk = () => {
++    const st = useGame.getState();
++    if (n.id === 'baq-defensa') {
++      say({ speaker: n.name, role: n.role, lines: n.lines, choices: [
++        { text: 'Simular un aguacero fuerte', action: () => {
++          useGame.setState({ dialog: null, baqRain: performance.now() + 32000 });
++          st.visitStop('arroyo');
++          st.toast('⛈ Aguacero: la calle se convierte en arroyo. No cruces.', 'warn');
++          sfx('error');
++        } },
++        { text: 'Ahora no, gracias', action: () => useGame.setState({ dialog: null }) },
++      ] });
++      return;
++    }
++    say({ speaker: n.name, role: n.role, lines: n.lines, onDone: () => { if (n.stop) useGame.getState().visitStop(n.stop); } });
++  };
++  return (
++    <>
++      {n.stand && <group position={[n.x + Math.sin(n.face) * 1.3, 0, n.z + Math.cos(n.face) * 1.3]} rotation={[0, n.face + Math.PI, 0]}><Prop def={{ type: n.stand, x: 0, z: 0 }} /></group>}
++      <Npc id={'npc-' + n.id} x={n.x} z={n.z} face={n.face} name={n.name} role={n.role} shirt={n.look.shirt} look={n.look} idleAction={n.stand ? 'work' : 'none'} onTalk={talk}
++        marker={n.stop ? (done ? { symbol: '✓', color: '#2e7d32' } : { symbol: '!', color: '#f2b705' }) : null} />
++    </>
++  );
++}
++
++/** Trabajadores portuarios y estibadores (ambientales). */
++function Workers() {
++  const looks: HumanLook[] = [
++    { body: 'm', outfit: 'trabajo', shirt: '#ff6f00', pants: '#263238', vest: true, helmet: true, skin: '#5c3b25', hair: '#121212' },
++    { body: 'm', outfit: 'trabajo', shirt: '#1565c0', pants: '#263238', vest: true, helmet: true, skin: '#8d5a3b', hair: '#121212' },
++    { body: 'f', outfit: 'trabajo', shirt: '#fdd835', pants: '#263238', vest: true, helmet: true, skin: '#6b4430', hair: '#121212', hairStyle: 'recogido' },
++  ];
++  return (
++    <>
++      <Stroller a={[-55, -60]} b={[-55, -84]} look={looks[0]} speed={0.9} t0={3} />
++      <Stroller a={[-88, -64]} b={[-88, -120]} look={looks[1]} speed={0.8} t0={9} />
++      <Stroller a={[-46, -84]} b={[-30, -84]} look={looks[2]} speed={0.7} t0={1} />
++    </>
++  );
++}
++
++function Walkers({ n }: { n: number }) {
++  const routes = useMemo(() => {
++    const r: { a: [number, number]; b: [number, number] }[] = [];
++    const lanesM = [-93, -86, -82];
++    for (let i = 0; i < n; i++) {
++      const g = i % 4;
++      if (g === 0 || g === 1) { const x = lanesM[i % 3]; r.push({ a: [x, -38 + (i * 13) % 30], b: [x, 118 - (i * 7) % 30] }); }
++      else if (g === 2) { const z = i % 2 ? 11.5 : 18.5; r.push({ a: [-55, z], b: [56, z] }); }
++      else { const x = [10, 20, 31][i % 3]; r.push({ a: [x, 46], b: [x, 116] }); }
++    }
++    return r;
++  }, [n]);
++  return <>{routes.map((r, i) => <Stroller key={i} a={r.a} b={r.b} look={BAQ_LOOKS[i % BAQ_LOOKS.length]} speed={0.8 + (i % 4) * 0.12} t0={i * 9.7} />)}</>;
++}
++
++// ---------------- puertas ----------------
++function Doors({ insurers }: { insurers: ShopUnit[] }) {
++  const goScene = useGame((s) => s.goScene);
++  useInteractable({
++    id: 'door-bodega', x: BODEGA_DOOR.x, z: BODEGA_DOOR.z, r: 2.6, label: 'Entrar a la bodega de Terminal Caribe Logística', kind: 'door', mapColor: '#0b5394',
++    action: () => { sfx('door'); void goScene('bodega'); },
++  }, []);
++  useInteractable({
++    id: 'door-baq-mall', x: BAQ_MALL_DOOR.x, z: BAQ_MALL_DOOR.z, r: 3, label: 'Entrar al C.C. Brisas del Caribe', kind: 'door', mapColor: '#00838f',
++    action: () => { sfx('door'); useGame.setState({ exitTo: { scene: 'barranquilla', x: BAQ_MALL_DOOR.x, z: BAQ_MALL_DOOR.z + 2.2, yaw: 0 } }); useGame.getState().visitStop('centrocomercial'); void goScene('centrocomercial'); },
++  }, []);
++  return (
++    <>
++      <Marker x={BODEGA_DOOR.x} z={BODEGA_DOOR.z} y={4} symbol="►" color="#0b5394" range={18} />
++      <Marker x={BAQ_MALL_DOOR.x} z={BAQ_MALL_DOOR.z} y={5} symbol="►" color="#00838f" range={22} />
++      {insurers.map((u) => <InsurerDoor key={u.insurer} u={u} />)}
++    </>
++  );
++}
++function InsurerDoor({ u }: { u: ShopUnit }) {
++  const goScene = useGame((s) => s.goScene);
++  const ins = INSURER_BY_ID[u.insurer!];
++  const door = shopDoor(u);
++  useInteractable({
++    id: 'door-baq-ins-' + ins.id, x: door.x, z: door.z, r: 2.4, label: `Entrar a ${ins.name}`, kind: 'door', mapColor: ins.color,
++    action: () => {
++      sfx('door');
++      useGame.setState({ insurerId: ins.id, exitTo: { scene: 'barranquilla', x: door.x + Math.sin(u.yaw) * 1.2, z: door.z + Math.cos(u.yaw) * 1.2, yaw: u.yaw } });
++      useGame.getState().visitStop('aseguradora');
++      void goScene('aseguradora');
++    },
++  }, []);
++  return null;
++}
++
++/** Punto de transporte al aeropuerto (viaje entre ciudades). */
++function TravelPoint() {
++  const openPanel = useGame((s) => s.openPanel);
++  const x = BAQ_ARRIVAL.x + 5, z = BAQ_ARRIVAL.z + 6;
++  useInteractable({ id: 'baq-viaje', x, z, r: 2.6, label: 'Punto de viajes (aeropuerto)', kind: 'station', mapColor: '#1e88e5', action: () => openPanel('viaje') }, []);
++  return (
++    <group position={[x, 0, z]}>
++      <B p={[0, 1.3, 0]} s={[0.9, 2.6, 0.3]} m={MAT.std('#1e88e5', 0.5)} />
++      <Label text="✈ VIAJES" p={[0, 2.2, 0.17]} w={0.8} h={0.3} bg="#1e88e5" fg="#ffffff" />
++      <Label text="Aeropuerto" p={[0, 1.8, 0.17]} w={0.8} h={0.22} bg="#1e88e5" fg="#e3f2fd" />
++      <Marker x={0} z={0} y={3.2} symbol="✈" color="#1e88e5" range={20} />
++    </group>
++  );
++}
++
++/** Con el aguacero, el arroyo bloquea el paso (y saca al jugador si quedó dentro). */
++function RainController({ base }: { base: Rect[] }) {
++  const wet = useRef(false);
++  const warnT = useRef(0);
++  useFrame((_, dt) => {
++    const on = useGame.getState().baqRain > performance.now();
++    if (on !== wet.current) {
++      wet.current = on;
++      setColliders(on ? [...base, ...ARROYO_WET] : base);
++      if (on) {
++        const p = world.player;
++        if (ARROYO_WET.some((r) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1)) { p.x = 33.5; p.z = -14; }
++      } else useGame.getState().toast('Escampó: el arroyo bajó. Ya se puede cruzar con precaución.', 'ok');
++    }
++    if (on) {
++      warnT.current -= dt;
++      const p = world.player;
++      const near = ARROYO_WET.some((r) => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5);
++      if (near && warnT.current <= 0) { warnT.current = 6; useGame.getState().toast('¡No cruces! El arroyo puede arrastrar personas y carros.', 'warn'); }
++    }
++  });
++  return null;
++}
++
+diff --git a/src/scene/Bodega.tsx b/src/scene/Bodega.tsx
+new file mode 100644
+index 0000000..6b55b6a
+--- /dev/null
++++ b/src/scene/Bodega.tsx
+@@ -0,0 +1,229 @@
++// Bodega de Terminal Caribe Logística S.A.S. (empresa ficticia del puerto de Barranquilla): estanterías,
++// montacargas con su carril, sendero peatonal, muelle de cargue, trabajo en alturas, zona de hidratación,
++// oficina de SST y botiquín. Aquí ocurre el caso de accidente de trabajo y la gestión con la ARL.
++import { useEffect, useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import * as THREE from 'three';
++import { GEO, Label } from './kit';
++import { StaticBatch } from './batch';
++import { MAT, Desk, OfficeChair, GlassWall } from './furniture';
++import { pbr } from './textures';
++import { Lights, Npc, useInteractable, Marker, ClickGround, RouteMarker } from './common';
++import { IndoorEnvironment } from './environment';
++import { Prop } from './props';
++import { Human, type HumanHandle, type HumanLook } from './Human';
++import { B, C } from './baqParts';
++import { setColliders, world } from '../game/world';
++import { useGame } from '../game/store';
++import { sfx } from '../game/audio';
++import { BODEGA_DOOR } from '../game/content/barranquilla';
++import type { Rect } from '../game/layout';
++
++const W = 40, D = 28, H = 9;
++const RAMON = { x: 5, z: -7.5 };
++
++const LOOK: Record<string, HumanLook> = {
++  ingrid: { body: 'f', outfit: 'asesor', shirt: '#ffffff', jacket: '#0b5394', pants: '#263238', hairStyle: 'largo', hair: '#121212', skin: '#8d5a3b', badge: true },
++  wilfrido: { body: 'm', outfit: 'trabajo', shirt: '#c62828', pants: '#263238', vest: true, hair: '#121212', skin: '#5c3b25', hairStyle: 'rapado', badge: true },
++  eder: { body: 'm', outfit: 'trabajo', shirt: '#ff6f00', pants: '#263238', vest: true, helmet: true, skin: '#6b4430', hair: '#121212' },
++  luis: { body: 'm', outfit: 'trabajo', shirt: '#1565c0', pants: '#263238', vest: true, helmet: true, skin: '#4a2f1f', hair: '#121212' },
++  yuranis: { body: 'f', outfit: 'trabajo', shirt: '#fdd835', pants: '#263238', vest: true, helmet: true, skin: '#8d5a3b', hair: '#121212', hairStyle: 'recogido' },
++  ramon: { body: 'm', outfit: 'trabajo', shirt: '#43a047', pants: '#263238', vest: true, helmet: true, skin: '#6b4430', hair: '#121212', beard: true },
++};
++
++export default function Bodega() {
++  const quality = useGame((s) => s.settings.quality);
++  const goScene = useGame((s) => s.goScene);
++  const say = useGame((s) => s.say);
++  const arlStep = useGame((s) => s.arlStep);
++  const walls = useRef<THREE.Group>(null!);
++
++  const cols = useMemo<Rect[]>(() => [
++    { x0: -W / 2 - 0.4, x1: W / 2 + 0.4, z0: -D / 2 - 0.4, z1: -D / 2 },
++    { x0: -W / 2 - 0.4, x1: -W / 2, z0: -D / 2, z1: D / 2 }, { x0: W / 2, x1: W / 2 + 0.4, z0: -D / 2, z1: D / 2 },
++    { x0: -W / 2, x1: -1.6, z0: D / 2, z1: D / 2 + 0.4 }, { x0: 1.6, x1: W / 2, z0: D / 2, z1: D / 2 + 0.4 },
++    // estanterías
++    { x0: -17.2, x1: -14.8, z0: -12, z1: 3 }, { x0: -11.2, x1: -8.8, z0: -12, z1: 3 },
++    // contenedor (trabajo en alturas) y cajas
++    { x0: 10.5, x1: 13.5, z0: -12.6, z1: -6.4 },
++    { x0: 15, x1: 19, z0: -4, z1: -1 },
++    // oficina de SST y zona de hidratación
++    { x0: -19.8, x1: -10.6, z0: 6, z1: 6.3 }, { x0: -10.9, x1: -10.6, z0: 6, z1: 9.2 },
++    { x0: -19, x1: -15, z0: 9.6, z1: 11.2 },
++    { x0: 12.6, x1: 16.4, z0: 8.4, z1: 10.6 },
++    { x0: 18.6, x1: 19.6, z0: 6.4, z1: 7.4 },
++  ], []);
++
++  useEffect(() => {
++    setColliders(cols);
++    world.bounds = { x0: -W / 2 + 0.5, x1: W / 2 - 0.5, z0: -D / 2 + 0.5, z1: D / 2 + 0.6 };
++    world.groundY = () => 0;
++    world.occluders = walls.current ? [...walls.current.children] : [];
++    useGame.getState().showHelp('Bodega de Terminal Caribe Logística. Camina siempre por el sendero verde: el carril amarillo es del montacargas. Busca a la ingeniera Ingrid en la oficina de SST.');
++    return () => { setColliders([]); world.occluders = []; };
++  }, [cols]);
++
++  useInteractable({ id: 'bodega-exit', x: 0, z: D / 2 - 0.8, r: 2.4, label: 'Salir al patio del puerto', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('barranquilla', { x: BODEGA_DOOR.x, z: BODEGA_DOOR.z + 2.6, yaw: 0 }); } }, []);
++
++  const ingridTalk = () => {
++    const st = useGame.getState();
++    if (st.arlStep === 'none') {
++      say({ speaker: 'Ingrid Charris', role: 'Coordinadora de SST · Terminal Caribe Logística', lines: [
++        'Bienvenido. Aquí trabajamos 85 personas: operadores de montacargas, estibadores, auxiliares de bodega y personal administrativo.',
++        'Todos están afiliados a riesgos laborales con Frailejón Riesgos Laborales y Vida. Afiliar a los trabajadores no es opcional: es obligación del empleador desde antes de empezar a trabajar.',
++        'Nuestro sistema de gestión de seguridad y salud en el trabajo identifica los peligros: tránsito de montacargas, cargas pesadas, trabajo en alturas sobre contenedores y calor.',
++        'La ARL además nos asesora en prevención, capacitaciones y brigadas. Pero el seguro no reemplaza la prevención…',
++      ], onDone: () => {
++        sfx('error');
++        useGame.setState({ arlStep: 'aviso' });
++        useGame.getState().say({ speaker: 'Wilfrido', role: 'Brigadista', lines: ['¡Ingeniera! ¡Ramón se resbaló bajando de una estiba y no se puede parar!', 'Está al fondo, junto a las cajas. ¡Venga rápido!'] });
++        useGame.getState().setObjective('Ve a donde está Ramón (junto a las cajas del fondo) y decide qué hacer.');
++      } });
++      return;
++    }
++    if (st.arlStep === 'aviso' || st.arlStep === 'caso') {
++      say({ speaker: 'Ingrid Charris', role: 'Coordinadora de SST', lines: ['Ramón está al fondo, junto a las cajas. Acompáñame: primero lo atendemos y después hacemos el reporte a la ARL.'] });
++      return;
++    }
++    say({ speaker: 'Ingrid Charris', role: 'Coordinadora de SST', lines: [
++      'Gracias por tu ayuda. Ramón ya está en atención en la red de la ARL y el reporte quedó radicado a tiempo.',
++      'Con el COPASST vamos a instalar una escalera fija para las estibas y piso antideslizante en esa zona.',
++    ], choices: [
++      { text: 'Repetir el caso del accidente', action: () => { useGame.setState({ dialog: null, arlStep: 'aviso' }); useGame.getState().setObjective('Ve a donde está Ramón (junto a las cajas del fondo).'); } },
++      { text: 'Volver al patio', action: () => useGame.setState({ dialog: null }) },
++    ] });
++  };
++  const ramonTalk = () => {
++    say({ speaker: 'Ramón Ospino', role: 'Auxiliar de bodega', lines: ['¡Ay, el tobillo! Me resbalé bajando de la estiba… no me puedo apoyar.', 'Ingeniera, ¿y ahora qué hago? ¿Me voy para la casa?'], onDone: () => { useGame.setState({ arlStep: 'caso' }); useGame.getState().openPanel('arlCaso'); } });
++  };
++
++  const floor = pbr('concrete', [W / 3, D / 3], { tint: '#b8b2a6' });
++  const wallM = pbr('metal', [W / 4, 3], { tint: '#dfe5e8' });
++  const showRamon = arlStep === 'aviso' || arlStep === 'caso';
++  return (
++    <>
++      <StaticBatch>
++        <IndoorEnvironment intensity={0.95} background="#20262a" />
++        <Lights indoor size={W + 4} />
++        {[-12, 0, 12].map((x) => <pointLight key={x} position={[x, H - 1, 0]} intensity={30} distance={26} decay={1.4} color="#fff4e2" />)}
++        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={floor}><planeGeometry args={[W, D]} /></mesh>
++        <group ref={walls}>
++          <mesh geometry={GEO.box} material={wallM} position={[0, H / 2, -D / 2]} scale={[W, H, 0.3]} receiveShadow />
++          <mesh geometry={GEO.box} material={wallM} position={[-W / 2, H / 2, 0]} scale={[0.3, H, D]} receiveShadow />
++          <mesh geometry={GEO.box} material={wallM} position={[W / 2, H / 2, 0]} scale={[0.3, H, D]} receiveShadow />
++          <mesh geometry={GEO.box} material={wallM} position={[-10.8, H / 2, D / 2]} scale={[18.4, H, 0.3]} receiveShadow />
++          <mesh geometry={GEO.box} material={wallM} position={[10.8, H / 2, D / 2]} scale={[18.4, H, 0.3]} receiveShadow />
++        </group>
++        {/* cerchas del techo */}
++        {[-15, -5, 5, 15].map((x) => <B key={x} p={[x, H - 0.3, 0]} s={[0.3, 0.6, D]} m={MAT.std('#78909c', 0.5, 0.5)} />)}
++        {/* carril del montacargas (amarillo) y sendero peatonal (verde) */}
++        <B p={[-4, 0.012, -3]} s={[3.4, 0.01, 18]} m={MAT.std('#fbc02d', 0.7)} shadow={false} />
++        <B p={[-4, 0.016, -3]} s={[3, 0.01, 17.6]} m={MAT.std('#9e9a90', 0.9)} shadow={false} />
++        <B p={[1.2, 0.014, 4]} s={[2, 0.01, 20]} m={MAT.std('#43a047', 0.7)} shadow={false} />
++        <B p={[-5, 0.014, 7]} s={[12, 0.01, 2]} m={MAT.std('#43a047', 0.7)} shadow={false} />
++        {Array.from({ length: 8 }, (_, i) => <B key={i} p={[1.2, 0.02, 12 - i * 2.4]} s={[1.2, 0.01, 0.3]} m={MAT.std('#ffffff', 0.6)} shadow={false} />)}
++        {/* estanterías con estibas */}
++        {[-16, -10].map((x) => (
++          <group key={x}>
++            {[-11, -5.5, 0, 2.5].map((z) => [0, 2.4, 4.8].map((y) => <B key={`${z}-${y}`} p={[x, y + 0.08, z]} s={[2.2, 0.12, 2.6]} m={MAT.std('#ef6c00', 0.5, 0.4)} />))}
++            {[-12, -4, 3].map((z) => [-1.05, 1.05].map((dx) => <B key={`${z}-${dx}`} p={[x + dx, 3.6, z]} s={[0.12, 7.2, 0.12]} m={MAT.std('#1565c0', 0.5, 0.4)} />))}
++            {[-11, -5.5, 0, 2.5].map((z, i) => [0, 2.4, 4.8].map((y, j) => (i + j) % 3 !== 2 && <B key={`b${z}-${y}`} p={[x, y + 0.75, z]} s={[1.8, 1.2, 2.1]} m={MAT.std(['#c8a165', '#b98d55', '#d7b98a'][(i + j) % 3], 0.85)} />))}
++          </group>
++        ))}
++        {/* muelle de cargue con portón abierto y camión */}
++        <B p={[12, 3, -D / 2 + 0.05]} s={[8, 6, 0.1]} m={MAT.emissive('#e9f2f6', 0.6)} shadow={false} />
++        <B p={[12, 0.6, -D / 2 + 1.2]} s={[8, 1.2, 2.2]} m={pbr('concrete', [3, 1], { tint: '#a8a294' })} />
++        <B p={[12, 0.02, -D / 2 + 3]} s={[8, 0.01, 1]} m={MAT.std('#fbc02d', 0.7)} shadow={false} />
++        {/* contenedor con trabajadora en alturas (arnés y línea de vida) */}
++        <B p={[12, 1.3, -9.5]} s={[2.44, 2.59, 6.06]} m={MAT.std('#c62828', 0.6, 0.3)} />
++        <B p={[12, 5.5, -9.5]} s={[0.1, 0.1, 7]} m={MAT.std('#212121', 0.5, 0.6)} />
++        {[-13, -6].map((z) => <C key={z} p={[12, 4, z]} s={[0.12, 5.4, 0.12]} m={MAT.std('#fdd835', 0.5, 0.4)} />)}
++        <group position={[10.4, 0, -6.2]}><Prop def={{ type: 'stairs', x: 0, z: 0, scale: 0.6 }} /></group>
++        {/* cajas apiladas */}
++        <group position={[17, 0, -2.5]}><Prop def={{ type: 'boxes', x: 0, z: 0 }} /></group>
++        <group position={[18, 0, -2.2]}><Prop def={{ type: 'pallet', x: 0, z: 0 }} /></group>
++        {/* oficina de SST */}
++        <GlassWall a={[-19.8, 6.2]} b={[-10.8, 6.2]} h={2.8} />
++        <GlassWall a={[-10.8, 6.2]} b={[-10.8, 9]} h={2.8} />
++        <Desk p={[-17, 0, 10.4]} rot={Math.PI} screenColor="#0b5394" />
++        <OfficeChair p={[-17, 0, 9.4]} />
++        <B p={[-15.3, 3.2, 6.25]} s={[9, 0.6, 0.05]} m={MAT.std('#2e7d32', 0.5)} />
++        <Label text="SEGURIDAD Y SALUD EN EL TRABAJO" p={[-15.3, 3.2, 6.3]} w={8.6} h={0.5} bg="#2e7d32" fg="#ffffff" both />
++        {/* botiquín, camilla y extintor */}
++        <B p={[-9, 1.4, 13.75]} s={[0.9, 0.7, 0.2]} m={MAT.std('#ffffff', 0.5)} />
++        <Label text="✚ BOTIQUÍN" p={[-9, 1.4, 13.62]} w={0.8} h={0.25} bg="#ffffff" fg="#c62828" r={[0, Math.PI, 0]} />
++        <B p={[-7, 0.5, 12.6]} s={[0.7, 0.12, 2]} m={MAT.std('#ff7043', 0.6)} />
++        <group position={[-3, 0, 13.4]}><Prop def={{ type: 'extinguisher', x: 0, z: 0 }} /></group>
++        <group position={[18.8, 0, 13.4]}><Prop def={{ type: 'extinguisher', x: 0, z: 0 }} /></group>
++        {/* zona de hidratación y pausas activas */}
++        <B p={[14.5, 0.75, 9.5]} s={[3.6, 0.06, 2]} m={pbr('wood', [1, 1])} />
++        {[[-1.4, -0.7], [1.4, -0.7], [-1.4, 0.7], [1.4, 0.7]].map(([dx, dz], i) => <B key={i} p={[14.5 + dx, 0.37, 9.5 + dz]} s={[0.06, 0.74, 0.06]} m={MAT.blackMetal()} />)}
++        <B p={[19.1, 0.6, 6.9]} s={[0.6, 1.2, 0.6]} m={MAT.std('#eceff1', 0.4)} />
++        <C p={[19.1, 1.45, 6.9]} s={[0.4, 0.55, 0.4]} m={MAT.glass('#81d4fa', 0.6)} />
++        <Label text="💧 HIDRÁTATE CON FRECUENCIA · PAUSAS A LA SOMBRA" p={[16, 2.6, 13.8]} w={6} h={0.45} bg="#0277bd" fg="#ffffff" r={[0, Math.PI, 0]} />
++        <Label text="ÍNDICE DE CALOR HOY: ALTO" p={[16, 2.05, 13.8]} w={4} h={0.35} bg="#ef6c00" fg="#ffffff" r={[0, Math.PI, 0]} />
++        <Label text="⚠ MONTACARGAS EN OPERACIÓN · USE EL SENDERO PEATONAL" p={[-4, 4.5, -13.8]} w={9} h={0.6} bg="#fdd835" fg="#212121" />
++        <ClickGround w={W} d={D} onPick={(x, z) => (world.route = [[x, z]])} />
++      </StaticBatch>
++
++      <Forklift quality={quality} />
++      {/* trabajadora en alturas sobre el contenedor */}
++      <group position={[12, 2.6, -11]} rotation={[0, -Math.PI / 2, 0]} userData={{ noBatch: true }}><Worker look={LOOK.yuranis} action="work" /></group>
++      <Npc id="npc-bodega-ingrid" x={-14} z={8.4} face={Math.PI / 2} name="Ingrid Charris" role="Coordinadora de SST" shirt="#ffffff" look={LOOK.ingrid} onTalk={ingridTalk}
++        marker={arlStep === 'none' ? { symbol: '!', color: '#f2b705' } : arlStep === 'fin' ? { symbol: '✓', color: '#2e7d32' } : null} />
++      <Npc id="npc-bodega-wilfrido" x={-6} z={11} face={Math.PI} name="Wilfrido Mendoza" role="Brigadista" shirt="#c62828" look={LOOK.wilfrido}
++        onTalk={() => say({ speaker: 'Wilfrido Mendoza', role: 'Brigadista de emergencias', lines: ['Soy de la brigada: primeros auxilios, evacuación y control de incendios. Nos capacitamos con la ARL.', 'Ante un accidente: zona segura, no mover a la persona si puede haber fractura, inmovilizar y pedir orientación a la línea de la ARL.'] })} />
++      <Npc id="npc-bodega-eder" x={-7.2} z={8.8} face={0} name="Eder Rada" role="Operador de montacargas" shirt="#ff6f00" look={LOOK.eder}
++        onTalk={() => say({ speaker: 'Eder Rada', role: 'Operador de montacargas certificado', lines: ['Antes de cada turno reviso frenos, pito, luces, llantas y horquillas. Si algo falla, no se opera.', 'Cinturón puesto, velocidad baja y carga baja. Y nunca llevo personas en las horquillas.', 'El peatón va por el sendero verde. El que se mete por el carril amarillo pone su vida en riesgo.'] })} />
++      <Npc id="npc-bodega-luis" x={6.5} z={-1} face={-Math.PI / 2} name="Luis Ariza" role="Estibador" shirt="#1565c0" look={LOOK.luis} idleAction="work"
++        onTalk={() => say({ speaker: 'Luis Ariza', role: 'Estibador', lines: ['Una caja de más de 25 kilos se levanta entre dos o con ayuda mecánica. Espalda recta, se dobla con las rodillas.', 'Las lesiones de espalda son de las más comunes en bodegas. La ARL nos hizo la escuela de espalda y ya casi no tenemos casos.'] })} />
++      <Npc id="npc-bodega-yuranis" x={9.2} z={-4.6} face={Math.PI} name="Yuranis Pérez" role="Supervisora de trabajo en alturas" shirt="#fdd835" look={LOOK.yuranis}
++        onTalk={() => say({ speaker: 'Yuranis Pérez', role: 'Supervisora de trabajo en alturas', lines: ['Arriba del contenedor estamos a más de 2 metros: eso ya es trabajo en alturas.', 'Se necesita curso certificado, permiso de trabajo firmado, arnés de cuerpo completo conectado a una línea de vida y un plan de rescate.', 'Una caída desde esta altura puede ser mortal. Sin permiso, nadie sube.'] })} />
++      {showRamon && (
++        <>
++          <group position={[RAMON.x + 1.3, 0, RAMON.z - 0.8]} rotation={[0, 0.6, 0.3]} userData={{ noBatch: true }}><Prop def={{ type: 'pallet', x: 0, z: 0 }} /></group>
++          <group position={[RAMON.x + 2, 0, RAMON.z]} userData={{ noBatch: true }}><Prop def={{ type: 'boxes', x: 0, z: 0 }} /></group>
++          <Npc id="npc-bodega-ramon" x={RAMON.x} z={RAMON.z} face={0.4} name="Ramón Ospino" role="Auxiliar de bodega (accidentado)" shirt="#43a047" look={LOOK.ramon} onTalk={ramonTalk}
++            marker={{ symbol: '✚', color: '#c62828' }} />
++        </>
++      )}
++      <Marker x={0} z={D / 2 - 0.8} y={2.8} symbol="►" color="#90caf9" range={10} />
++      <RouteMarker />
++    </>
++  );
++}
++
++/** Montacargas que va y viene por su carril y se detiene si hay una persona cerca. */
++function Forklift({ quality }: { quality: string }) {
++  const g = useRef<THREE.Group>(null!);
++  const t = useRef(0);
++  const v = useRef(1.6);
++  const beep = useRef(0);
++  useFrame((_, raw) => {
++    if (!g.current) return;
++    const dt = Math.min(raw, 0.1);
++    const x = g.current.position.x, z = g.current.position.z;
++    const near = Math.hypot(world.player.x - x, world.player.z - z) < 4.2;
++    v.current += ((near ? 0 : 1.6) - v.current) * Math.min(1, dt * 4);
++    t.current += dt * v.current;
++    const L = 15, s = t.current % (2 * L), fwd = s < L, u = fwd ? s / L : 2 - s / L;
++    g.current.position.set(-4, 0, 4.5 - u * L);
++    g.current.rotation.y = fwd ? Math.PI / 2 : -Math.PI / 2;
++    beep.current -= dt;
++    if (near && beep.current <= 0 && quality !== 'baja') { beep.current = 1.2; sfx('tick'); }
++  });
++  return (
++    <group ref={g} userData={{ noBatch: true }}>
++      <Prop def={{ type: 'forklift', x: 0, z: 0 }} />
++      <group position={[-0.4, 0.7, 0]} rotation={[0, Math.PI / 2, 0]}><Worker look={{ ...LOOK.eder, shirt: '#6d4c41', skin: '#8d5a3b' }} action="none" /></group>
++      <B p={[1.5, 0.75, 0]} s={[1, 1, 1]} m={MAT.std('#c8a165', 0.85)} />
++      <mesh geometry={GEO.sphere} material={MAT.emissive('#ff9800', 2)} position={[-0.4, 2.0, 0]} scale={[0.18, 0.18, 0.18]} />
++    </group>
++  );
++}
++
++function Worker({ look, action }: { look: HumanLook; action: 'work' | 'none' }) {
++  const r = useRef<HumanHandle>(null);
++  useEffect(() => { r.current?.setAction(action); }, [action]);
++  return <Human ref={r} look={look} seed={3} />;
++}
+diff --git a/src/scene/GameCanvas.tsx b/src/scene/GameCanvas.tsx
+index b1e0fe6..ab84ec1 100644
+--- a/src/scene/GameCanvas.tsx
++++ b/src/scene/GameCanvas.tsx
+@@ -13,6 +13,8 @@ import InsuranceOffice from './InsuranceOffice';
+ import MetroScene from './MetroScene';
+ import { IncidentFX } from './incidentFx';
+ import MallInterior from './MallInterior';
++import Barranquilla from './Barranquilla';
++import Bodega from './Bodega';
+ import { PlayerCar } from './PlayerCar';
+ import { ObjectiveBeacon } from './Objective';
+ import { AdaptiveResolution, CameraFov, PostFX } from './environment';
+@@ -45,6 +47,8 @@ function SceneSwitch() {
+       {scene === 'aseguradora' && <InsuranceOffice />}
+       {scene === 'metro' && <MetroScene />}
+       {scene === 'centrocomercial' && <MallInterior />}
++      {scene === 'barranquilla' && <Barranquilla />}
++      {scene === 'bodega' && <Bodega />}
+       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
+       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
+       <Player />
+diff --git a/src/scene/Human.tsx b/src/scene/Human.tsx
+index b06e1e9..315ab0d 100644
+--- a/src/scene/Human.tsx
++++ b/src/scene/Human.tsx
+@@ -23,9 +23,11 @@ export interface HumanLook extends Partial<Appearance> {
+   helmet?: boolean;
+   badge?: boolean;
+   outfit?: 'asesor' | 'explorador' | 'casual' | 'trabajo' | 'bata' | 'chef';
++  /** sombrero vueltiao (Caribe colombiano) o gorra */
++  hat?: 'vueltiao' | 'gorra';
+ }
+ 
+-export const DEFAULT_HUMAN: Required<Omit<HumanLook, 'helmet' | 'badge'>> = {
++export const DEFAULT_HUMAN: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> = {
+   skin: '#c68e6a', hair: '#3b2a1f', hairStyle: 'corto', shirt: '#ffffff', pants: '#2f3b4c', vest: false,
+   body: 'm', jacket: '#1f2a33', outfit: 'explorador',
+ } as never;
+@@ -85,7 +87,7 @@ interface Built {
+ 
+ const builtCache = new Map<string, Built>();
+ 
+-function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge'>> & { helmet: boolean; badge: boolean }): Built {
++function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }): Built {
+   const key = JSON.stringify(L);
+   const hit = builtCache.get(key);
+   if (hit) return hit;
+@@ -199,6 +201,19 @@ function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge'>> & { helmet:
+       hp.push(prep(G.sphere, shade(L.hair, 0.95), [0, 0.045, 0.032], [0.25, 0, 0], [0.078, 0.062, 0.08]));
+       hp.push(prep(G.box(0.05, 0.01, 0.012), shade(L.hair, 0.9), [0, 0.066, 0.1])); // bigote
+     }
++    if (L.hat === 'vueltiao') {
++      // ala con franjas concéntricas negras sobre caña flecha clara, copa con franjas
++      const cream = '#ece0bf', black = '#1d1a16';
++      const rings: [number, string, number][] = [[0.205, cream, 0.008], [0.178, black, 0.0095], [0.152, cream, 0.011], [0.128, black, 0.0125]];
++      rings.forEach(([r, c, h]) => hp.push(prep(G.cyl(r, r, h, 24), c, [0, 0.192, 0.004])));
++      hp.push(prep(G.cyl(0.074, 0.1, 0.105, 18), cream, [0, 0.25, 0.004]));
++      hp.push(prep(G.cyl(0.1, 0.103, 0.022, 18), black, [0, 0.212, 0.004]));
++      hp.push(prep(G.cyl(0.085, 0.09, 0.016, 18), black, [0, 0.27, 0.004]));
++      hp.push(prep(G.cyl(0.075, 0.075, 0.006, 18), black, [0, 0.303, 0.004]));
++    } else if (L.hat === 'gorra') {
++      hp.push(prep(G.hemi, '#c62828', [0, 0.15, -0.004], [-0.15, 0, 0], [0.104, 0.1, 0.108]));
++      hp.push(prep(G.box(0.15, 0.008, 0.1), '#b71c1c', [0, 0.165, 0.12], [0.12, 0, 0]));
++    }
+   } else {
+     hp.push(prep(G.hemi, '#f9c80e', [0, 0.13, 0], [-0.1, 0, 0], [0.115, 0.125, 0.125]));
+     hp.push(prep(G.cyl(0.13, 0.13, 0.012, 20), '#f2b705', [0, 0.14, 0.02], [0, 0, 0], [1, 1, 1.12]));
+@@ -272,7 +287,7 @@ const SKIN_LOW = new THREE.MeshLambertMaterial({ vertexColors: true });
+ 
+ // ---------------- componente ----------------
+ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: boolean; seed?: number }>(function Human({ look, seed = 0 }, ref) {
+-  const L = useMemo(() => ({ ...DEFAULT_HUMAN, ...look, helmet: !!look?.helmet, badge: !!look?.badge }) as Required<Omit<HumanLook, 'helmet' | 'badge'>> & { helmet: boolean; badge: boolean }, [look]);
++  const L = useMemo(() => ({ ...DEFAULT_HUMAN, ...look, helmet: !!look?.helmet, badge: !!look?.badge }) as Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }, [look]);
+   const B = useMemo(() => buildHuman(L), [L]);
+   const SKIN_MAT = isLowShading() ? SKIN_LOW : SKIN_STD;
+   const d = B.dims;
+diff --git a/src/scene/InsuranceOffice.tsx b/src/scene/InsuranceOffice.tsx
+index 5b774a6..154ea34 100644
+--- a/src/scene/InsuranceOffice.tsx
++++ b/src/scene/InsuranceOffice.tsx
+@@ -33,7 +33,7 @@ export default function InsuranceOffice() {
+     world.occluders = walls.current ? [...walls.current.children] : [];
+     return () => { setColliders([]); world.occluders = []; };
+   }, []);
+-  useInteractable({ id: 'office-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('city', useGame.getState().officeReturn ?? { x: OFFICE_DOOR[0], z: OFFICE_DOOR[1] - 2, yaw: Math.PI }); } }, []);
++  useInteractable({ id: 'office-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); const ex = useGame.getState().exitTo; if (ex) { void goScene(ex.scene, ex); return; } void goScene('city', useGame.getState().officeReturn ?? { x: OFFICE_DOOR[0], z: OFFICE_DOOR[1] - 2, yaw: Math.PI }); } }, []);
+ 
+   const talk = () => {
+     const st = useGame.getState();
+diff --git a/src/scene/MallInterior.tsx b/src/scene/MallInterior.tsx
+index 6adbf4d..e2d00f0 100644
+--- a/src/scene/MallInterior.tsx
++++ b/src/scene/MallInterior.tsx
+@@ -22,6 +22,8 @@ import { MALL_DOOR } from '../game/metro';
+ import type { Rect } from '../game/layout';
+ 
+ type V3 = [number, number, number];
++/** El mismo interior se usa en Bogotá (Guayacán Plaza) y en Barranquilla (Brisas del Caribe). */
++export const mallName = () => (useGame.getState().exitTo?.scene === 'barranquilla' ? 'Brisas del Caribe' : 'Guayacán Plaza');
+ const BOX = GEO.box;
+ const B = ({ p, s, m, shadow = true }: { p: V3; s: V3; m: THREE.Material; shadow?: boolean }) => <mesh geometry={BOX} material={m} position={p} scale={s} castShadow={shadow} receiveShadow />;
+ 
+@@ -123,10 +125,10 @@ export default function MallInterior() {
+     world.bounds = { x0: -35.6, x1: W / 2 - 1, z0: -23.6, z1: D / 2 - 0.3 };
+     world.groundY = () => 0;
+     world.occluders = walls.current ? [...walls.current.children] : [];
+-    useGame.getState().showHelp('Bienvenido al Centro Comercial Guayacán Plaza. Puedes entrar a las tiendas, a las oficinas de aseguradoras y a los consultorios. Ubica las salidas de emergencia y el punto de encuentro.');
++    useGame.getState().showHelp(`Bienvenido al Centro Comercial ${mallName()}. Puedes entrar a las tiendas, a las oficinas de aseguradoras y a los consultorios. Ubica las salidas de emergencia y el punto de encuentro.`);
+     return () => { setColliders([]); world.occluders = []; };
+   }, [cols]);
+-  useInteractable({ id: 'mall-exit', x: 0, z: D / 2 - 1.2, r: 2.6, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); void goScene('city', { x: MALL_DOOR.x, z: MALL_DOOR.z + 2.4, yaw: 0 }); } }, []);
++  useInteractable({ id: 'mall-exit', x: 0, z: D / 2 - 1.2, r: 2.6, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: () => { sfx('door'); const ex = useGame.getState().exitTo; if (ex) { void goScene(ex.scene, ex); return; } void goScene('city', { x: MALL_DOOR.x, z: MALL_DOOR.z + 2.4, yaw: 0 }); } }, []);
+ 
+   const floor = pbr('porcelain', [W / 2, D / 2], { tint: '#ece8e1' });
+   const wallM = pbr('plaster', [8, 2], { tint: '#f4f1ea' });
+@@ -220,7 +222,7 @@ export default function MallInterior() {
+         {[[-29.4, 16.8], [W / 2 - 0.35, 2], [-12, -D / 2 + 0.45], [12, -D / 2 + 0.45]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><Prop def={{ type: 'extinguisher', x: 0, z: 0 }} /></group>)}
+         <group position={[-3.6, 0, D / 2 - 0.35]} rotation={[0, Math.PI, 0]}><Prop def={{ type: 'evacMap', x: 0, z: 0 }} /></group>
+         <Label text="SALIDA · PUNTO DE ENCUENTRO EN LA PLAZOLETA EXTERIOR" p={[0, 3.2, D / 2 - 0.2]} r={[0, Math.PI, 0]} w={5.6} h={0.4} bg="#2e7d32" fg="#fff" />
+-        <Label text="CENTRO COMERCIAL GUAYACÁN PLAZA" p={[0, H1 + 2.6, -D / 2 + 0.25]} w={10} h={0.9} bg="#0b6b3a" fg="#ffffff" />
++        <Label text={"CENTRO COMERCIAL " + mallName().toUpperCase()} p={[0, H1 + 2.6, -D / 2 + 0.25]} w={10} h={0.9} bg="#0b6b3a" fg="#ffffff" />
+         <Marker x={0} z={D / 2 - 0.6} y={3} symbol="⇩" color="#1565c0" range={4} />
+         <ClickGround w={W} d={D} onPick={(x, z) => (world.route = [[x, z]])} />
+         <RouteMarker />
+@@ -251,7 +253,7 @@ export default function MallInterior() {
+       <StoreStaff />
+       <Npc id="npc-mall-guarda" x={4} z={15.6} face={Math.PI} name="Don Jairo" role="Guarda de seguridad" shirt="#263238"
+         look={{ body: 'm', outfit: 'trabajo', shirt: '#263238', pants: '#212121', hair: '#9e9e9e', skin: '#c68e6a', badge: true }}
+-        onTalk={() => say({ speaker: 'Don Jairo', role: 'Guarda de seguridad', lines: ['Bienvenido a Guayacán Plaza. Los baños y la plazoleta de comidas quedan al fondo a la derecha.', 'Cuide sus pertenencias y no deje bolsos sin vigilancia.'] })} />
++        onTalk={() => say({ speaker: 'Don Jairo', role: 'Guarda de seguridad', lines: [`Bienvenido a ${mallName()}. Los baños y la plazoleta de comidas quedan al fondo a la derecha.`, 'Cuide sus pertenencias y no deje bolsos sin vigilancia.'] })} />
+     </>
+   );
+ }
+diff --git a/src/scene/baqParts.tsx b/src/scene/baqParts.tsx
+new file mode 100644
+index 0000000..0293750
+--- /dev/null
++++ b/src/scene/baqParts.tsx
+@@ -0,0 +1,574 @@
++// Piezas del escenario de Barranquilla: río Magdalena, palmeras, puente atirantado, grúas portuarias,
++// contenedores, buque, Ventana al Mundo, iglesia, kioscos, puestos del mercado, cables, arroyo y lluvia.
++import { useEffect, useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import * as THREE from 'three';
++import { GEO, Label } from './kit';
++import { MAT } from './furniture';
++import { pbr } from './textures';
++import { Human, type HumanHandle, type HumanLook } from './Human';
++import { Vehicle, spinWheels, type VehicleKind } from './vehicles';
++import { world } from '../game/world';
++import { useGame } from '../game/store';
++
++type V3 = [number, number, number];
++const BOX = GEO.box;
++export const B = ({ p, s, m, r, shadow = true }: { p: V3; s: V3; m: THREE.Material; r?: V3; shadow?: boolean }) => <mesh geometry={BOX} material={m} position={p} rotation={r} scale={s} castShadow={shadow} receiveShadow />;
++export const C = ({ p, s, m, r, shadow = true }: { p: V3; s: V3; m: THREE.Material; r?: V3; shadow?: boolean }) => <mesh geometry={GEO.cyl} material={m} position={p} rotation={r} scale={s} castShadow={shadow} receiveShadow />;
++
++/** Plano horizontal (suelo, vías, andenes). */
++export function Slab({ x0, x1, z0, z1, y = 0.02, m }: { x0: number; x1: number; z0: number; z1: number; y?: number; m: THREE.Material }) {
++  return (
++    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(x0 + x1) / 2, y, (z0 + z1) / 2]} material={m} receiveShadow>
++      <planeGeometry args={[x1 - x0, z1 - z0]} />
++    </mesh>
++  );
++}
++
++// ---------------- Río Magdalena ----------------
++export function River({ edge }: { edge: number }) {
++  // el Magdalena es un río caudaloso de aguas color café: textura de corriente que se desplaza lentamente
++  const water = useMemo(() => {
++    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
++    const g = c.getContext('2d')!;
++    g.fillStyle = '#4f4a33'; g.fillRect(0, 0, 128, 128);
++    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${150 + Math.random() * 60},${140 + Math.random() * 50},${110 + Math.random() * 40},${0.08 + Math.random() * 0.12})`; g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 6 + Math.random() * 18); }
++    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 120); t.colorSpace = THREE.SRGBColorSpace;
++    return new THREE.MeshStandardMaterial({ map: t, color: '#b8c4b0', roughness: 0.3, metalness: 0, envMapIntensity: 0.5 });
++  }, []);
++  const ref = useRef<THREE.Mesh>(null!);
++  useFrame(({ clock }, dt) => { if (ref.current) ref.current.position.y = -0.55 + Math.sin(clock.elapsedTime * 0.6) * 0.04; if (water.map) water.map.offset.y += dt * 0.02; });
++  return (
++    <group>
++      <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[edge - 330, -0.55, 0]} material={water} userData={{ noBatch: true }}>
++        <planeGeometry args={[660, 1400]} />
++      </mesh>
++      {/* muro del malecón sobre el agua */}
++      <B p={[edge - 0.3, -0.4, 0]} s={[0.6, 1.2, 1400]} m={pbr('concrete', [1, 300], { tint: '#cfc6b4' })} />
++      {/* orilla opuesta (isla y vegetación de manglar) */}
++      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[edge - 560, 0.1, 0]} material={MAT.std('#5f7f3f', 0.95)}>
++        <planeGeometry args={[200, 1400]} />
++      </mesh>
++      {Array.from({ length: 40 }, (_, i) => (
++        <mesh key={i} geometry={GEO.sphere} material={MAT.std(i % 3 ? '#3f6b2e' : '#4f7d36', 0.95)} position={[edge - 470 - (i % 5) * 9, 3, -650 + i * 33]} scale={[16, 7 + (i % 4) * 2, 14]} />
++      ))}
++    </group>
++  );
++}
++
++// ---------------- Palmera ----------------
++const frondGeo = (() => {
++  const g = new THREE.PlaneGeometry(0.9, 4.2, 1, 6);
++  g.translate(0, 2.1, 0);
++  const pos = g.attributes.position;
++  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setZ(i, -0.06 * y * y); pos.setX(i, pos.getX(i) * (1 - y / 4.6)); }
++  g.rotateX(-Math.PI / 2 + 0.35);
++  g.computeVertexNormals();
++  return g;
++})();
++const LEAF = [new THREE.MeshStandardMaterial({ color: '#4f8f2f', roughness: 0.7, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: '#5c9a35', roughness: 0.7, side: THREE.DoubleSide })];
++export function Palm({ x, z, h = 9, seed = 0 }: { x: number; z: number; h?: number; seed?: number }) {
++  const lean = ((seed * 37) % 10) / 100 - 0.05;
++  const leaf = LEAF[seed % 2];
++  const trunk = MAT.std('#8b7355', 0.95);
++  const fronds = useMemo(() => Array.from({ length: 9 }, (_, i) => ({ yaw: (i / 9) * Math.PI * 2 + seed, tilt: 0.1 + (i % 3) * 0.12 })), [seed]);
++  return (
++    <group position={[x, 0, z]} rotation={[lean, 0, lean * 0.6]}>
++      {Array.from({ length: 5 }, (_, i) => <C key={i} p={[0, (i + 0.5) * (h / 5), 0]} s={[0.42 - i * 0.03, h / 5 + 0.05, 0.42 - i * 0.03]} m={trunk} />)}
++      <mesh geometry={GEO.sphere} material={MAT.std('#6b5a3a', 0.9)} position={[0, h, 0]} scale={[0.7, 0.6, 0.7]} />
++      {fronds.map((f, i) => (
++        <group key={i} position={[0, h, 0]} rotation={[0, f.yaw, 0]}>
++          <mesh geometry={frondGeo} material={leaf} rotation={[f.tilt, 0, 0]} castShadow />
++        </group>
++      ))}
++    </group>
++  );
++}
++
++// ---------------- Puente atirantado sobre el río (al fondo) ----------------
++export function CableBridge({ z, x0, x1 }: { z: number; x0: number; x1: number }) {
++  const deck = MAT.std('#d9d6cf', 0.6);
++  const cable = MAT.std('#f2f2f2', 0.4);
++  const px = (x0 + x1) / 2;
++  const H = 85, dy = 22;
++  const cables = useMemo(() => {
++    const out: { p: V3; len: number; rz: number }[] = [];
++    for (let i = 1; i <= 9; i++) for (const s of [-1, 1]) {
++      const ax = px, ay = H - 4 - i * 2.5, bx = px + s * i * 17, by = dy + 1;
++      const len = Math.hypot(bx - ax, by - ay);
++      out.push({ p: [(ax + bx) / 2, (ay + by) / 2, 0], len, rz: Math.atan2(by - ay, bx - ax) - Math.PI / 2 });
++    }
++    return out;
++  }, [px]);
++  return (
++    <group position={[0, 0, z]}>
++      <B p={[(x0 + x1) / 2, dy, 0]} s={[x1 - x0, 1.6, 26]} m={deck} />
++      {/* pilón en forma de A */}
++      {[-1, 1].map((s) => <B key={s} p={[px, H / 2, s * 7]} s={[3, H, 2.6]} r={[s * -0.1, 0, 0]} m={deck} />)}
++      <B p={[px, dy + 9, 0]} s={[3, 2, 17]} m={deck} />
++      {[-1, 1].map((sz) => cables.map((c, i) => <mesh key={sz + '-' + i} geometry={GEO.cyl} material={cable} position={[c.p[0], c.p[1], sz * 4]} rotation={[0, 0, c.rz]} scale={[0.18, c.len, 0.18]} />))}
++      {Array.from({ length: Math.floor((x1 - x0) / 60) }, (_, i) => <B key={i} p={[x0 + 30 + i * 60, dy / 2, 0]} s={[4, dy, 10]} m={deck} />)}
++    </group>
++  );
++}
++
++// ---------------- Puerto ----------------
++export function QuayCrane({ x, z, color = '#d84315' }: { x: number; z: number; color?: string }) {
++  const m = MAT.std(color, 0.5, 0.3);
++  const dark = MAT.std('#37474f', 0.5, 0.4);
++  return (
++    <group position={[x, 0, z]}>
++      {[-5, 5].map((dz) => [-3, 5].map((dx) => <B key={dx + '_' + dz} p={[dx, 14, dz]} s={[1.2, 28, 1.2]} m={m} />))}
++      {[-5, 5].map((dz) => <B key={dz} p={[1, 28, dz]} s={[9, 1.4, 1.4]} m={m} />)}
++      {/* pluma sobre el agua */}
++      <B p={[-14, 30, 0]} s={[46, 1.6, 2.4]} m={m} />
++      <B p={[1, 33, 0]} s={[4, 6, 4]} m={m} />
++      <B p={[-24, 26.5, 0]} s={[3, 2, 3]} m={dark} />
++      <C p={[-24, 18, 0]} s={[0.06, 15, 0.06]} m={dark} />
++      <B p={[-24, 10.4, 0]} s={[6.2, 2.7, 2.6]} m={MAT.std('#1565c0', 0.6)} />
++      {[-5, 5].map((dz) => <B key={'r' + dz} p={[1, 0.3, dz]} s={[11, 0.6, 1.6]} m={dark} />)}
++    </group>
++  );
++}
++
++const CONTAINER_COLORS = ['#c62828', '#1565c0', '#2e7d32', '#f9a825', '#6d4c41', '#00838f', '#ad1457', '#eceff1', '#ef6c00'];
++const ctrTex = (() => {
++  const c = document.createElement('canvas'); c.width = 64; c.height = 32;
++  const g = c.getContext('2d')!;
++  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 32);
++  for (let i = 0; i < 64; i += 4) { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(i, 0, 1.5, 32); }
++  g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 30, 64, 2);
++  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
++})();
++/** Patio de contenedores apilados (una sola malla instanciada). */
++export function ContainerYard({ x0, x1, z0, z1, seed = 3 }: { x0: number; x1: number; z0: number; z1: number; seed?: number }) {
++  const ref = useRef<THREE.InstancedMesh>(null!);
++  const items = useMemo(() => {
++    const out: { p: V3; c: string }[] = [];
++    let s = seed;
++    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
++    for (let x = x0 + 1.5; x < x1 - 1; x += 3.4) for (let z = z0 + 3.5; z < z1 - 3; z += 7.6) {
++      if (((x - x0) / 3.4 | 0) % 4 === 3) continue; // pasillo para grúas y camiones
++      const n = 1 + Math.floor(rnd() * 4);
++      for (let k = 0; k < n; k++) out.push({ p: [x, 1.3 + k * 2.6, z], c: CONTAINER_COLORS[Math.floor(rnd() * CONTAINER_COLORS.length)] });
++    }
++    return out;
++  }, [x0, x1, z0, z1, seed]);
++  useEffect(() => {
++    const m = new THREE.Matrix4(); const col = new THREE.Color();
++    items.forEach((it, i) => { m.compose(new THREE.Vector3(...it.p), new THREE.Quaternion(), new THREE.Vector3(2.44, 2.59, 6.06)); ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, col.set(it.c)); });
++    ref.current.instanceMatrix.needsUpdate = true;
++    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
++  }, [items]);
++  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: ctrTex, roughness: 0.6, metalness: 0.3 }), []);
++  return <instancedMesh ref={ref} args={[BOX, mat, items.length]} castShadow receiveShadow userData={{ noBatch: true }} />;
++}
++
++export function CargoShip({ x, z, len = 70 }: { x: number; z: number; len?: number }) {
++  const hull = MAT.std('#263238', 0.5, 0.3);
++  const red = MAT.std('#8e1b1b', 0.6);
++  return (
++    <group position={[x, -0.5, z]}>
++      <B p={[0, 2.6, 0]} s={[13, 6.2, len]} m={hull} />
++      <B p={[0, -0.2, 0]} s={[12.6, 1, len - 1]} m={red} />
++      <mesh geometry={GEO.cone} material={hull} position={[0, 2.6, -len / 2 - 3]} rotation={[-Math.PI / 2, 0, 0]} scale={[13, 6, 6.2]} />
++      <B p={[0, 6.2, len / 2 - 6]} s={[11, 9, 8]} m={MAT.std('#eceff1', 0.5)} />
++      <B p={[0, 9.6, len / 2 - 6]} s={[11.2, 1.2, 8.2]} m={MAT.glass('#4f6b7a', 0.85)} />
++      <C p={[2, 13, len / 2 - 4]} s={[1.6, 5, 1.6]} m={red} />
++      {/* contenedores en cubierta */}
++      {Array.from({ length: 14 }, (_, i) => <B key={i} p={[(i % 2 ? 3 : -3), 7.1 + (i % 3) * 2.6, -len / 2 + 8 + Math.floor(i / 2) * 6.6]} s={[5.8, 2.59, 6.06]} m={MAT.std(CONTAINER_COLORS[i % CONTAINER_COLORS.length], 0.6, 0.3)} />)}
++      <Label text="CARIBE TRADER" p={[-6.55, 3.6, -len / 2 + 12]} w={10} h={1.4} bg="#263238" fg="#ffffff" r={[0, -Math.PI / 2, 0]} />
++    </group>
++  );
++}
++
++// ---------------- Ventana al Mundo (monumento) ----------------
++const triTex = (() => {
++  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
++  const g = c.getContext('2d')!;
++  const cols = ['#e53935', '#fdd835', '#43a047', '#1e88e5', '#fb8c00', '#8e24aa', '#00acc1', '#f06292'];
++  let k = 0;
++  for (let y = 0; y < 512; y += 64) for (let x = 0; x < 256; x += 64) {
++    for (const tri of [[[x, y], [x + 64, y], [x, y + 64]], [[x + 64, y], [x + 64, y + 64], [x, y + 64]]]) {
++      g.fillStyle = cols[(k++ * 5 + (y >> 6)) % cols.length];
++      g.beginPath(); g.moveTo(tri[0][0], tri[0][1]); g.lineTo(tri[1][0], tri[1][1]); g.lineTo(tri[2][0], tri[2][1]); g.closePath(); g.fill();
++    }
++  }
++  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
++})();
++export function VentanaAlMundo({ x, z }: { x: number; z: number }) {
++  const m = useMemo(() => new THREE.MeshStandardMaterial({ map: triTex, roughness: 0.45, metalness: 0.1 }), []);
++  const W = 22, H = 47, T = 4.5, D = 3;
++  return (
++    <group position={[x, 0, z]} rotation={[0, 0.5, 0]}>
++      <B p={[-W / 2 + T / 2, H / 2, 0]} s={[T, H, D]} m={m} />
++      <B p={[W / 2 - T / 2, H / 2, 0]} s={[T, H, D]} m={m} />
++      <B p={[0, H - T / 2, 0]} s={[W, T, D]} m={m} />
++      <B p={[0, 1.2, 0]} s={[W, 2.4, D]} m={m} />
++      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]} material={pbr('pavers', [8, 8], { tint: '#e8dcc8' })} receiveShadow><circleGeometry args={[19, 40]} /></mesh>
++      <Label text="VENTANA AL MUNDO" p={[0, 3.6, D / 2 + 0.6]} w={9} h={1} bg="#ffffff" fg="#1e3a5f" />
++    </group>
++  );
++}
++
++// ---------------- Iglesia del centro histórico ----------------
++export function Church({ x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: number }) {
++  const wall = pbr('plaster', [6, 4], { tint: '#efe3c8' });
++  const trim = MAT.std('#c9b48a', 0.7);
++  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
++  return (
++    <group>
++      <B p={[cx + 2, 8, cz]} s={[w - 4, 16, d - 6]} m={wall} />
++      <mesh geometry={GEO.cone} material={MAT.std('#8d6e63', 0.8)} position={[cx + 2, 19, cz]} rotation={[0, Math.PI / 4, 0]} scale={[w * 0.95, 6, d * 0.95]} />
++      {[cz - d / 2 + 3, cz + d / 2 - 3].map((tz) => (
++        <group key={tz}>
++          <B p={[x0 + 3, 13, tz]} s={[6, 26, 6]} m={wall} />
++          <B p={[x0 + 3, 26.5, tz]} s={[6.6, 1, 6.6]} m={trim} />
++          <mesh geometry={GEO.cone} material={MAT.std('#b0705a', 0.7)} position={[x0 + 3, 31, tz]} rotation={[0, Math.PI / 4, 0]} scale={[6.4, 8, 6.4]} />
++          <B p={[x0 - 0.02, 21, tz]} s={[0.1, 3.2, 1.6]} m={MAT.std('#3e2723', 0.8)} />
++        </group>
++      ))}
++      <B p={[x0 - 0.05, 3, cz]} s={[0.2, 6, 3.6]} m={MAT.std('#5d4037', 0.7)} />
++      <B p={[x0 - 0.06, 10, cz]} s={[0.2, 3, 3]} m={MAT.glass('#5a7fa0', 0.8)} />
++      <mesh geometry={GEO.disc} material={MAT.glass('#c08a3e', 0.85)} position={[x0 - 0.1, 13.2, cz]} rotation={[0, -Math.PI / 2, 0]} scale={[3, 3, 1]} />
++    </group>
++  );
++}
++
++/** Monumento ecuestre estilizado sobre pedestal (Paseo Bolívar). */
++export function Monument({ x, z }: { x: number; z: number }) {
++  const bronze = MAT.std('#5d4a2e', 0.4, 0.7);
++  const stone = pbr('concrete', [2, 2], { tint: '#d8d2c4' });
++  return (
++    <group position={[x, 0, z]}>
++      <B p={[0, 0.4, 0]} s={[9, 0.8, 9]} m={stone} />
++      <B p={[0, 3, 0]} s={[3.6, 4.4, 5.4]} m={stone} />
++      <B p={[0, 5.4, 0]} s={[4, 0.4, 5.8]} m={stone} />
++      {/* caballo y jinete estilizados */}
++      <group position={[0, 5.6, 0]} rotation={[0, Math.PI / 2, 0]}>
++        <B p={[0, 1.6, 0]} s={[0.9, 1, 2.6]} m={bronze} />
++        <B p={[0, 2.3, 1.4]} s={[0.6, 1.3, 0.6]} r={[0.6, 0, 0]} m={bronze} />
++        <B p={[0, 2.8, 1.85]} s={[0.45, 0.45, 0.9]} r={[0.3, 0, 0]} m={bronze} />
++        {[[-0.3, 0.9], [0.3, 0.9], [-0.3, -0.9], [0.3, -0.9]].map(([lx, lz], i) => <B key={i} p={[lx, 0.6, lz]} s={[0.2, 1.3, 0.2]} r={[i < 2 ? -0.5 : 0, 0, 0]} m={bronze} />)}
++        <B p={[0, 2.6, -0.2]} s={[0.55, 1.1, 0.4]} m={bronze} />
++        <mesh geometry={GEO.sphere} material={bronze} position={[0, 3.35, -0.2]} scale={[0.32, 0.36, 0.32]} />
++        <B p={[0.45, 3.2, 0.3]} s={[0.1, 0.1, 1.2]} r={[-0.8, 0, 0]} m={bronze} />
++      </group>
++      <Label text="PASEO BOLÍVAR" p={[0, 3, 2.75]} w={3.2} h={0.5} bg="#d8d2c4" fg="#3e2723" />
++    </group>
++  );
++}
++
++// ---------------- Kiosco gastronómico del malecón ----------------
++export function Kiosk({ x, z, name, bg, yaw = Math.PI / 2 }: { x: number; z: number; name: string; bg: string; yaw?: number }) {
++  return (
++    <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
++      <B p={[0, 1.4, 0]} s={[5, 2.8, 3.4]} m={pbr('wood', [2, 1])} />
++      <B p={[0, 1.05, 1.9]} s={[4.6, 0.1, 0.6]} m={MAT.std('#eceff1', 0.4)} />
++      <B p={[0, 1.9, 1.71]} s={[4.4, 1.3, 0.05]} m={MAT.emissive('#fff3d6', 0.5)} shadow={false} />
++      <B p={[0, 3.05, 0.4]} s={[6.4, 0.25, 5.4]} m={MAT.std(bg, 0.5)} />
++      <Label text={name} p={[0, 3.45, 3.12]} w={5.6} h={0.55} bg={bg} fg="#ffffff" />
++      {/* mesas con sombrilla */}
++      {[-2.2, 2.2].map((dx) => (
++        <group key={dx} position={[dx, 0, 4.6]}>
++          <C p={[0, 0.38, 0]} s={[0.9, 0.06, 0.9]} m={MAT.std('#fafafa', 0.5)} />
++          <C p={[0, 0.2, 0]} s={[0.08, 0.4, 0.08]} m={MAT.blackMetal()} />
++          <C p={[0, 1.3, 0]} s={[0.05, 2.6, 0.05]} m={MAT.std('#eee', 0.5)} />
++          <mesh geometry={GEO.cone} material={MAT.std(dx > 0 ? '#ef6c00' : bg, 0.7)} position={[0, 2.5, 0]} scale={[2.4, 0.6, 2.4]} castShadow />
++        </group>
++      ))}
++    </group>
++  );
++}
++
++// ---------------- Puesto informal del mercado ----------------
++const TARP = ['#1e88e5', '#e53935', '#fdd835', '#43a047', '#fb8c00', '#8e24aa', '#00acc1'];
++const GOODS = [
++  ['#ffca28', '#9ccc65', '#ef5350', '#ff7043'], // frutas
++  ['#7cb342', '#558b2f', '#c0ca33', '#8d6e63'], // verduras y plátano
++  ['#b0bec5', '#90a4ae', '#cfd8dc', '#eceff1'], // pescado sobre hielo
++  ['#e91e63', '#3f51b5', '#ffeb3b', '#009688'], // ropa y variedades
++  ['#6d4c41', '#a1887f', '#d7ccc8', '#ffe0b2'], // granos y víveres
++];
++export function MarketStall({ x, z, yaw = 0, seed = 0, umbrella = false }: { x: number; z: number; yaw?: number; seed?: number; umbrella?: boolean }) {
++  const goods = GOODS[seed % GOODS.length];
++  const tarp = MAT.std(TARP[seed % TARP.length], 0.85);
++  return (
++    <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
++      <B p={[0, 0.85, 0]} s={[3, 0.1, 1.6]} m={pbr('wood', [1, 1])} />
++      {[[-1.4, -0.7], [1.4, -0.7], [-1.4, 0.7], [1.4, 0.7]].map(([lx, lz], i) => <B key={i} p={[lx, 0.42, lz]} s={[0.08, 0.84, 0.08]} m={MAT.std('#5d4037', 0.8)} />)}
++      {Array.from({ length: 10 }, (_, i) => <mesh key={i} geometry={GEO.sphere} material={MAT.std(goods[i % 4], 0.7)} position={[-1.2 + (i % 5) * 0.6, 1.05, -0.35 + Math.floor(i / 5) * 0.7]} scale={[0.5, 0.32, 0.5]} castShadow />)}
++      {umbrella ? (
++        <>
++          <C p={[0, 1.4, -0.9]} s={[0.06, 2.8, 0.06]} m={MAT.std('#eee', 0.5)} />
++          <mesh geometry={GEO.cone} material={tarp} position={[0, 2.85, -0.9]} scale={[3.6, 0.7, 3.6]} castShadow />
++        </>
++      ) : (
++        <>
++          {[[-1.5, -0.8], [1.5, -0.8], [-1.5, 0.8], [1.5, 0.8]].map(([lx, lz], i) => <B key={i} p={[lx, 1.25, lz]} s={[0.06, 2.5, 0.06]} m={MAT.std('#9e9e9e', 0.5, 0.5)} />)}
++          <B p={[0, 2.55, 0]} r={[0.12, 0, 0]} s={[3.4, 0.04, 2.2]} m={tarp} />
++        </>
++      )}
++      {/* canastos y huacales en el piso */}
++      <B p={[1.1, 0.2, 1.2]} s={[0.6, 0.4, 0.45]} m={MAT.std('#a1887f', 0.9)} />
++      <B p={[-1.1, 0.2, 1.2]} s={[0.6, 0.4, 0.45]} m={MAT.std('#8d6e63', 0.9)} />
++    </group>
++  );
++}
++
++/** Galería techada del mercado público (estructura abierta con cubierta metálica). */
++export function MarketShed({ x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: number }) {
++  const steel = MAT.std('#90a4ae', 0.4, 0.6);
++  const roof = MAT.std('#b0bec5', 0.5, 0.5);
++  const cols: [number, number][] = [];
++  for (let x = x0; x <= x1 + 0.1; x += (x1 - x0) / 4) for (let z = z0; z <= z1 + 0.1; z += (z1 - z0) / 4) if (x === x0 || x >= x1 - 0.1 || z === z0 || z >= z1 - 0.1) cols.push([x, z]);
++  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
++  return (
++    <group>
++      {cols.map(([x, z], i) => <C key={i} p={[x, 3.5, z]} s={[0.4, 7, 0.4]} m={steel} />)}
++      {[-1, 1].map((s) => <B key={s} p={[cx, 7.6, cz + s * (z1 - z0) / 4]} r={[s * 0.22, 0, 0]} s={[x1 - x0 + 2, 0.15, (z1 - z0) / 2 + 1.5]} m={roof} />)}
++      <B p={[cx, 8.15, cz]} s={[x1 - x0 + 2, 0.3, 0.6]} m={steel} />
++      <Slab x0={x0} x1={x1} z0={z0} z1={z1} y={0.03} m={pbr('concrete', [10, 10], { tint: '#bdb6a8' })} />
++      <B p={[x0 - 0.2, 9, cz]} s={[0.3, 1.6, 14]} m={MAT.std('#1b5e20', 0.5)} />
++      <Label text="MERCADO PÚBLICO" p={[x0 - 0.4, 9, cz]} w={13} h={1.3} bg="#1b5e20" fg="#ffffff" r={[0, -Math.PI / 2, 0]} />
++    </group>
++  );
++}
++
++/** Poste con conexiones eléctricas improvisadas (riesgo eléctrico y de incendio). */
++export function TangledPole({ x, z, targets }: { x: number; z: number; targets: [number, number][] }) {
++  const wire = MAT.std('#111111', 0.6);
++  const lines = useMemo(() => targets.flatMap(([tx, tz], i) => [0, 1, 2].map((k) => {
++    const ax = x, ay = 7.2 - k * 0.25, az = z, bx = tx, by = 2.6 + (i % 2) * 0.2, bz = tz;
++    const mid = new THREE.Vector3((ax + bx) / 2, (ay + by) / 2 - 0.5, (az + bz) / 2);
++    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(ax, ay, az), mid, new THREE.Vector3(bx, by, bz));
++    return new THREE.TubeGeometry(curve, 10, 0.022, 4, false);
++  })), [x, z, targets]);
++  useEffect(() => () => lines.forEach((g) => g.dispose()), [lines]);
++  return (
++    <group>
++      <C p={[x, 4, z]} s={[0.35, 8, 0.35]} m={MAT.std('#9e9e9e', 0.8)} />
++      <B p={[x, 7.4, z]} s={[1.8, 0.15, 0.15]} m={MAT.std('#757575', 0.8)} />
++      <mesh geometry={GEO.cyl} material={MAT.std('#607d8b', 0.5, 0.5)} position={[x + 0.6, 6.2, z]} scale={[0.6, 1, 0.6]} />
++      {/* nudo de cables */}
++      {Array.from({ length: 6 }, (_, i) => <mesh key={i} geometry={GEO.torus} material={wire} position={[x, 5.6 - i * 0.12, z]} rotation={[Math.PI / 2 + i * 0.3, i, 0]} scale={[0.6 + (i % 3) * 0.15, 0.6, 0.6]} />)}
++      {lines.map((g, i) => <mesh key={i} geometry={g} material={wire} />)}
++    </group>
++  );
++}
++
++// ---------------- Bloques de relleno (edificios bajos de colores) ----------------
++export function LowBlock({ x, z, w, d, h, color, seed = 0 }: { x: number; z: number; w: number; d: number; h: number; color: string; seed?: number }) {
++  const wall = pbr('plaster', [w / 3, h / 3], { tint: color });
++  const rows = Math.max(1, Math.floor(h / 3.2));
++  return (
++    <group position={[x, 0, z]}>
++      <B p={[0, h / 2, 0]} s={[w, h, d]} m={wall} />
++      <B p={[0, h + 0.3, 0]} s={[w + 0.3, 0.6, d + 0.3]} m={MAT.std('#d7d2c8', 0.8)} />
++      {Array.from({ length: rows }, (_, r) => [-1, 1].map((side) => Array.from({ length: Math.max(1, Math.floor(w / 3.4)) }, (_, k) => (
++        <B key={`${r}-${side}-${k}`} p={[-w / 2 + 1.7 + k * 3.4, 1.9 + r * 3.2, side * (d / 2 + 0.02)]} s={[1.4, 1.5, 0.05]} m={MAT.glass(seed % 2 ? '#5f7f90' : '#6f8fa0', 0.75)} shadow={false} />
++      ))))}
++      {seed % 3 === 0 && <B p={[w / 4, h + 1, 0]} s={[1.2, 1.4, 1.2]} m={MAT.std('#eceff1', 0.5)} />}
++    </group>
++  );
++}
++
++// ---------------- Personas que caminan (ida y vuelta) ----------------
++export function Stroller({ a, b, look, speed = 1.1, t0 = 0 }: { a: [number, number]; b: [number, number]; look: HumanLook; speed?: number; t0?: number }) {
++  const g = useRef<THREE.Group>(null!);
++  const h = useRef<HumanHandle>(null);
++  const t = useRef(t0);
++  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
++  useFrame((_, raw) => {
++    if (!g.current) return;
++    const dt = Math.min(raw, 0.1);
++    const px = g.current.position.x, pz = g.current.position.z;
++    const near = Math.hypot(world.player.x - px, world.player.z - pz) < 1.6;
++    if (!near) t.current += dt * speed;
++    const s = ((t.current % (2 * L)) + 2 * L) % (2 * L);
++    const fwd = s < L;
++    const u = fwd ? s / L : 2 - s / L;
++    g.current.position.set(a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u);
++    g.current.rotation.y = Math.atan2((b[0] - a[0]) * (fwd ? 1 : -1), (b[1] - a[1]) * (fwd ? 1 : -1));
++    h.current?.setSpeed(near ? 0 : speed * 1.2);
++  });
++  return <group ref={g} userData={{ noBatch: true }}><Human ref={h} look={look} seed={t0} /></group>;
++}
++
++// ---------------- Tránsito simple por tramos rectos ----------------
++export interface Lane { a: [number, number]; b: [number, number] }
++export function LaneCar({ lane, kind, color, t0, speed, idx }: { lane: Lane; kind: VehicleKind; color: string; t0: number; speed: number; idx: number }) {
++  const g = useRef<THREE.Group>(null!);
++  const body = useRef<THREE.Group>(null);
++  const t = useRef(t0);
++  const v = useRef(speed);
++  const L = Math.hypot(lane.b[0] - lane.a[0], lane.b[1] - lane.a[1]);
++  const fx = (lane.b[0] - lane.a[0]) / L, fz = (lane.b[1] - lane.a[1]) / L;
++  const half = kind === 'bus' ? 6 : 2.5;
++  useEffect(() => { world.vehicles[idx] = { x: 0, z: 0 }; return () => { world.vehicles[idx] = { x: 9999, z: 9999 }; }; }, [idx]);
++  useFrame((_, raw) => {
++    if (!g.current) return;
++    const dt = Math.min(raw, 0.1);
++    const x = g.current.position.x, z = g.current.position.z;
++    const rel = (ox: number, oz: number) => { const px = ox - x, pz = oz - z; return { ahead: px * fx + pz * fz, lat: Math.abs(px * fz - pz * fx) }; };
++    const p = rel(world.player.x, world.player.z);
++    let danger = p.ahead > 0 && p.ahead < half + 6 && p.lat < 2.3;
++    world.vehicles.forEach((o, j) => { if (j === idx) return; const r = rel(o.x, o.z); if (r.ahead > 0 && r.ahead < half + (o.len ?? 2.5) + 2.5 && r.lat < 1.6) danger = true; });
++    v.current += ((danger ? 0 : speed) - v.current) * Math.min(1, dt * (danger ? 4 : 1));
++    t.current = (t.current + v.current * dt) % L;
++    const nx = lane.a[0] + fx * t.current, nz = lane.a[1] + fz * t.current;
++    g.current.position.set(nx, 0, nz);
++    g.current.rotation.y = Math.atan2(fx, fz);
++    // se oculta al reaparecer en el inicio del tramo
++    g.current.visible = t.current > 3 && t.current < L - 3;
++    const slot = world.vehicles[idx];
++    if (slot) { slot.x = nx; slot.z = nz; slot.hx = fx; slot.hz = fz; slot.len = half; slot.kind = kind; }
++    spinWheels(body.current, v.current * dt);
++  });
++  return <group ref={g} userData={{ noBatch: true }}><Vehicle ref={body} kind={kind} color={color} /></group>;
++}
++
++// ---------------- Aguacero y arroyo ----------------
++const flowTex = (() => {
++  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
++  const g = c.getContext('2d')!;
++  g.fillStyle = '#7b6a4a'; g.fillRect(0, 0, 64, 256);
++  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(230,220,200,${0.15 + Math.random() * 0.3})`; g.fillRect(Math.random() * 64, Math.random() * 256, 1 + Math.random() * 3, 8 + Math.random() * 30); }
++  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
++})();
++
++/** Agua del arroyo: sube con el aguacero y corre hacia el río. */
++export function ArroyoWater({ rects }: { rects: { x0: number; x1: number; z0: number; z1: number; dir: 'z' | 'x' }[] }) {
++  const g = useRef<THREE.Group>(null!);
++  const level = useRef(0);
++  const mats = useMemo(() => rects.map((r) => {
++    const t = flowTex.clone(); t.needsUpdate = true;
++    t.repeat.set(r.dir === 'z' ? (r.x1 - r.x0) / 4 : (r.z1 - r.z0) / 4, r.dir === 'z' ? (r.z1 - r.z0) / 12 : (r.x1 - r.x0) / 12);
++    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.92 });
++  }), [rects]);
++  useFrame((_, dt) => {
++    if (!g.current) return;
++    const on = useGame.getState().baqRain > performance.now();
++    level.current += ((on ? 1 : 0) - level.current) * Math.min(1, dt * (on ? 0.5 : 0.35));
++    g.current.visible = level.current > 0.02;
++    g.current.position.y = level.current * 0.55;
++    mats.forEach((m) => { if (m.map) m.map.offset.y -= dt * 1.6 * level.current; });
++  });
++  return (
++    <group ref={g} visible={false} userData={{ noBatch: true }}>
++      {rects.map((r, i) => (
++        <mesh key={i} rotation={[-Math.PI / 2, 0, r.dir === 'x' ? -Math.PI / 2 : 0]} position={[(r.x0 + r.x1) / 2, 0.05, (r.z0 + r.z1) / 2]} material={mats[i]}>
++          <planeGeometry args={r.dir === 'z' ? [r.x1 - r.x0, r.z1 - r.z0] : [r.z1 - r.z0, r.x1 - r.x0]} />
++        </mesh>
++      ))}
++    </group>
++  );
++}
++
++/** Lluvia alrededor de la cámara mientras dura el aguacero. */
++export function Rain() {
++  const ref = useRef<THREE.LineSegments>(null!);
++  const N = 1400;
++  const geo = useMemo(() => {
++    const g = new THREE.BufferGeometry();
++    const p = new Float32Array(N * 6);
++    for (let i = 0; i < N; i++) { const x = (Math.random() - 0.5) * 60, y = Math.random() * 30, z = (Math.random() - 0.5) * 60; p.set([x, y, z, x + 0.05, y - 0.9, z], i * 6); }
++    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
++    return g;
++  }, []);
++  const mat = useMemo(() => new THREE.LineBasicMaterial({ color: '#c8d6e0', transparent: true, opacity: 0.55 }), []);
++  useFrame(({ camera }, dt) => {
++    if (!ref.current) return;
++    const on = useGame.getState().baqRain > performance.now();
++    ref.current.visible = on;
++    if (!on) return;
++    ref.current.position.set(camera.position.x, 0, camera.position.z);
++    const a = geo.attributes.position as THREE.BufferAttribute;
++    const arr = a.array as Float32Array;
++    for (let i = 0; i < N; i++) {
++      let y = arr[i * 6 + 1] - dt * 26;
++      if (y < 0) y += 30;
++      arr[i * 6 + 1] = y; arr[i * 6 + 4] = y - 0.9;
++    }
++    a.needsUpdate = true;
++  });
++  return <lineSegments ref={ref} geometry={geo} material={mat} visible={false} frustumCulled={false} userData={{ noBatch: true }} />;
++}
++
++/** Objetos arrastrados por el arroyo (caneca y carro vacío) durante el aguacero. */
++export function Debris({ path }: { path: [number, number][] }) {
++  const g = useRef<THREE.Group>(null!);
++  const t = useRef(0);
++  const segs = useMemo(() => { let acc = 0; return path.slice(1).map((p, i) => { const a = path[i]; const l = Math.hypot(p[0] - a[0], p[1] - a[1]); const s = { a, b: p, l, start: acc }; acc += l; return s; }); }, [path]);
++  const total = segs.reduce((s, x) => s + x.l, 0);
++  useFrame(({ clock }, dt) => {
++    if (!g.current) return;
++    const on = useGame.getState().baqRain > performance.now();
++    g.current.visible = on && t.current > 0.5;
++    if (!on) { t.current = 0; return; }
++    t.current = Math.min(total, t.current + dt * 3.2);
++    const s = segs.find((x) => t.current <= x.start + x.l) ?? segs[segs.length - 1];
++    const u = (t.current - s.start) / s.l;
++    g.current.position.set(s.a[0] + (s.b[0] - s.a[0]) * u, 0.45 + Math.sin(clock.elapsedTime * 2) * 0.05, s.a[1] + (s.b[1] - s.a[1]) * u);
++    g.current.rotation.set(Math.sin(clock.elapsedTime * 1.3) * 0.12, Math.atan2(s.b[0] - s.a[0], s.b[1] - s.a[1]) + Math.sin(clock.elapsedTime * 0.7) * 0.4, 0.15);
++  });
++  return (
++    <group ref={g} visible={false} userData={{ noBatch: true }}>
++      <Vehicle kind="hatch" color="#b0bec5" />
++      <mesh geometry={GEO.cyl} material={MAT.std('#2e7d32', 0.7)} position={[1.8, 0.2, -3]} rotation={[Math.PI / 2, 0, 0.4]} scale={[0.6, 0.9, 0.6]} />
++    </group>
++  );
++}
++
++// ---------------- Vida en el río: taruyas (plantas flotantes) y lanchas ----------------
++/** Islas de taruya que bajan con la corriente hacia la desembocadura (norte) y dos lanchas. */
++export function RiverLife({ edge }: { edge: number }) {
++  const g = useRef<THREE.Group>(null!);
++  const items = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ x: edge - 8 - ((i * 37) % 120), z: -260 + ((i * 97) % 520), s: 1.2 + (i % 4) * 0.7, v: 0.9 + (i % 3) * 0.3 })), [edge]);
++  const leaf = MAT.std('#4c7a2a', 0.9);
++  const flower = MAT.std('#b39ddb', 0.7);
++  useFrame((_, dt) => {
++    if (!g.current) return;
++    g.current.children.forEach((c, i) => {
++      const it = items[i];
++      if (!it) return;
++      c.position.z -= dt * it.v;
++      if (c.position.z < -280) c.position.z = 260;
++      c.rotation.y += dt * 0.05;
++    });
++  });
++  return (
++    <>
++      <group ref={g} userData={{ noBatch: true }}>
++        {items.map((it, i) => (
++          <group key={i} position={[it.x, -0.5, it.z]} scale={[it.s, 1, it.s]}>
++            <mesh geometry={GEO.sphere} material={leaf} scale={[2.2, 0.35, 1.6]} />
++            <mesh geometry={GEO.sphere} material={leaf} position={[0.9, 0.05, 0.5]} scale={[1.2, 0.3, 1]} />
++            {i % 2 === 0 && <mesh geometry={GEO.sphere} material={flower} position={[0.2, 0.2, 0]} scale={[0.3, 0.2, 0.3]} />}
++          </group>
++        ))}
++      </group>
++      <Boat x={edge - 28} z={10} speed={4} />
++      <Boat x={edge - 60} z={-120} speed={-3} color="#1565c0" />
++    </>
++  );
++}
++function Boat({ x, z, speed, color = '#e0e0e0' }: { x: number; z: number; speed: number; color?: string }) {
++  const g = useRef<THREE.Group>(null!);
++  useFrame(({ clock }, dt) => {
++    if (!g.current) return;
++    g.current.position.z += dt * speed;
++    if (g.current.position.z > 260) g.current.position.z = -260;
++    if (g.current.position.z < -260) g.current.position.z = 260;
++    g.current.rotation.z = Math.sin(clock.elapsedTime * 1.4 + x) * 0.04;
++  });
++  return (
++    <group ref={g} position={[x, -0.35, z]} rotation={[0, speed > 0 ? 0 : Math.PI, 0]} userData={{ noBatch: true }}>
++      <B p={[0, 0.3, 0]} s={[2.2, 0.8, 7]} m={MAT.std(color, 0.5)} />
++      <mesh geometry={GEO.cone} material={MAT.std(color, 0.5)} position={[0, 0.3, 4.2]} rotation={[Math.PI / 2, 0, 0]} scale={[2.2, 1.6, 0.8]} />
++      <B p={[0, 1.2, -1]} s={[1.8, 0.1, 3]} m={MAT.std('#1e88e5', 0.6)} />
++      {[-0.8, 0.8].map((dx) => <B key={dx} p={[dx, 0.95, -1]} s={[0.06, 0.6, 0.06]} m={MAT.blackMetal()} />)}
++      <B p={[0, 0.5, -3.6]} s={[0.5, 0.7, 0.5]} m={MAT.std('#212121', 0.5)} />
++    </group>
++  );
++}
+diff --git a/src/scene/cityLife.tsx b/src/scene/cityLife.tsx
+index bcfdf6d..6508db4 100644
+--- a/src/scene/cityLife.tsx
++++ b/src/scene/cityLife.tsx
+@@ -59,16 +59,16 @@ const awningM = (c: string) => { let m = awningCache.get(c); if (!m) { m = awnin
+ /** Vitrina iluminada con productos (cajas de colores) detrás del vidrio. */
+ const shelfColors = ['#e57373', '#64b5f6', '#ffd54f', '#81c784', '#ba68c8', '#ffb74d', '#4dd0e1'];
+ 
+-export interface ShopUnit { x: number; z: number; yaw: number; w: number; shop: number; floors: number; wall: string; insurer?: string }
++export interface ShopUnit { x: number; z: number; yaw: number; w: number; shop: number; floors: number; wall: string; insurer?: string; label?: { name: string; bg: string; fg?: string; awning: string }; plaster?: boolean }
+ 
+ /** Local de planta baja con dos o tres pisos de vivienda encima. Fachada hacia +z local. */
+ export function Shop({ u }: { u: ShopUnit }) {
+   const ins = u.insurer ? INSURER_BY_ID[u.insurer] : null;
+-  const s = ins ? { name: ins.name, bg: ins.color, fg: '#ffffff', awning: ins.accent } : SHOP_NAMES[u.shop % SHOP_NAMES.length];
++  const s = ins ? { name: ins.name, bg: ins.color, fg: '#ffffff', awning: ins.accent } : u.label ?? SHOP_NAMES[u.shop % SHOP_NAMES.length];
+   const d = 5.4, gh = 4.2, fh = 3.0;
+   const h = gh + u.floors * fh;
+   // fachadas de ladrillo a la vista (típicas de Bogotá) alternadas con pañete pintado
+-  const wallM = u.shop % 2 === 0 && !u.insurer ? pbr('brick', [u.w / 2.2, h / 2.2]) : pbr('plaster', [u.w / 3, h / 3], { tint: u.wall });
++  const wallM = u.shop % 2 === 0 && !u.insurer && !u.plaster ? pbr('brick', [u.w / 2.2, h / 2.2]) : pbr('plaster', [u.w / 3, h / 3], { tint: u.wall });
+   return (
+     <group position={[u.x, 0.16, u.z]} rotation={[0, u.yaw, 0]}>
+       <B p={[0, h / 2, 0]} s={[u.w, h, d]} m={wallM} />
+diff --git a/src/scene/mallStores.tsx b/src/scene/mallStores.tsx
+index ee1e9c5..f53a21e 100644
+--- a/src/scene/mallStores.tsx
++++ b/src/scene/mallStores.tsx
+@@ -228,7 +228,7 @@ export function StoreStaff() {
+             const ins = INSURER_BY_ID[s.insurer!];
+             say({
+               speaker: s.staff.name, role: s.staff.role,
+-              lines: [`Bienvenido a ${ins.name}, ahora también en Guayacán Plaza. ${ins.profile}`],
++              lines: [`Bienvenido a ${ins.name}, ahora también en ${useGame.getState().exitTo?.scene === 'barranquilla' ? 'Brisas del Caribe' : 'Guayacán Plaza'}. ${ins.profile}`],
+               choices: [
+                 { text: ins.soat ? 'SOAT, seguro de autos y portafolio' : 'Ver nuestro portafolio', action: () => { useGame.setState({ dialog: null, insurerId: ins.id }); useGame.getState().openPanel('seguros'); } },
+                 { text: 'Comparar aseguradoras', action: () => { useGame.setState({ dialog: null }); useGame.getState().openPanel('insurers'); } },
+diff --git a/src/styles.css b/src/styles.css
+index 2628c5a..5bdc22c 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -420,3 +420,14 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
+ .account-name b, .account-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .account-name small { color: #5f6b66; }
+ .btn.small { min-height: 34px; padding: 6px 10px; font-size: 0.85em; flex: none; }
++
++/* Barranquilla: viaje y ruta */
++.travel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
++.travel-card { display: flex; flex-direction: column; gap: 6px; padding: 14px; text-align: left; }
++.travel-card b { font-size: 1.1em; }
++.travel-card small { opacity: 0.9; }
++.route-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
++.route-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
++.route-list li.done { background: rgba(46, 125, 50, 0.08); border-color: rgba(46, 125, 50, 0.4); }
++.route-list li > div { flex: 1; min-width: 0; }
++.route-check { font-weight: 700; color: var(--green); width: 18px; text-align: center; }
+diff --git a/src/ui/BaqUI.tsx b/src/ui/BaqUI.tsx
+new file mode 100644
+index 0000000..f1b331c
+--- /dev/null
++++ b/src/ui/BaqUI.tsx
+@@ -0,0 +1,106 @@
++// Paneles de Barranquilla: viaje entre ciudades, Ruta Barranquilla y caso de accidente de trabajo (ARL).
++import { useState } from 'react';
++import { Modal, closePanel } from './common';
++import { Quiz } from './ClaimsUI';
++import { useGame } from '../game/store';
++import { cop } from '../game/claims';
++import { BAQ_STOPS, BAQ_ARRIVAL, ARL_CASE, ARL_SCENARIOS, arlCosts } from '../game/content/barranquilla';
++import { HQ_DOOR } from '../game/cityData';
++import { sfx } from '../game/audio';
++
++export function travelTo(city: 'bogota' | 'barranquilla') {
++  closePanel();
++  sfx('door');
++  if (city === 'barranquilla') void useGame.getState().goScene('barranquilla', BAQ_ARRIVAL);
++  else void useGame.getState().goScene('city', { x: HQ_DOOR[0] + 3.6, z: HQ_DOOR[1] + 2.6, yaw: 0 });
++}
++
++export function ViajePanel() {
++  const scene = useGame((s) => s.scene);
++  const inBaq = scene === 'barranquilla';
++  return (
++    <Modal title="✈ Viajar entre ciudades" onClose={closePanel}>
++      <div className="travel-grid">
++        <button className={'btn travel-card ' + (inBaq ? 'primary' : '')} disabled={!inBaq} onClick={() => travelTo('bogota')}>
++          <b>Bogotá D.C.</b>
++          <small>Distrito Vivir, metro elevado, centro comercial Guayacán Plaza y el Centro Vivir Seguros.</small>
++          <small>Clima: 14 °C, lluvias frecuentes.</small>
++        </button>
++        <button className={'btn travel-card ' + (!inBaq ? 'primary' : '')} disabled={inBaq} onClick={() => travelTo('barranquilla')}>
++          <b>Barranquilla, Atlántico</b>
++          <small>Gran Malecón del río Magdalena, puerto, Paseo Bolívar, mercado público, arroyos y una empresa portuaria con ARL.</small>
++          <small>Clima: 28 a 34 °C. ¡Hidrátate!</small>
++        </button>
++      </div>
++      <p className="note">Antes de viajar: revisa si tu tarjeta de crédito o tu póliza incluye <b>asistencia en viaje</b> (atención médica de urgencia, pérdida de equipaje, regreso anticipado). Para viajes al exterior, algunos países exigen un seguro de viaje con cobertura mínima. Las coberturas dependen de cada póliza.</p>
++    </Modal>
++  );
++}
++
++export function BaqRutaPanel() {
++  const stops = useGame((s) => s.baqStops ?? {});
++  const goScene = useGame((s) => s.goScene);
++  const scene = useGame((s) => s.scene);
++  const done = BAQ_STOPS.filter((s) => stops[s.id]).length;
++  return (
++    <Modal title={`Ruta Barranquilla · ${done}/${BAQ_STOPS.length}`} onClose={closePanel} wide>
++      <p className="note">Visita cada parada y habla con las personas marcadas con <b>!</b>. Al completarlas obtienes la insignia <b>Explorador del Caribe</b>.</p>
++      <ol className="route-list">
++        {BAQ_STOPS.map((s) => (
++          <li key={s.id} className={stops[s.id] ? 'done' : ''}>
++            <span className="route-check" aria-hidden="true">{stops[s.id] ? '✓' : '○'}</span>
++            <div><b>{s.title}</b> <small className="muted">· {s.place}</small><br /><small>{s.lesson}</small></div>
++            <button className="btn small" onClick={() => { closePanel(); void goScene('barranquilla', s.spot); }} disabled={scene !== 'barranquilla' && scene !== 'bodega' && scene !== 'centrocomercial' && scene !== 'aseguradora'}>Ir</button>
++          </li>
++        ))}
++      </ol>
++    </Modal>
++  );
++}
++
++export function ArlCasoPanel() {
++  const [i, setI] = useState(0);
++  const [scenario, setScenario] = useState('aldia');
++  const costs = arlCosts();
++  const finish = () => {
++    closePanel();
++    const st = useGame.getState();
++    useGame.setState({ arlStep: 'fin' });
++    st.setObjective(null);
++    st.visitStop('bodega');
++    st.toast('Caso de accidente de trabajo gestionado correctamente', 'ok');
++  };
++  const sc = ARL_SCENARIOS.find((s) => s.id === scenario)!;
++  return (
++    <Modal title="Accidente de trabajo: ¿cuándo actúa la ARL?" onClose={() => closePanel()} wide>
++      {i < ARL_CASE.length ? (
++        <>
++          <p className="muted">Paso {i + 1} de {ARL_CASE.length}</p>
++          <Quiz key={i} prompt={ARL_CASE[i].q} options={ARL_CASE[i].options} onRight={() => setI(i + 1)} />
++        </>
++      ) : (
++        <>
++          <p className="note">Así quedaron los costos de la atención de Ramón (valores ilustrativos). Cambia la situación de la empresa para ver quién paga.</p>
++          <div className="seg" role="radiogroup">
++            {ARL_SCENARIOS.map((s) => <button key={s.id} role="radio" aria-checked={scenario === s.id} className={'btn ' + (scenario === s.id ? 'primary' : '')} onClick={() => setScenario(s.id)}>{s.title}</button>)}
++          </div>
++          <table className="settle-table">
++            <thead><tr><th>Concepto</th><th>Valor</th><th>Paga</th></tr></thead>
++            <tbody>
++              {costs.items.map((it) => <tr key={it.label}><td>{it.label}</td><td>{cop(it.value)}</td><td>{sc.who}</td></tr>)}
++              <tr className="total"><td><b>Total</b></td><td><b>{cop(costs.total)}</b></td><td><b>{sc.who}</b></td></tr>
++            </tbody>
++          </table>
++          <p className={sc.tone === 'ok' ? 'ok-text' : 'warn-text'}>{sc.text}</p>
++          <ul>
++            <li>El reporte del accidente (FURAT) se envía a la ARL y a la EPS dentro de los <b>2 días hábiles</b> siguientes.</li>
++            <li>La ARL paga la atención y el subsidio por incapacidad temporal (100 % del salario base de cotización).</li>
++            <li>Los trabajadores independientes (vendedores, recicladores, transportadores) pueden afiliarse por su cuenta.</li>
++            <li>La ARL no reemplaza la prevención: la escalera fija y el piso antideslizante evitan el próximo accidente.</li>
++          </ul>
++          <div className="actions"><button className="btn primary" onClick={finish}>Terminar el caso</button></div>
++        </>
++      )}
++    </Modal>
++  );
++}
+diff --git a/src/ui/ClaimsUI.tsx b/src/ui/ClaimsUI.tsx
+index 698dea2..5df802b 100644
+--- a/src/ui/ClaimsUI.tsx
++++ b/src/ui/ClaimsUI.tsx
+@@ -19,7 +19,7 @@ function award(badge: string, record: { sector: string; company: string; score:
+ }
+ 
+ /** Pregunta con opciones y retroalimentación inmediata. */
+-function Quiz({ prompt, options, onRight }: { prompt: string; options: { text: string; ok: boolean; why: string }[]; onRight: () => void }) {
++export function Quiz({ prompt, options, onRight }: { prompt: string; options: { text: string; ok: boolean; why: string }[]; onRight: () => void }) {
+   const [pick, setPick] = useState<number | null>(null);
+   const chosen = pick !== null ? options[pick] : null;
+   return (
+diff --git a/src/ui/HUD.tsx b/src/ui/HUD.tsx
+index 9755f86..2ea3ae5 100644
+--- a/src/ui/HUD.tsx
++++ b/src/ui/HUD.tsx
+@@ -18,7 +18,7 @@ export function HUD() {
+   const found = trackDef && m ? trackDef.spots.filter((s) => s.hazard && m.findings[s.id]).length : 0;
+   const inspected = m ? Object.keys(m.findings).length : 0;
+   const metroSt = useGame((s) => s.metroStation);
+-  const place = scene === 'city' ? 'Bogotá D.C. · Distrito Vivir' : scene === 'hq' ? 'Centro Vivir Seguros' : scene === 'metro' ? `Metro · Estación ${STATION_BY_ID[metroSt]?.name ?? ''}` : scene === 'centrocomercial' ? 'Centro Comercial Guayacán Plaza' : scene === 'carretera' ? 'Vía a la sabana' : scene === 'aseguradora' ? 'Oficina de seguros' : sector?.company ?? '';
++  const place = scene === 'city' ? 'Bogotá D.C. · Distrito Vivir' : scene === 'hq' ? 'Centro Vivir Seguros' : scene === 'metro' ? `Metro · Estación ${STATION_BY_ID[metroSt]?.name ?? ''}` : scene === 'centrocomercial' ? (useGame.getState().exitTo?.scene === 'barranquilla' ? 'Barranquilla · C.C. Brisas del Caribe' : 'Centro Comercial Guayacán Plaza') : scene === 'barranquilla' ? 'Barranquilla, Atlántico · 32 °C' : scene === 'bodega' ? 'Terminal Caribe Logística · Puerto'  : scene === 'carretera' ? 'Vía a la sabana' : scene === 'aseguradora' ? 'Oficina de seguros' : sector?.company ?? '';
+   const ring = 2 * Math.PI * 20;
+   const manager = trackDef?.npcs.find((n) => n.manager);
+   const objective = useGame((s) => s.objective);
+@@ -113,9 +113,9 @@ function Minimap() {
+       g.clearRect(0, 0, W, H);
+       g.save();
+       g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.clip();
+-      g.fillStyle = scene === 'city' ? '#5e7f52' : '#1f2925';
++      g.fillStyle = scene === 'city' ? '#5e7f52' : scene === 'barranquilla' ? '#c9c08f' : '#1f2925';
+       g.fillRect(0, 0, W, H);
+-      const scale = scene === 'city' ? 1.15 : 3.4;
++      const scale = scene === 'city' || scene === 'barranquilla' ? 1.15 : 3.4;
+       const px = world.player.x, pz = world.player.z;
+       // rotar el mapa para que la dirección de la cámara quede arriba
+       const heading = world.camera.yaw;
+@@ -130,6 +130,15 @@ function Minimap() {
+         for (const r of ROADS) { g.fillRect(tx(-CITY_HALF), tz(r - 5), CITY_HALF * 2 * scale, 10 * scale); g.fillRect(tx(r - 5), tz(-CITY_HALF), 10 * scale, CITY_HALF * 2 * scale); }
+         g.fillStyle = BRAND.green; g.fillRect(tx(-14), tz(-10), 28 * scale, 20 * scale);
+         for (const m of SECTOR_META) { g.fillStyle = m.roof; g.fillRect(tx(m.block[0] - 15), tz(m.block[1] - 10), 30 * scale, 20 * scale); }
++      } else if (scene === 'barranquilla') {
++        g.fillStyle = '#8a7a55'; g.fillRect(tx(-400), tz(-400), (400 - 100) * scale, 800 * scale);
++        g.fillStyle = '#e6d7b4'; g.fillRect(tx(-100), tz(-42), 27 * scale, 164 * scale);
++        g.fillStyle = '#3d4247';
++        g.fillRect(tx(-72), tz(-46), 12 * scale, 168 * scale); g.fillRect(tx(-72), tz(-46), 210 * scale, 12 * scale);
++        g.fillRect(tx(-58), tz(0), 118 * scale, 7 * scale); g.fillRect(tx(-58), tz(23), 118 * scale, 7 * scale); g.fillRect(tx(-13), tz(30), 10 * scale, 92 * scale);
++        g.fillStyle = '#a8a294'; g.fillRect(tx(-99), tz(-127), 75 * scale, 75 * scale);
++        g.fillStyle = '#d9b77a'; g.fillRect(tx(2), tz(44), 72 * scale, 74 * scale);
++        g.fillStyle = '#00838f'; g.fillRect(tx(34), tz(-95), 52 * scale, 26 * scale);
+       } else if (layout) {
+         for (const r of layout.rooms) { g.fillStyle = r.def.floor ?? '#999'; g.fillRect(tx(r.x0), tz(r.z0), (r.x1 - r.x0) * scale, (r.z1 - r.z0) * scale); }
+         g.strokeStyle = '#f2f2f2'; g.lineWidth = 2;
+diff --git a/src/ui/MapPanel.tsx b/src/ui/MapPanel.tsx
+index 228e17d..d16080c 100644
+--- a/src/ui/MapPanel.tsx
++++ b/src/ui/MapPanel.tsx
+@@ -12,12 +12,14 @@ import { BRAND } from '../game/brand';
+ import { METRO_STATIONS, stationStreetSpawn, MALL_DOOR } from '../game/metro';
+ import { ACCIDENT } from '../game/content/accident';
+ import { startQuake } from '../scene/accidentScene';
++import { BAQ, BAQ_STOPS, BAQ_MALL_DOOR, BODEGA_DOOR, BAQ_ARRIVAL } from '../game/content/barranquilla';
+ 
+ export function MapPanel() {
+   const scene = useGame((s) => s.scene);
++  const sector = useGame((s) => s.sector);
+   return (
+-    <Modal title={scene === 'city' ? 'Mapa de sectores' : 'Plano del lugar'} onClose={closePanel} wide>
+-      {scene === 'city' ? <CityMap /> : scene === 'hq' ? <HqMap /> : <InteriorMap />}
++    <Modal title={scene === 'city' ? 'Mapa de Bogotá' : scene === 'barranquilla' ? 'Mapa de Barranquilla' : 'Plano del lugar'} onClose={closePanel} wide>
++      {scene === 'city' ? <CityMap /> : scene === 'hq' ? <HqMap /> : scene === 'barranquilla' ? <BaqMap /> : sector ? <InteriorMap /> : <PlainMap />}
+     </Modal>
+   );
+ }
+@@ -96,6 +98,7 @@ function CityMap() {
+       <div className="actions" style={{ justifyContent: 'flex-start' }}>
+         <button className="btn" onClick={() => { closePanel(); startQuake(); }}>🌎 Iniciar simulacro de sismo</button>
+         <button className="btn" onClick={() => useGame.getState().openPanel('proteccion')}>🛡 Mi protección personal</button>
++        <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Viajar a Barranquilla</button>
+       </div>
+       <div className="map-legend">
+         <span><i style={{ background: '#d32f2f' }} /> Siniestro vial</span>
+@@ -171,3 +174,68 @@ function InteriorMap() {
+     </>
+   );
+ }
++
++/** Plano sencillo para interiores sin distribución por salas (centro comercial, oficinas, bodega). */
++function PlainMap() {
++  const scene = useGame((s) => s.scene);
++  const exitTo = useGame((s) => s.exitTo);
++  const inBaq = scene === 'bodega' || exitTo?.scene === 'barranquilla';
++  return (
++    <>
++      <p className="note">Busca la salida marcada con ► para volver a la calle.</p>
++      {inBaq && <div className="actions" style={{ justifyContent: 'flex-start' }}><button className="btn" onClick={() => useGame.getState().openPanel('baqRuta')}>🧭 Ruta Barranquilla</button></div>}
++    </>
++  );
++}
++
++function BaqMap() {
++  const goScene = useGame((s) => s.goScene);
++  const stops = useGame((s) => s.baqStops ?? {});
++  const vb = { x: -110, z: -130, w: 252, h: 256 };
++  const R = (r: { x0: number; x1: number; z0: number; z1: number }, fill: string, extra?: object) => <rect x={r.x0} y={r.z0} width={r.x1 - r.x0} height={r.z1 - r.z0} fill={fill} {...extra} />;
++  const go = (x: number, z: number, yaw = 0) => { closePanel(); void goScene('barranquilla', { x, z, yaw }); };
++  return (
++    <>
++      <p className="note">Toca un lugar para ir. Los círculos numerados son las paradas de la Ruta Barranquilla (verde = visitada).</p>
++      <svg viewBox={`${vb.x} ${vb.z} ${vb.w} ${vb.h}`} className="map-svg" role="img" aria-label="Mapa de Barranquilla">
++        <rect x={vb.x} y={vb.z} width={vb.w} height={vb.h} fill="#c9c08f" />
++        <rect x={vb.x} y={vb.z} width={BAQ.riverEdge - vb.x} height={vb.h} fill="#8a7a55" />
++        <text x={-105} y={20} fontSize={6} fill="#fff" transform="rotate(-90 -105 20)">RÍO MAGDALENA</text>
++        {R(BAQ.malecon, '#e6d7b4')}
++        {R({ x0: BAQ.avenida.x0, x1: BAQ.avenida.x1, z0: BAQ.calle30.z0, z1: 122 }, '#555')}
++        {R({ x0: -72, x1: 138, z0: BAQ.calle30.z0, z1: BAQ.calle30.z1 }, '#555')}
++        {R({ x0: BAQ.paseo.x0, x1: BAQ.paseo.x1, z0: 0, z1: 30 }, '#555')}
++        {R({ x0: BAQ.paseo.x0, x1: BAQ.paseo.x1, z0: BAQ.paseo.median0, z1: BAQ.paseo.median1 }, '#d8cdb0')}
++        {R({ x0: BAQ.carrera.x0, x1: BAQ.carrera.x1, z0: 30, z1: 122 }, '#555')}
++        {R(BAQ.arroyo, '#6d8fa8')}
++        {R(BAQ.port, '#a8a294')}
++        {R(BAQ.bodega, '#0b5394')}
++        {R(BAQ.market, '#d9b77a')}
++        {R(BAQ.shed, '#b0bec5')}
++        {R({ x0: BAQ.mall.x - BAQ.mall.w / 2, x1: BAQ.mall.x + BAQ.mall.w / 2, z0: BAQ.mall.z - BAQ.mall.d / 2, z1: BAQ.mall.z + BAQ.mall.d / 2 }, '#00838f')}
++        {R(BAQ.church, '#efe3c8')}
++        {R({ x0: 34.5, x1: 75.5, z0: -32, z1: -25 }, '#1e5aa8')}
++        <circle cx={BAQ.ventana.x} cy={BAQ.ventana.z} r={9} fill="#e53935" />
++        <g style={{ cursor: 'pointer' }} onClick={() => go(BAQ_ARRIVAL.x, BAQ_ARRIVAL.z, BAQ_ARRIVAL.yaw)}><MapLabel x={-86} y={-20} text="Gran Malecón" color="#fff59d" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(BODEGA_DOOR.x, BODEGA_DOOR.z + 2.6)}><MapLabel x={-60} y={-100} text="Puerto · Terminal Caribe (ARL)" color="#90caf9" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(0, 12, Math.PI)}><MapLabel x={0} y={15} text="Paseo Bolívar" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(10, 50, Math.PI)}><MapLabel x={40} y={56} text="Mercado público" color="#ffe082" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(34, -13, -Math.PI / 2)}><MapLabel x={25} y={-18} text="Calle de arroyo" color="#81d4fa" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(BAQ_MALL_DOOR.x, BAQ_MALL_DOOR.z + 2, Math.PI)}><MapLabel x={BAQ.mall.x} y={BAQ.mall.z} text="C.C. Brisas del Caribe" color="#b2ebf2" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(55, -21, Math.PI)}><MapLabel x={55} y={-36} text="Aseguradoras" color="#bbdefb" /></g>
++        <g style={{ cursor: 'pointer' }} onClick={() => go(BAQ.ventana.x - 12, BAQ.ventana.z + 14, Math.PI)}><MapLabel x={BAQ.ventana.x} y={BAQ.ventana.z - 13} text="Ventana al Mundo" /></g>
++        {BAQ_STOPS.map((s, i) => (
++          <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => go(s.spot.x, s.spot.z, s.spot.yaw)}>
++            <circle cx={s.spot.x} cy={s.spot.z} r={4.2} fill={stops[s.id] ? '#2e7d32' : '#f2b705'} stroke="#fff" strokeWidth={1} />
++            <text x={s.spot.x} y={s.spot.z + 2} textAnchor="middle" fontSize={5} fontWeight={700} fill="#fff">{i + 1}</text>
++          </g>
++        ))}
++        <circle cx={world.player.x} cy={world.player.z} r={3.5} fill="#fff" stroke="#000" />
++      </svg>
++      <div className="actions" style={{ justifyContent: 'flex-start' }}>
++        <button className="btn primary" onClick={() => useGame.getState().openPanel('baqRuta')}>🧭 Ruta Barranquilla</button>
++        <button className="btn" onClick={() => useGame.getState().openPanel('viaje')}>✈ Volver a Bogotá</button>
++      </div>
++    </>
++  );
++}
+diff --git a/tests/e2e.mjs b/tests/e2e.mjs
+index 3bc6375..12dd5c2 100644
+--- a/tests/e2e.mjs
++++ b/tests/e2e.mjs
+@@ -68,7 +68,7 @@ async function waitWelcome(page) {
+ }
+ async function finishDialog(page) {
+   for (let i = 0; i < 20; i++) {
+-    const d = await page.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return s.dialog ? { choices: !!s.dialog.choices } : null; });
++    const d = await page.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return s.dialog ? { choices: !!s.dialog.choices && s.dialog.idx >= s.dialog.lines.length - 1 } : null; });
+     if (!d || d.choices) return d;
+     await page.keyboard.press('e');
+     await page.waitForTimeout(80);
+@@ -163,7 +163,7 @@ async function playMission(page, sectorId, shotName) {
+ let INS = {};
+ try {
+   // ---------------- Escritorio ----------------
+-  if (process.env.E2E_ONLY !== 'mobile') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+   const { ctx, page } = await newPage();
+   await page.goto(BASE);
+   await page.waitForSelector('text=PREVIVA');
+@@ -346,7 +346,7 @@ try {
+   await mctx.close();
+ 
+   // ---------------- Escuela de conducción ----------------
+-  if (process.env.E2E_ONLY !== 'mobile') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+     const { ctx: dctx, page: c } = await newPage();
+     const D = () => c.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); const w = window.__PREVIVA__.world; return { scene: s.scene, panel: s.panel, drive: s.drive, inCar: w.drive.inCar, inf: s.infraction?.code ?? null, badges: s.badges }; });
+     await c.goto(BASE);
+@@ -500,7 +500,7 @@ try {
+   }
+ 
+   // ---------------- Metro (abordar y viajar) y centro comercial ----------------
+-  if (process.env.E2E_ONLY !== 'mobile') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+     const { ctx: mctx2, page: q } = await newPage();
+     const Q = () => q.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, st: s.metroStation, ride: !!s.metroRide, near: s.nearby?.id }; });
+     await q.goto(BASE);
+@@ -564,7 +564,7 @@ try {
+   }
+ 
+   // ---------------- Siniestros, sismo, agencia y protección ----------------
+-  if (process.env.E2E_ONLY !== 'mobile') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+     const { ctx: sctx, page: z } = await newPage();
+     const ZS = () => z.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { step: s.accidentStep, panel: s.panel, quake: s.quake, badges: s.badges, near: s.nearby?.id }; });
+     await z.goto(BASE);
+@@ -645,6 +645,87 @@ try {
+     await sctx.close();
+   }
+ 
++  // ---------------- Barranquilla: viaje, ruta, arroyo, bodega ARL, centro comercial y aseguradora ----------------
++  if (process.env.E2E_ONLY !== 'mobile') {
++    const { ctx: bctx, page: bq } = await newPage();
++    const BS = () => bq.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, panel: s.panel, stops: s.baqStops ?? {}, arl: s.arlStep, near: s.nearby?.id, help: s.help?.text ?? '', exitTo: s.exitTo }; });
++    await bq.goto(BASE);
++    await bq.getByRole('button', { name: 'Comenzar' }).click();
++    await bq.getByRole('button', { name: 'Comenzar aventura' }).click();
++    await waitScene(bq, 'hq');
++    await waitWelcome(bq);
++    await bq.evaluate(() => window.__PREVIVA__.useGame.getState().goScene('city', { x: 3.6, z: 14.6, yaw: 0 }));
++    await waitScene(bq, 'city');
++    await bq.keyboard.press('m');
++    await bq.getByRole('button', { name: /Viajar a Barranquilla/ }).click();
++    await bq.getByRole('button', { name: /Barranquilla, Atlántico/ }).click();
++    await waitScene(bq, 'barranquilla');
++    await bq.waitForTimeout(1500);
++    await bq.screenshot({ path: `${OUT}/50-barranquilla-malecon.png` });
++    log((await BS()).scene === 'barranquilla', 'Barranquilla: viaje desde el mapa de Bogotá al Gran Malecón');
++    // paradas con personajes
++    for (const [npc, stop] of [['npc-baq-guia', 'malecon'], ['npc-baq-cables', 'cables'], ['npc-baq-frutas', 'frutas']]) {
++      await teleportTo(bq, npc, [0, 1.2]); await bq.keyboard.press('e'); await finishDialog(bq);
++      await bq.waitForTimeout(200);
++      log(!!(await BS()).stops[stop], `Barranquilla: parada “${stop}” registrada al conversar`);
++    }
++    // aguacero en la calle de arroyo
++    const colsBefore = await bq.evaluate(() => window.__PREVIVA__.world.colliders.length);
++    await teleportTo(bq, 'npc-baq-defensa', [1.2, 0]); await bq.keyboard.press('e'); await finishDialog(bq);
++    await bq.getByRole('button', { name: /Simular un aguacero/ }).click();
++    await bq.waitForTimeout(1500);
++    const colsAfter = await bq.evaluate(() => window.__PREVIVA__.world.colliders.length);
++    await bq.screenshot({ path: `${OUT}/51-barranquilla-arroyo.png` });
++    log(colsAfter === colsBefore + 2 && !!(await BS()).stops.arroyo, 'Barranquilla: con el aguacero el arroyo corre y bloquea el paso');
++    // bodega portuaria: accidente de trabajo y ARL
++    await teleportTo(bq, 'door-bodega', [0, 1.2]); await bq.keyboard.press('e');
++    await waitScene(bq, 'bodega');
++    await teleportTo(bq, 'npc-bodega-ingrid', [1.2, 0]); await bq.keyboard.press('e'); await finishDialog(bq);
++    log((await BS()).arl === 'aviso', 'bodega ARL: la coordinadora de SST presenta la empresa y ocurre el accidente');
++    await bq.waitForFunction(() => window.__PREVIVA__.world.interactables.has('npc-bodega-ramon'), null, { timeout: 10000 });
++    await teleportTo(bq, 'npc-bodega-ramon', [0, 1.2]); await bq.keyboard.press('e'); await finishDialog(bq);
++    await bq.waitForSelector('.modal >> text=¿cuándo actúa la ARL?', { timeout: 5000 }).catch(() => {});
++    await bq.screenshot({ path: `${OUT}/52a-bodega-ramon.png` });
++    for (const re of [/Asegurar la zona/, /2 días hábiles/, /La ARL: paga/, /Investigar el accidente/]) {
++      await bq.locator('.modal .menu-col button', { hasText: re }).click();
++      await bq.getByRole('button', { name: 'Continuar', exact: true }).click();
++    }
++    await bq.locator('.modal button', { hasText: 'Trabajador sin afiliar' }).click();
++    const arlTxt = await bq.locator('.modal').innerText();
++    await bq.screenshot({ path: `${OUT}/52-bodega-arl.png` });
++    log(/de su bolsillo/.test(arlTxt) && /2 días hábiles/.test(arlTxt), 'bodega ARL: liquidación comparada (al día, en mora, sin afiliar)');
++    await bq.getByRole('button', { name: 'Terminar el caso' }).click();
++    log((await BS()).arl === 'fin' && !!(await BS()).stops.bodega, 'bodega ARL: caso terminado y parada registrada');
++    await teleportTo(bq, 'bodega-exit', [0, -1]); await bq.keyboard.press('e');
++    await waitScene(bq, 'barranquilla');
++    // centro comercial Brisas del Caribe: entrar y volver a Barranquilla
++    await teleportTo(bq, 'door-baq-mall', [0, 1.2]); await bq.keyboard.press('e');
++    await waitScene(bq, 'centrocomercial');
++    log(/Brisas del Caribe/.test((await BS()).help), 'Barranquilla: el centro comercial Brisas del Caribe se puede recorrer');
++    await teleportTo(bq, 'mall-exit', [0, -1.2]); await bq.keyboard.press('e');
++    await waitScene(bq, 'barranquilla');
++    log((await BS()).scene === 'barranquilla', 'Barranquilla: al salir del centro comercial se vuelve a Barranquilla');
++    // aseguradora (ARL especializada)
++    await teleportTo(bq, 'door-baq-ins-frailejon', [0, -1.2]); await bq.keyboard.press('e');
++    await waitScene(bq, 'aseguradora');
++    await teleportTo(bq, 'office-exit', [0, -1.2]); await bq.keyboard.press('e');
++    await waitScene(bq, 'barranquilla');
++    log((await BS()).scene === 'barranquilla' && !!(await BS()).stops.aseguradora, 'Barranquilla: oficina de aseguradora con regreso a la ciudad');
++    // mapa y ruta
++    await bq.keyboard.press('m');
++    await bq.getByRole('button', { name: /Ruta Barranquilla/ }).click();
++    const rutaTxt = await bq.locator('.modal').innerText();
++    await bq.screenshot({ path: `${OUT}/53-ruta-barranquilla.png` });
++    log(/Ruta Barranquilla · 7\/10/.test(rutaTxt), 'Barranquilla: la Ruta muestra el avance de las paradas', rutaTxt.split('\n')[0]);
++    await bq.keyboard.press('Escape');
++    // volver a Bogotá
++    await bq.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('viaje'));
++    await bq.getByRole('button', { name: /Bogotá D\.C\./ }).click();
++    await waitScene(bq, 'city');
++    log((await BS()).exitTo === null, 'viaje de regreso a Bogotá (los interiores vuelven a la ciudad de Bogotá)');
++    await bctx.close();
++  }
++
+   // ---------------- Movimiento por puntos ----------------
+   const { ctx: pctx, page: p } = await newPage();
+   await p.goto(BASE);

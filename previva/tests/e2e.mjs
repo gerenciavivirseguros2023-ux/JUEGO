@@ -68,7 +68,7 @@ async function waitWelcome(page) {
 }
 async function finishDialog(page) {
   for (let i = 0; i < 20; i++) {
-    const d = await page.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return s.dialog ? { choices: !!s.dialog.choices } : null; });
+    const d = await page.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return s.dialog ? { choices: !!s.dialog.choices && s.dialog.idx >= s.dialog.lines.length - 1 } : null; });
     if (!d || d.choices) return d;
     await page.keyboard.press('e');
     await page.waitForTimeout(80);
@@ -163,7 +163,7 @@ async function playMission(page, sectorId, shotName) {
 let INS = {};
 try {
   // ---------------- Escritorio ----------------
-  if (process.env.E2E_ONLY !== 'mobile') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
   const { ctx, page } = await newPage();
   await page.goto(BASE);
   await page.waitForSelector('text=PREVIVA');
@@ -346,7 +346,7 @@ try {
   await mctx.close();
 
   // ---------------- Escuela de conducción ----------------
-  if (process.env.E2E_ONLY !== 'mobile') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
     const { ctx: dctx, page: c } = await newPage();
     const D = () => c.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); const w = window.__PREVIVA__.world; return { scene: s.scene, panel: s.panel, drive: s.drive, inCar: w.drive.inCar, inf: s.infraction?.code ?? null, badges: s.badges }; });
     await c.goto(BASE);
@@ -500,7 +500,7 @@ try {
   }
 
   // ---------------- Metro (abordar y viajar) y centro comercial ----------------
-  if (process.env.E2E_ONLY !== 'mobile') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
     const { ctx: mctx2, page: q } = await newPage();
     const Q = () => q.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, st: s.metroStation, ride: !!s.metroRide, near: s.nearby?.id }; });
     await q.goto(BASE);
@@ -564,7 +564,7 @@ try {
   }
 
   // ---------------- Siniestros, sismo, agencia y protección ----------------
-  if (process.env.E2E_ONLY !== 'mobile') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
     const { ctx: sctx, page: z } = await newPage();
     const ZS = () => z.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { step: s.accidentStep, panel: s.panel, quake: s.quake, badges: s.badges, near: s.nearby?.id }; });
     await z.goto(BASE);
@@ -643,6 +643,149 @@ try {
     log(/Ley 675/.test(qTxt) && /cuotas extraordinarias|Paga el seguro/.test(qTxt), 'sismo: evacuación al punto de encuentro y liquidación de la copropiedad (Ley 675)');
     await z.getByRole('button', { name: 'Terminar el simulacro' }).click();
     await sctx.close();
+  }
+
+  // ---------------- Barranquilla: viaje, ruta, arroyo, bodega ARL, centro comercial y aseguradora ----------------
+  if (process.env.E2E_ONLY !== 'mobile') {
+    const { ctx: bctx, page: bq } = await newPage();
+    const BS = () => bq.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, panel: s.panel, stops: s.baqStops ?? {}, arl: s.arlStep, near: s.nearby?.id, help: s.help?.text ?? '', exitTo: s.exitTo }; });
+    await bq.goto(BASE);
+    await bq.getByRole('button', { name: 'Comenzar' }).click();
+    await bq.getByRole('button', { name: 'Comenzar aventura' }).click();
+    await waitScene(bq, 'hq');
+    await waitWelcome(bq);
+    await bq.evaluate(() => window.__PREVIVA__.useGame.getState().goScene('city', { x: 3.6, z: 14.6, yaw: 0 }));
+    await waitScene(bq, 'city');
+    await bq.keyboard.press('m');
+    await bq.getByRole('button', { name: /Elegir ciudad/ }).click();
+    await bq.locator('.city-chips button', { hasText: /^(✓ )?Barranquilla$/ }).click();
+    await waitScene(bq, 'barranquilla');
+    await bq.waitForTimeout(1500);
+    await bq.screenshot({ path: `${OUT}/50-barranquilla-malecon.png` });
+    log((await BS()).scene === 'barranquilla', 'Barranquilla: viaje desde el selector de ciudades al Gran Malecón');
+    const baqGuide = await bq.evaluate(() => window.__PREVIVA__.world.objective);
+    log(!!baqGuide, 'Barranquilla: la guía amarilla señala la siguiente parada', JSON.stringify(baqGuide));
+    // paradas con personajes
+    for (const [npc, stop] of [['npc-baq-guia', 'malecon'], ['npc-baq-cables', 'cables'], ['npc-baq-frutas', 'frutas']]) {
+      await teleportTo(bq, npc, [0, 1.2]); await bq.keyboard.press('e'); await finishDialog(bq);
+      await bq.waitForTimeout(200);
+      log(!!(await BS()).stops[stop], `Barranquilla: parada “${stop}” registrada al conversar`);
+    }
+    // aguacero en la calle de arroyo
+    const colsBefore = await bq.evaluate(() => window.__PREVIVA__.world.colliders.length);
+    await teleportTo(bq, 'npc-baq-defensa', [1.2, 0]); await bq.keyboard.press('e'); await finishDialog(bq);
+    await bq.getByRole('button', { name: /Simular un aguacero/ }).click();
+    await bq.waitForTimeout(1500);
+    const colsAfter = await bq.evaluate(() => window.__PREVIVA__.world.colliders.length);
+    await bq.screenshot({ path: `${OUT}/51-barranquilla-arroyo.png` });
+    log(colsAfter === colsBefore + 2 && !!(await BS()).stops.arroyo, 'Barranquilla: con el aguacero el arroyo corre y bloquea el paso');
+    // bodega portuaria: accidente de trabajo y ARL
+    await teleportTo(bq, 'door-bodega', [0, 1.2]); await bq.keyboard.press('e');
+    await waitScene(bq, 'bodega');
+    await teleportTo(bq, 'npc-bodega-ingrid', [1.2, 0]); await bq.keyboard.press('e'); await finishDialog(bq);
+    log((await BS()).arl === 'aviso', 'bodega ARL: la coordinadora de SST presenta la empresa y ocurre el accidente');
+    await bq.waitForFunction(() => window.__PREVIVA__.world.interactables.has('npc-bodega-ramon'), null, { timeout: 10000 });
+    await teleportTo(bq, 'npc-bodega-ramon', [0, 1.2]); await bq.keyboard.press('e'); await finishDialog(bq);
+    await bq.waitForSelector('.modal >> text=¿cuándo actúa la ARL?', { timeout: 5000 }).catch(() => {});
+    await bq.screenshot({ path: `${OUT}/52a-bodega-ramon.png` });
+    for (const re of [/Asegurar la zona/, /2 días hábiles/, /La ARL: paga/, /Investigar el accidente/]) {
+      await bq.locator('.modal .menu-col button', { hasText: re }).click();
+      await bq.getByRole('button', { name: 'Continuar', exact: true }).click();
+    }
+    await bq.locator('.modal button', { hasText: 'Trabajador sin afiliar' }).click();
+    const arlTxt = await bq.locator('.modal').innerText();
+    await bq.screenshot({ path: `${OUT}/52-bodega-arl.png` });
+    log(/de su bolsillo/.test(arlTxt) && /2 días hábiles/.test(arlTxt), 'bodega ARL: liquidación comparada (al día, en mora, sin afiliar)');
+    await bq.getByRole('button', { name: 'Terminar el caso' }).click();
+    log((await BS()).arl === 'fin' && !!(await BS()).stops.bodega, 'bodega ARL: caso terminado y parada registrada');
+    await teleportTo(bq, 'bodega-exit', [0, -1]); await bq.keyboard.press('e');
+    await waitScene(bq, 'barranquilla');
+    // centro comercial Brisas del Caribe: entrar y volver a Barranquilla
+    await teleportTo(bq, 'door-baq-mall', [0, 1.2]); await bq.keyboard.press('e');
+    await waitScene(bq, 'centrocomercial');
+    log(/Brisas del Caribe/.test((await BS()).help), 'Barranquilla: el centro comercial Brisas del Caribe se puede recorrer');
+    await teleportTo(bq, 'mall-exit', [0, -1.2]); await bq.keyboard.press('e');
+    await waitScene(bq, 'barranquilla');
+    log((await BS()).scene === 'barranquilla', 'Barranquilla: al salir del centro comercial se vuelve a Barranquilla');
+    // aseguradora (ARL especializada)
+    await teleportTo(bq, 'door-baq-ins-frailejon', [0, -1.2]); await bq.keyboard.press('e');
+    await waitScene(bq, 'aseguradora');
+    await teleportTo(bq, 'office-exit', [0, -1.2]); await bq.keyboard.press('e');
+    await waitScene(bq, 'barranquilla');
+    log((await BS()).scene === 'barranquilla' && !!(await BS()).stops.aseguradora, 'Barranquilla: oficina de aseguradora con regreso a la ciudad');
+    // mapa y ruta
+    await bq.keyboard.press('m');
+    await bq.getByRole('button', { name: /Ruta Barranquilla/ }).click();
+    const rutaTxt = await bq.locator('.modal').innerText();
+    await bq.screenshot({ path: `${OUT}/53-ruta-barranquilla.png` });
+    log(/Ruta Barranquilla · 7\/10/.test(rutaTxt), 'Barranquilla: la Ruta muestra el avance de las paradas', rutaTxt.split('\n')[0]);
+    await bq.keyboard.press('Escape');
+    // volver a Bogotá
+    await bq.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('viaje'));
+    await bq.locator('.city-chips button', { hasText: /Bogotá D\.C\./ }).click();
+    await waitScene(bq, 'city');
+    log((await BS()).exitTo === null, 'viaje de regreso a Bogotá (los interiores vuelven a la ciudad de Bogotá)');
+    await bctx.close();
+  }
+
+  // ---------------- Capitales de Colombia: selector, guía amarilla y paradas ----------------
+  if (process.env.E2E_ONLY !== 'mobile') {
+    const { ctx: cctx, page: cp } = await newPage();
+    const CS = () => cp.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, city: s.cityId, stops: s.cityStops ?? {}, visited: s.citiesVisited ?? {}, help: s.help?.text ?? '', exitTo: s.exitTo, guide: s.guide }; });
+    await cp.goto(BASE);
+    await cp.getByRole('button', { name: 'Comenzar' }).click();
+    // ciudad de inicio elegida en el creador de personaje
+    await cp.locator('select[aria-label="Ciudad de inicio"]').selectOption('quibdo');
+    await cp.getByRole('button', { name: 'Comenzar aventura' }).click();
+    await waitScene(cp, 'capital');
+    log((await CS()).city === 'quibdo', 'capitales: se puede elegir la ciudad de inicio (Quibdó)');
+    await cp.waitForTimeout(1200);
+    await cp.screenshot({ path: `${OUT}/60-quibdo.png` });
+    // guía amarilla y parada
+    const g1 = await cp.evaluate(() => window.__PREVIVA__.world.objective);
+    log(!!g1 && /Quibdó/.test(g1.label), 'capitales: la guía amarilla lleva a la siguiente parada', JSON.stringify(g1));
+    await teleportTo(cp, 'npc-cap-guia', [0, -1.2]); await cp.keyboard.press('e'); await finishDialog(cp);
+    log(!!(await CS()).stops['quibdo:guia'], 'capitales: conversar con la guía registra la parada');
+    // mapa de la ciudad: tocar una parada fija el destino de la guía
+    await cp.keyboard.press('m');
+    await cp.locator('.modal .route-list button', { hasText: 'Guiarme' }).nth(2).click();
+    const gd = (await CS()).guide;
+    log(!!gd, 'capitales: desde el mapa se elige un destino para la guía amarilla', JSON.stringify(gd));
+    // selector de ciudades: viajar a Cali y a Medellín
+    await cp.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('viaje'));
+    await cp.screenshot({ path: `${OUT}/61-selector-ciudades.png` });
+    await cp.locator('.city-chips button', { hasText: /^(✓ )?Cali$/ }).click();
+    await waitScene(cp, 'capital');
+    log((await CS()).city === 'cali' && /Cali/.test((await CS()).help), 'capitales: viaje a Cali desde el selector');
+    await cp.waitForTimeout(800);
+    await cp.screenshot({ path: `${OUT}/62-cali.png` });
+    // centro comercial de la ciudad y regreso
+    await teleportTo(cp, 'door-cap-mall', [0, -1.2]); await cp.keyboard.press('e');
+    await waitScene(cp, 'centrocomercial');
+    log(/Mirador de Cali/.test((await CS()).help), 'capitales: centro comercial propio de la ciudad');
+    await teleportTo(cp, 'mall-exit', [0, -1.2]); await cp.keyboard.press('e');
+    await waitScene(cp, 'capital');
+    log((await CS()).city === 'cali' && !!(await CS()).stops['cali:centrocomercial'], 'capitales: al salir del centro comercial se vuelve a Cali');
+    // aseguradora
+    await teleportTo(cp, 'door-cap-ins-ceiba', [-1.2, 0]); await cp.keyboard.press('e');
+    await waitScene(cp, 'aseguradora');
+    await teleportTo(cp, 'office-exit', [0, -1.2]); await cp.keyboard.press('e');
+    await waitScene(cp, 'capital');
+    log(!!(await CS()).stops['cali:aseguradora'], 'capitales: oficina de aseguradora con regreso a la ciudad');
+    // todas las capitales cargan con sus personajes y sitios
+    const ids = await cp.evaluate(() => Object.keys(window.__PREVIVA__.capitals));
+    const fails = [];
+    for (const id of ids) {
+      await cp.evaluate((id) => { window.__PREVIVA__.useGame.setState({ cityId: id }); window.__PREVIVA__.useGame.getState().goScene('capital', { x: 0, z: 14, yaw: Math.PI }); }, id);
+      await waitScene(cp, 'capital');
+      await cp.waitForTimeout(300);
+      const ok = await cp.evaluate(() => ['npc-cap-guia', 'npc-cap-trabajo', 'npc-cap-hogar', 'door-cap-mall', 'cap-viaje'].every((k) => window.__PREVIVA__.world.interactables.has(k)));
+      if (!ok) fails.push(id);
+    }
+    log(ids.length === 30 && fails.length === 0, `capitales: las ${ids.length} capitales cargan con personajes, centro comercial y punto de viajes`, fails.join(','));
+    const nVisited = Object.keys((await CS()).visited).length;
+    log(nVisited >= 10 && (await cp.evaluate(() => window.__PREVIVA__.useGame.getState().badges.includes('Viajero por Colombia'))), 'capitales: insignia Viajero por Colombia al visitar 10 o más ciudades', String(nVisited));
+    await cctx.close();
   }
 
   // ---------------- Movimiento por puntos ----------------

@@ -13,6 +13,9 @@ import InsuranceOffice from './InsuranceOffice';
 import MetroScene from './MetroScene';
 import { IncidentFX } from './incidentFx';
 import MallInterior from './MallInterior';
+import Barranquilla from './Barranquilla';
+import Bodega from './Bodega';
+import CapitalCity from './CapitalCity';
 import { PlayerCar } from './PlayerCar';
 import { ObjectiveBeacon } from './Objective';
 import { AdaptiveResolution, CameraFov, PostFX } from './environment';
@@ -45,6 +48,9 @@ function SceneSwitch() {
       {scene === 'aseguradora' && <InsuranceOffice />}
       {scene === 'metro' && <MetroScene />}
       {scene === 'centrocomercial' && <MallInterior />}
+      {scene === 'barranquilla' && <Barranquilla />}
+      {scene === 'bodega' && <Bodega />}
+      {scene === 'capital' && <CapitalCity />}
       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
       <Player />

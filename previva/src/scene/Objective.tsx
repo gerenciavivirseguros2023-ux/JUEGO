@@ -9,6 +9,8 @@ import { SECTOR_META } from '../game/content/sectors';
 import { CITY_EXIT } from '../game/driving';
 import { ACCIDENT } from '../game/content/accident';
 import { MEETING_POINT } from './accidentScene';
+import { BAQ_NPCS } from '../game/content/barranquilla';
+import { CAPITAL_BY_ID, CITY_STOP_IDS } from '../game/content/capitals';
 
 function nearestOf(ids: string[]): { x: number; z: number } | null {
   let best: { x: number; z: number } | null = null, bd = Infinity;
@@ -62,7 +64,40 @@ export function computeObjective() {
   }
   const lesson = lessonTarget();
   if (lesson !== undefined) obj = lesson;
+  const trip = tripTarget();
+  if (trip !== undefined) obj = trip;
   world.objective = obj;
+}
+
+/** Guía amarilla en Barranquilla, la bodega y las capitales: destino elegido en el mapa o la siguiente parada. */
+function tripTarget(): { x: number; z: number; label: string } | null | undefined {
+  const st = useGame.getState();
+  const scene = st.scene;
+  if (scene === 'city' && st.guide && Math.hypot(st.guide.x - world.player.x, st.guide.z - world.player.z) > 3) return st.guide;
+  if (scene !== 'barranquilla' && scene !== 'bodega' && scene !== 'capital') return undefined;
+  if (st.guide && Math.hypot(st.guide.x - world.player.x, st.guide.z - world.player.z) > 3) return st.guide;
+  if (scene === 'bodega') {
+    if (st.arlStep === 'none') { const t = nearestOf(['npc-bodega-ingrid']); return t ? { ...t, label: 'Habla con la coordinadora de SST' } : null; }
+    if (st.arlStep === 'aviso') { const t = nearestOf(['npc-bodega-ramon']); return t ? { ...t, label: 'Atiende a Ramón' } : null; }
+    const t = nearestOf(['bodega-exit']); return t ? { ...t, label: 'Sal al patio del puerto' } : null;
+  }
+  if (scene === 'barranquilla') {
+    const stops = st.baqStops ?? {};
+    const ids = BAQ_NPCS.filter((n) => n.stop && !stops[n.stop]).map((n) => 'npc-' + n.id);
+    if (!stops.bodega) ids.push('door-bodega');
+    if (!stops.centrocomercial) ids.push('door-baq-mall');
+    if (!stops.aseguradora) ids.push('door-baq-ins-frailejon');
+    const t = nearestOf(ids);
+    if (t) return { ...t, label: 'Siguiente parada de la Ruta Barranquilla' };
+    return null;
+  }
+  const c = CAPITAL_BY_ID[st.cityId];
+  if (!c) return null;
+  const done = st.cityStops ?? {};
+  const pending = CITY_STOP_IDS.filter((s) => !done[`${c.id}:${s}`]);
+  const ids = pending.map((s) => (s === 'aseguradora' ? 'door-cap-ins-ceiba' : s === 'centrocomercial' ? 'door-cap-mall' : `npc-cap-${s}`));
+  const t = nearestOf(ids);
+  return t ? { ...t, label: `Siguiente parada en ${c.name}` } : null;
 }
 
 /** Objetivo de la lección de conducción (undefined = no hay lección activa en este escenario). */

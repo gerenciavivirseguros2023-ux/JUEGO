@@ -14,6 +14,8 @@ import {
 } from './ui/Panels';
 import { TextMode } from './ui/TextMode';
 import { LoginScreen } from './ui/Login';
+import { CAPITAL_BY_ID } from './game/content/capitals';
+import { ViajePanel, BaqRutaPanel, ArlCasoPanel } from './ui/BaqUI';
 import { useAuth, initAuth } from './game/auth';
 import { exitCar } from './scene/PlayerCar';
 import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
@@ -23,7 +25,7 @@ import { PRACTICE_SPOTS } from './game/content/practice';
 import { INSURANCE_BY_ID } from './game/content/insurance';
 
 // Gancho de depuración para pruebas automatizadas (no expone datos sensibles).
-(window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, useAuth, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef };
+(window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, useAuth, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef, capitals: CAPITAL_BY_ID };
 
 const GameCanvas = lazy(() => import('./scene/GameCanvas'));
 
@@ -51,7 +53,7 @@ function useKeyboard() {
         return;
       }
       if (st.dialog) {
-        if ((k === 'e' || k === 'enter' || k === ' ') && !st.dialog.choices) { e.preventDefault(); st.advanceDialog(); }
+        if ((k === 'e' || k === 'enter' || k === ' ') && (!st.dialog.choices || st.dialog.idx < st.dialog.lines.length - 1)) { e.preventDefault(); st.advanceDialog(); }
         return;
       }
       if (st.panel) return;
@@ -126,6 +128,9 @@ function ActivePanel() {
     case 'sismo': return <SismoPanel />;
     case 'agencia': return <AgenciaPanel />;
     case 'proteccion': return <ProteccionPanel />;
+    case 'viaje': return <ViajePanel />;
+    case 'baqRuta': return <BaqRutaPanel />;
+    case 'arlCaso': return <ArlCasoPanel />;
     case 'reten': return <RetenPanel />;
     case 'driveReport': return <DriveReportPanel />;
     default: return null;
