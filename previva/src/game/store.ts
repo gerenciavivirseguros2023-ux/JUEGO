@@ -21,7 +21,7 @@ export type Panel =
   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
   | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
-  | 'viaje' | 'baqRuta' | 'arlCaso';
+  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia';
 
 export interface DialogState {
   speaker: string;
@@ -43,6 +43,7 @@ export const BADGES = {
   asesor: 'Asesor Integral',
   caribe: 'Explorador del Caribe',
   colombia: 'Viajero por Colombia',
+  posipedia: 'Guía Posipedia',
 };
 
 interface Persisted {
@@ -61,6 +62,8 @@ interface Persisted {
   /** capitales: paradas visitadas ("ciudad:parada") y ciudades visitadas */
   cityStops?: Record<string, true>;
   citiesVisited?: Record<string, true>;
+  /** taller de inscripción al curso de 50 horas (Posipedia) completado */
+  posipediaDone?: boolean;
 }
 
 export interface DriveState {
@@ -452,7 +455,7 @@ export const useGame = create<GameState>()(
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
         profile: s.profile, missions: s.missions, xp: s.xp, badges: s.badges, history: s.history,
-        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited,
+        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited, posipediaDone: s.posipediaDone,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Persisted>;
@@ -472,6 +475,7 @@ export function defaultSpawn(scene: SceneId) {
   if (scene === 'barranquilla') return { x: -80, z: 60, yaw: -Math.PI / 2 };
   if (scene === 'bodega') return { x: 0, z: 10, yaw: Math.PI };
   if (scene === 'capital') return { x: 0, z: 14, yaw: Math.PI };
+  if (scene === 'hogar') return { x: 0, z: 4.6, yaw: Math.PI };
   return { x: 0, z: 0, yaw: Math.PI / 2 }; // el interior reubica en su entrada
 }
 

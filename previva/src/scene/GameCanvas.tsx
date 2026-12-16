@@ -16,6 +16,7 @@ import MallInterior from './MallInterior';
 import Barranquilla from './Barranquilla';
 import Bodega from './Bodega';
 import CapitalCity from './CapitalCity';
+import Hogar from './Hogar';
 import { PlayerCar } from './PlayerCar';
 import { ObjectiveBeacon } from './Objective';
 import { AdaptiveResolution, CameraFov, PostFX } from './environment';
@@ -51,6 +52,7 @@ function SceneSwitch() {
       {scene === 'barranquilla' && <Barranquilla />}
       {scene === 'bodega' && <Bodega />}
       {scene === 'capital' && <CapitalCity />}
+      {scene === 'hogar' && <Hogar />}
       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
       <Player />

@@ -142,6 +142,16 @@ export default function HQ() {
       <LogoWall />
       <ReceptionDesk />
       {[-1.6, 0, 1.6].map((x) => <PendantLamp key={x} p={[x, H, -5]} len={1.05} />)}
+      <Npc id="npc-talleres" x={-4.6} z={-5.4} face={0.4} name="Lucía Gómez" role="Talleres comunitarios · Vivir Seguros" shirt="#ffffff"
+        marker={{ symbol: '🎓', color: '#ef6c00' }}
+        look={{ body: 'f', outfit: 'asesor', shirt: '#ffffff', jacket: '#ef6c00', pants: '#263238', hair: '#3b2a1f', hairStyle: 'largo', skin: '#d9a77f', badge: true }}
+        onTalk={() => useGame.getState().say({ speaker: 'Lucía Gómez', role: 'Talleres comunitarios · Vivir Seguros', lines: [
+          'Hola, soy Lucía. Acompañamos a las madres comunitarias para que se inscriban en el curso virtual de 50 horas del SG-SST en Posipedia.',
+          'En el hogar comunitario Los Girasoles, Doña Marleny necesita ayuda con la inscripción. ¿Vamos?',
+        ], choices: [
+          { text: 'Ir al hogar comunitario', action: () => { useGame.setState({ dialog: null, exitTo: { scene: 'hq', x: -4.6, z: -3.8, yaw: Math.PI } }); useGame.getState().goScene('hogar'); } },
+          { text: 'Ahora no', action: () => useGame.setState({ dialog: null }) },
+        ] })} />
       <Npc id="npc-asesor-senior" x={4.6} z={-5.4} face={-0.4} name="Hernán Ruiz" role="Asesor senior · Vivir Seguros" shirt="#ffffff"
         marker={{ symbol: '$', color: BRAND.green }}
         look={{ body: 'm', outfit: 'asesor', shirt: '#ffffff', jacket: '#263238', pants: '#263238', hair: '#9e9e9e', skin: '#c68e6a', badge: true, beard: true }}

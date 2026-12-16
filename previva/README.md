@@ -44,6 +44,13 @@ npm run preview    # servir dist/ localmente
 
 ## Qué incluye
 
+- **Taller Posipedia para madres comunitarias** (v3.4): en el Hogar Comunitario Los Girasoles (se llega desde el
+  Centro Vivir Seguros o con el botón 🎓 del mapa) la jugadora ayuda a Doña Marleny a inscribirse en el curso
+  virtual de 50 horas del SG-SST: buscar el curso en Posipedia (Edúcate → cursos virtuales → Cursos del SG-SST 20 y 50
+  horas → Ver más → Inscríbete), ordenar las cuatro secciones del formulario, llenarlo con datos ficticios, detectar el
+  correo mal confirmado, enviar y reconocer las dos señales de confirmación. Sigue las etapas y tiempos del taller,
+  termina con los enlaces oficiales y una guía imprimible. Es una simulación: no recoge datos reales.
+
 - **Las 32 capitales de Colombia** (v3.3): Bogotá, Barranquilla y las otras 30 capitales departamentales, con
   selector de ciudad (al crear el personaje, desde el mapa o en el punto de viajes de cada ciudad). Cada capital tiene
   sus sitios emblemáticos (por ejemplo, Cristo Rey y el Gato del Río en Cali; Metrocable y Plaza Botero en Medellín;

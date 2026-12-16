@@ -1,0 +1,1153 @@
+diff --git a/previva/README.md b/previva/README.md
+index 4fbbad5..0e74e5f 100644
+--- a/previva/README.md
++++ b/previva/README.md
+@@ -44,6 +44,13 @@ npm run preview    # servir dist/ localmente
+ 
+ ## Qué incluye
+ 
++- **Taller Posipedia para madres comunitarias** (v3.4): en el Hogar Comunitario Los Girasoles (se llega desde el
++  Centro Vivir Seguros o con el botón 🎓 del mapa) la jugadora ayuda a Doña Marleny a inscribirse en el curso
++  virtual de 50 horas del SG-SST: buscar el curso en Posipedia (Edúcate → cursos virtuales → Cursos del SG-SST 20 y 50
++  horas → Ver más → Inscríbete), ordenar las cuatro secciones del formulario, llenarlo con datos ficticios, detectar el
++  correo mal confirmado, enviar y reconocer las dos señales de confirmación. Sigue las etapas y tiempos del taller,
++  termina con los enlaces oficiales y una guía imprimible. Es una simulación: no recoge datos reales.
++
+ - **Las 32 capitales de Colombia** (v3.3): Bogotá, Barranquilla y las otras 30 capitales departamentales, con
+   selector de ciudad (al crear el personaje, desde el mapa o en el punto de viajes de cada ciudad). Cada capital tiene
+   sus sitios emblemáticos (por ejemplo, Cristo Rey y el Gato del Río en Cali; Metrocable y Plaza Botero en Medellín;
+diff --git a/previva/docs/CONTENIDO_Y_NORMATIVA.md b/previva/docs/CONTENIDO_Y_NORMATIVA.md
+index 213bb4d..8aaa8bd 100644
+--- a/previva/docs/CONTENIDO_Y_NORMATIVA.md
++++ b/previva/docs/CONTENIDO_Y_NORMATIVA.md
+@@ -89,6 +89,18 @@ Fuentes consultadas (29 de noviembre de 2026):
+   Orinoquía; deslizamientos en laderas). **Antes de una campaña, revisar con el área técnica y jurídica** las
+   afirmaciones sobre seguros (coberturas "según las condiciones de cada póliza") y los datos históricos.
+ 
++## Taller Posipedia (v3.4)
++
++- Basado en el material del taller entregado por Vivir Seguros: «Mapa de inscripción al curso» y «Paso a paso curso
++  de 50 horas». Excepción acordada a la regla de marcas: se nombra la plataforma **Posipedia** porque el objetivo es
++  enseñar a usarla. No se usan logos ni se copia el diseño de la página.
++- La pantalla es una **simulación de práctica**, marcada como tal. El formulario solo acepta los datos ficticios de la
++  ficha de Doña Marleny y no guarda ni envía nada.
++- Enlaces oficiales usados (del material del taller): posipedia.com.co/comunidades,
++  posipedia.com.co/n-oferta-educativa-virtual e inscripcionvirtual.posipedia.com.co/index.php/inscripcion/new.
++- Los nombres de menús y botones de la simulación siguen el material del taller; la página real puede cambiar.
++  **Revisar antes de cada taller** que la ruta siga igual.
++
+ ## Revisión recomendada antes de producción
+ 
+ 1. Validación técnica de cada zona por un profesional SST (probabilidad/consecuencia de referencia y controles).
+diff --git a/previva/package.json b/previva/package.json
+index bbda606..db34729 100644
+--- a/previva/package.json
++++ b/previva/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "previva",
+   "private": true,
+-  "version": "3.3.0",
++  "version": "3.4.0",
+   "type": "module",
+   "description": "PREVIVA — videojuego web 3D educativo de riesgos y seguros desarrollado para Vivir Seguros",
+   "scripts": {
+diff --git a/previva/src/App.tsx b/previva/src/App.tsx
+index 145c60e..e03e9f4 100644
+--- a/previva/src/App.tsx
++++ b/previva/src/App.tsx
+@@ -16,6 +16,7 @@ import { TextMode } from './ui/TextMode';
+ import { LoginScreen } from './ui/Login';
+ import { CAPITAL_BY_ID } from './game/content/capitals';
+ import { ViajePanel, BaqRutaPanel, ArlCasoPanel } from './ui/BaqUI';
++import { PosipediaPanel } from './ui/PosipediaUI';
+ import { useAuth, initAuth } from './game/auth';
+ import { exitCar } from './scene/PlayerCar';
+ import { AccHeridosPanel, AccLlamarPanel, AccSoatPanel, AccAvisoPanel, SiniestroVialPanel, ClaimSimPanel, SismoPanel, AgenciaPanel, ProteccionPanel } from './ui/ClaimsUI';
+@@ -131,6 +132,7 @@ function ActivePanel() {
+     case 'viaje': return <ViajePanel />;
+     case 'baqRuta': return <BaqRutaPanel />;
+     case 'arlCaso': return <ArlCasoPanel />;
++    case 'posipedia': return <PosipediaPanel />;
+     case 'reten': return <RetenPanel />;
+     case 'driveReport': return <DriveReportPanel />;
+     default: return null;
+diff --git a/previva/src/game/content/posipedia.ts b/previva/src/game/content/posipedia.ts
+new file mode 100644
+index 0000000..4ffc0fb
+--- /dev/null
++++ b/previva/src/game/content/posipedia.ts
+@@ -0,0 +1,69 @@
++// Taller para madres comunitarias: cómo inscribirse en el curso virtual de 50 horas del SG-SST en Posipedia.
++// Basado en el material del taller de Vivir Seguros ("Mapa de inscripción al curso" y "Paso a paso curso de 50 horas").
++// La práctica es una SIMULACIÓN: no es la página oficial, no recoge datos reales y usa los datos ficticios de una ficha.
++
++export const POSIPEDIA_LINKS = {
++  comunidades: 'https://posipedia.com.co/comunidades/',
++  oferta: 'https://posipedia.com.co/n-oferta-educativa-virtual/',
++  inscripcion: 'https://inscripcionvirtual.posipedia.com.co/index.php/inscripcion/new',
++};
++
++/** Etapas del taller con su tiempo sugerido (guía para la facilitadora). */
++export const TALLER_ETAPAS = [
++  { id: 'apertura', titulo: 'Apertura', min: 1 },
++  { id: 'buscar', titulo: 'Búsqueda en parejas', min: 2 },
++  { id: 'votar', titulo: 'Votación: ¿20 o 50 horas?', min: 1 },
++  { id: 'memoria', titulo: 'Reto de memoria', min: 1 },
++  { id: 'formulario', titulo: 'Formulario en cuatro pasos', min: 4 },
++  { id: 'detective', titulo: 'Detectives en parejas', min: 2 },
++  { id: 'confirmar', titulo: 'Envía y confirma', min: 2 },
++  { id: 'cierre', titulo: 'Cierre', min: 1 },
++] as const;
++
++/** Datos ficticios para practicar (nunca los datos reales de una persona). */
++export const FICHA = {
++  nombre: 'MARLENY ROJAS DÍAZ',
++  tipoDoc: 'Cédula de ciudadanía',
++  numeroDoc: '1234567890',
++  nacimiento: '1980-05-14',
++  genero: 'Femenino',
++  correo: 'marleny.rojas@example.com',
++  telefono: '3000000000',
++  cargo: 'Madre comunitaria',
++  escolaridad: 'Bachiller',
++  licencia: 'No',
++  razonSocial: 'Asociación de Hogares Comunitarios Los Girasoles',
++  nit: '900123456',
++  direccion: 'Calle 10 # 5-20',
++};
++
++/** Orden correcto de las secciones del formulario (reto de memoria). */
++export const SECCIONES = [
++  { letra: 'C', nombre: 'Acción educativa' },
++  { letra: 'D', nombre: 'Información personal' },
++  { letra: 'A', nombre: 'Información de contacto' },
++  { letra: 'B', nombre: 'Información de la empresa' },
++];
++
++export const DEPARTAMENTOS = [
++  'Amazonas', 'Antioquia', 'Arauca', 'Atlántico', 'Bogotá D.C.', 'Bolívar', 'Boyacá', 'Caldas', 'Caquetá', 'Casanare', 'Cauca', 'Cesar',
++  'Chocó', 'Córdoba', 'Cundinamarca', 'Guainía', 'Guaviare', 'Huila', 'La Guajira', 'Magdalena', 'Meta', 'Nariño', 'Norte de Santander',
++  'Putumayo', 'Quindío', 'Risaralda', 'San Andrés, Providencia y Santa Catalina', 'Santander', 'Sucre', 'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada',
++];
++
++export const CIERRE_OPCIONES = [
++  { texto: 'El mensaje «Registro Exitoso» en la pantalla', ok: true },
++  { texto: 'El correo de bienvenida con el acceso al curso', ok: true },
++  { texto: 'Que el navegador se cierre solo', ok: false },
++  { texto: 'Una llamada de la EPS', ok: false },
++];
++
++/** Compara textos ignorando mayúsculas, tildes, espacios y puntos (para documentos y teléfonos). */
++export function igual(a: string, b: string, soloDigitos = false): boolean {
++  const n = (s: string) => {
++    let t = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, ' ');
++    if (soloDigitos) t = t.replace(/\D/g, '');
++    return t;
++  };
++  return n(a) === n(b);
++}
+diff --git a/previva/src/game/store.ts b/previva/src/game/store.ts
+index f475b54..4ad448a 100644
+--- a/previva/src/game/store.ts
++++ b/previva/src/game/store.ts
+@@ -21,7 +21,7 @@ export type Panel =
+   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
+   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
+   | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
+-  | 'viaje' | 'baqRuta' | 'arlCaso';
++  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia';
+ 
+ export interface DialogState {
+   speaker: string;
+@@ -43,6 +43,7 @@ export const BADGES = {
+   asesor: 'Asesor Integral',
+   caribe: 'Explorador del Caribe',
+   colombia: 'Viajero por Colombia',
++  posipedia: 'Guía Posipedia',
+ };
+ 
+ interface Persisted {
+@@ -61,6 +62,8 @@ interface Persisted {
+   /** capitales: paradas visitadas ("ciudad:parada") y ciudades visitadas */
+   cityStops?: Record<string, true>;
+   citiesVisited?: Record<string, true>;
++  /** taller de inscripción al curso de 50 horas (Posipedia) completado */
++  posipediaDone?: boolean;
+ }
+ 
+ export interface DriveState {
+@@ -452,7 +455,7 @@ export const useGame = create<GameState>()(
+       storage: createJSONStorage(() => safeStorage),
+       partialize: (s) => ({
+         profile: s.profile, missions: s.missions, xp: s.xp, badges: s.badges, history: s.history,
+-        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited,
++        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited, posipediaDone: s.posipediaDone,
+       }),
+       merge: (persisted, current) => {
+         const p = (persisted ?? {}) as Partial<Persisted>;
+@@ -472,6 +475,7 @@ export function defaultSpawn(scene: SceneId) {
+   if (scene === 'barranquilla') return { x: -80, z: 60, yaw: -Math.PI / 2 };
+   if (scene === 'bodega') return { x: 0, z: 10, yaw: Math.PI };
+   if (scene === 'capital') return { x: 0, z: 14, yaw: Math.PI };
++  if (scene === 'hogar') return { x: 0, z: 4.6, yaw: Math.PI };
+   return { x: 0, z: 0, yaw: Math.PI / 2 }; // el interior reubica en su entrada
+ }
+ 
+diff --git a/previva/src/game/types.ts b/previva/src/game/types.ts
+index 5581509..7619737 100644
+--- a/previva/src/game/types.ts
++++ b/previva/src/game/types.ts
+@@ -12,9 +12,9 @@ export type SectorId =
+   | 'clinica'
+   | 'comercio';
+ 
+-export type SceneId = 'city' | 'hq' | 'carretera' | 'aseguradora' | 'metro' | 'centrocomercial' | 'barranquilla' | 'bodega' | 'capital' | SectorId;
++export type SceneId = 'city' | 'hq' | 'carretera' | 'aseguradora' | 'metro' | 'centrocomercial' | 'barranquilla' | 'bodega' | 'capital' | 'hogar' | SectorId;
+ /** escenarios propios (no son sectores de misión con carga diferida) */
+-export const SPECIAL_SCENES = ['city', 'hq', 'carretera', 'aseguradora', 'metro', 'centrocomercial', 'barranquilla', 'bodega', 'capital'] as const;
++export const SPECIAL_SCENES = ['city', 'hq', 'carretera', 'aseguradora', 'metro', 'centrocomercial', 'barranquilla', 'bodega', 'capital', 'hogar'] as const;
+ 
+ /** Jerarquía de controles (Decreto 1072 de 2015, art. 2.2.4.6.24). */
+ export type ControlLevel = 'eliminacion' | 'sustitucion' | 'ingenieria' | 'administrativo' | 'epp' | 'inadecuado';
+diff --git a/previva/src/scene/GameCanvas.tsx b/previva/src/scene/GameCanvas.tsx
+index a10be5d..809df3b 100644
+--- a/previva/src/scene/GameCanvas.tsx
++++ b/previva/src/scene/GameCanvas.tsx
+@@ -16,6 +16,7 @@ import MallInterior from './MallInterior';
+ import Barranquilla from './Barranquilla';
+ import Bodega from './Bodega';
+ import CapitalCity from './CapitalCity';
++import Hogar from './Hogar';
+ import { PlayerCar } from './PlayerCar';
+ import { ObjectiveBeacon } from './Objective';
+ import { AdaptiveResolution, CameraFov, PostFX } from './environment';
+@@ -51,6 +52,7 @@ function SceneSwitch() {
+       {scene === 'barranquilla' && <Barranquilla />}
+       {scene === 'bodega' && <Bodega />}
+       {scene === 'capital' && <CapitalCity />}
++      {scene === 'hogar' && <Hogar />}
+       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
+       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
+       <Player />
+diff --git a/previva/src/scene/HQ.tsx b/previva/src/scene/HQ.tsx
+index 00f6b23..5c1b143 100644
+--- a/previva/src/scene/HQ.tsx
++++ b/previva/src/scene/HQ.tsx
+@@ -142,6 +142,16 @@ export default function HQ() {
+       <LogoWall />
+       <ReceptionDesk />
+       {[-1.6, 0, 1.6].map((x) => <PendantLamp key={x} p={[x, H, -5]} len={1.05} />)}
++      <Npc id="npc-talleres" x={-4.6} z={-5.4} face={0.4} name="Lucía Gómez" role="Talleres comunitarios · Vivir Seguros" shirt="#ffffff"
++        marker={{ symbol: '🎓', color: '#ef6c00' }}
++        look={{ body: 'f', outfit: 'asesor', shirt: '#ffffff', jacket: '#ef6c00', pants: '#263238', hair: '#3b2a1f', hairStyle: 'largo', skin: '#d9a77f', badge: true }}
++        onTalk={() => useGame.getState().say({ speaker: 'Lucía Gómez', role: 'Talleres comunitarios · Vivir Seguros', lines: [
++          'Hola, soy Lucía. Acompañamos a las madres comunitarias para que se inscriban en el curso virtual de 50 horas del SG-SST en Posipedia.',
++          'En el hogar comunitario Los Girasoles, Doña Marleny necesita ayuda con la inscripción. ¿Vamos?',
++        ], choices: [
++          { text: 'Ir al hogar comunitario', action: () => { useGame.setState({ dialog: null, exitTo: { scene: 'hq', x: -4.6, z: -3.8, yaw: Math.PI } }); useGame.getState().goScene('hogar'); } },
++          { text: 'Ahora no', action: () => useGame.setState({ dialog: null }) },
++        ] })} />
+       <Npc id="npc-asesor-senior" x={4.6} z={-5.4} face={-0.4} name="Hernán Ruiz" role="Asesor senior · Vivir Seguros" shirt="#ffffff"
+         marker={{ symbol: '$', color: BRAND.green }}
+         look={{ body: 'm', outfit: 'asesor', shirt: '#ffffff', jacket: '#263238', pants: '#263238', hair: '#9e9e9e', skin: '#c68e6a', badge: true, beard: true }}
+diff --git a/previva/src/scene/Hogar.tsx b/previva/src/scene/Hogar.tsx
+new file mode 100644
+index 0000000..fe80a85
+--- /dev/null
++++ b/previva/src/scene/Hogar.tsx
+@@ -0,0 +1,173 @@
++// Hogar Comunitario de Bienestar "Los Girasoles" (ficticio): sala con mesas y sillas pequeñas, rincón de lectura,
++// cocina, botiquín y extintor, y el computador donde la jugadora ayuda a Doña Marleny, madre comunitaria, a
++// inscribirse en el curso virtual de 50 horas del SG-SST (taller Posipedia).
++import { useEffect, useRef } from 'react';
++import * as THREE from 'three';
++import { Label, GEO } from './kit';
++import { StaticBatch } from './batch';
++import { Lights, Npc, useInteractable, Marker, ClickGround, RouteMarker } from './common';
++import { IndoorEnvironment } from './environment';
++import { pbr } from './textures';
++import { Desk, OfficeChair, Plant, InfoScreen, PendantLamp, CityWindow, Bookshelf, Rug, MAT } from './furniture';
++import { Prop } from './props';
++import { setColliders, world } from '../game/world';
++import { useGame } from '../game/store';
++import { sfx } from '../game/audio';
++import type { Rect } from '../game/layout';
++
++const W = 16, D = 12, H = 3;
++const PC = { x: 5.2, z: -4.3 };
++
++/** Sale al lugar desde donde se entró (ciudad, Barranquilla o capital) o al Centro Vivir Seguros. */
++export function exitHogar() {
++  const st = useGame.getState();
++  sfx('door');
++  const ex = st.exitTo;
++  if (ex) void st.goScene(ex.scene, ex);
++  else void st.goScene('hq');
++}
++
++/** Entra al hogar comunitario guardando el punto de regreso. */
++export function enterHogar() {
++  const st = useGame.getState();
++  const p = world.player;
++  if (st.scene !== 'hogar') useGame.setState({ exitTo: { scene: st.scene, x: p.x, z: p.z, yaw: p.yaw, mall: st.exitTo?.mall } });
++  sfx('door');
++  void st.goScene('hogar');
++}
++
++export default function Hogar() {
++  const walls = useRef<THREE.Group>(null!);
++  const say = useGame((s) => s.say);
++  const done = useGame((s) => !!s.posipediaDone);
++  useEffect(() => {
++    const cols: Rect[] = [
++      { x0: -W / 2 - 0.3, x1: W / 2 + 0.3, z0: -D / 2 - 0.3, z1: -D / 2 },
++      { x0: -W / 2 - 0.3, x1: -W / 2, z0: -D / 2, z1: D / 2 }, { x0: W / 2, x1: W / 2 + 0.3, z0: -D / 2, z1: D / 2 },
++      { x0: -W / 2, x1: -1.4, z0: D / 2, z1: D / 2 + 0.3 }, { x0: 1.4, x1: W / 2, z0: D / 2, z1: D / 2 + 0.3 },
++      { x0: 4.3, x1: 6.1, z0: -5.4, z1: -4.6 }, // escritorio con el computador
++      { x0: -5.6, x1: -2.4, z0: -1.4, z1: 0.6 }, { x0: -1.2, x1: 2, z0: -1.4, z1: 0.6 }, // mesas de los niños
++      { x0: -7.9, x1: -5.4, z0: -5.9, z1: -4.9 }, // cocina
++      { x0: 6.8, x1: 7.9, z0: 0, z1: 4 }, // estantería
++    ];
++    setColliders(cols);
++    world.bounds = { x0: -W / 2, x1: W / 2, z0: -D / 2, z1: D / 2 + 1 };
++    world.groundY = () => 0;
++    world.occluders = walls.current ? [...walls.current.children] : [];
++    useGame.getState().showHelp('Hogar Comunitario Los Girasoles. Habla con Doña Marleny (!): necesita ayuda para inscribirse en el curso virtual de 50 horas del SG-SST.');
++    return () => { setColliders([]); world.occluders = []; };
++  }, []);
++  useInteractable({ id: 'hogar-exit', x: 0, z: D / 2 - 0.8, r: 2.2, label: 'Salir a la calle', kind: 'exit', mapColor: '#90caf9', action: exitHogar }, []);
++  useInteractable({ id: 'hogar-pc', x: PC.x, z: PC.z + 1.1, r: 1.8, label: 'Usar el computador (práctica de inscripción)', kind: 'station', mapColor: '#ef6c00', action: () => useGame.getState().openPanel('posipedia') }, []);
++
++  const marleny = () => {
++    if (useGame.getState().posipediaDone) {
++      say({ speaker: 'Doña Marleny', role: 'Madre comunitaria', lines: [
++        '¡Gracias! Ya sé inscribirme: Edúcate, cursos virtuales, el de 50 horas y el formulario en cuatro pasos.',
++        'Ahora les voy a enseñar a mis compañeras. ¿Quieres practicar otra vez en el computador?',
++      ], choices: [
++        { text: 'Practicar otra vez', action: () => { useGame.setState({ dialog: null }); useGame.getState().openPanel('posipedia'); } },
++        { text: 'Ahora no', action: () => useGame.setState({ dialog: null }) },
++      ] });
++      return;
++    }
++    say({ speaker: 'Doña Marleny', role: 'Madre comunitaria', lines: [
++      '¡Hola! Soy Marleny. Cuido a catorce niños aquí en el hogar comunitario.',
++      'Quiero hacer el curso virtual de 50 horas del Sistema de Gestión de la Seguridad y Salud en el Trabajo, el SG-SST, en Posipedia. Así aprendo a prevenir accidentes aquí con los niños y con nosotras mismas.',
++      'Pero me enredo con la página y el formulario. ¿Me ayudas a inscribirme? Practiquemos en el computador con los datos de mi ficha.',
++    ], onDone: () => useGame.getState().openPanel('posipedia') });
++  };
++
++  const floor = pbr('tilesKitchen', [W / 1.5, D / 1.5]);
++  const wall = pbr('plaster', [4, 1], { tint: '#fff4d6' });
++  const kids = ['#ef5350', '#42a5f5', '#ffca28', '#66bb6a', '#ab47bc', '#ff7043'];
++  return (
++    <>
++      <StaticBatch>
++        <IndoorEnvironment intensity={0.95} background="#1d2420" />
++        <Lights indoor size={22} />
++        <pointLight position={[0, 2.7, -1]} intensity={16} distance={16} decay={1.5} color="#fff3dc" />
++        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={floor}><planeGeometry args={[W, D]} /></mesh>
++        <group ref={walls}>
++          <mesh geometry={GEO.box} material={wall} position={[0, H / 2, -D / 2]} scale={[W, H, 0.3]} receiveShadow />
++          <mesh geometry={GEO.box} material={wall} position={[-W / 2, H / 2, 0]} scale={[0.3, H, D]} receiveShadow />
++          <mesh geometry={GEO.box} material={wall} position={[W / 2, H / 2, 0]} scale={[0.3, H, D]} receiveShadow />
++          <mesh geometry={GEO.box} material={wall} position={[-4.7, H / 2, D / 2]} scale={[6.6, H, 0.3]} receiveShadow />
++          <mesh geometry={GEO.box} material={wall} position={[4.7, H / 2, D / 2]} scale={[6.6, H, 0.3]} receiveShadow />
++        </group>
++        {/* franja de colores en las paredes */}
++        <mesh geometry={GEO.box} material={MAT.std('#ffb74d', 0.7)} position={[0, 0.5, -D / 2 + 0.17]} scale={[W, 1, 0.02]} />
++        <mesh geometry={GEO.box} material={MAT.std('#81c784', 0.7)} position={[-W / 2 + 0.17, 0.5, 0]} scale={[0.02, 1, D]} />
++        <mesh geometry={GEO.box} material={MAT.std('#64b5f6', 0.7)} position={[W / 2 - 0.17, 0.5, 0]} scale={[0.02, 1, D]} />
++        <mesh geometry={GEO.box} material={MAT.std('#f9a825', 0.5)} position={[0, H - 0.4, -D / 2 + 0.18]} scale={[7, 0.6, 0.04]} />
++        <Label text="HOGAR COMUNITARIO LOS GIRASOLES" p={[0, H - 0.4, -D / 2 + 0.21]} w={6.8} h={0.5} bg="#f9a825" fg="#3e2723" />
++        {/* mesas y sillas pequeñas */}
++        {[[-4, -0.4], [0.4, -0.4]].map(([tx, tz], i) => (
++          <group key={i} position={[tx, 0, tz]}>
++            <mesh geometry={GEO.box} material={MAT.std(kids[i * 2], 0.5)} position={[0, 0.52, 0]} scale={[2.8, 0.06, 1.4]} castShadow />
++            {[[-1.3, -0.6], [1.3, -0.6], [-1.3, 0.6], [1.3, 0.6]].map(([lx, lz], k) => <mesh key={k} geometry={GEO.box} material={MAT.std('#eeeeee', 0.6)} position={[lx, 0.26, lz]} scale={[0.07, 0.52, 0.07]} />)}
++            {[-0.9, 0, 0.9].map((cx, k) => [-1, 1].map((s) => (
++              <group key={k + '_' + s} position={[cx, 0, s * 1.05]}>
++                <mesh geometry={GEO.box} material={MAT.std(kids[(k + i + (s > 0 ? 3 : 0)) % kids.length], 0.5)} position={[0, 0.3, 0]} scale={[0.5, 0.05, 0.5]} castShadow />
++                <mesh geometry={GEO.box} material={MAT.std(kids[(k + i + (s > 0 ? 3 : 0)) % kids.length], 0.5)} position={[0, 0.52, s * 0.23]} scale={[0.5, 0.45, 0.05]} />
++                {[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([a, b], q) => <mesh key={q} geometry={GEO.box} material={MAT.std('#bdbdbd', 0.6)} position={[a, 0.15, b]} scale={[0.04, 0.3, 0.04]} />)}
++              </group>
++            )))}
++            {/* cuadernos y crayones */}
++            {[-0.8, 0.2, 0.9].map((nx, k) => <mesh key={'n' + k} geometry={GEO.box} material={MAT.std(kids[(k + 2) % kids.length], 0.6)} position={[nx, 0.56, -0.2 + k * 0.15]} scale={[0.35, 0.02, 0.26]} />)}
++          </group>
++        ))}
++        {/* rincón de lectura con tapete */}
++        <Rug p={[-4.5, 0.01, 3.6]} w={4} d={3} color="#7e57c2" />
++        <Bookshelf p={[-7.6, 0, 3.4]} rot={Math.PI / 2} w={2} h={1.2} seed={3} />
++        {[[-4.5, 3.2], [-3.4, 4.2], [-5.4, 4.3]].map(([bx, bz], i) => <mesh key={i} geometry={GEO.sphere} material={MAT.std(kids[i + 1], 0.6)} position={[bx, 0.25, bz]} scale={[0.5, 0.5, 0.5]} castShadow />)}
++        {/* cocina con estufa, cilindro protegido y extintor */}
++        <group position={[-6.6, 0, -5.4]}>
++          <mesh geometry={GEO.box} material={pbr('woodDark', [1, 0.5])} position={[0, 0.45, 0]} scale={[2.4, 0.9, 0.8]} castShadow />
++          <mesh geometry={GEO.box} material={MAT.std('#eceff1', 0.4, 0.5)} position={[0.4, 0.92, 0]} scale={[0.9, 0.05, 0.6]} />
++          <Label text="Cocina: solo adultos" p={[0, 1.7, 0.42]} w={1.6} h={0.25} bg="#c62828" fg="#ffffff" />
++        </group>
++        <group position={[-4.6, 0, -5.6]}><Prop def={{ type: 'extinguisher', x: 0, z: 0 }} /></group>
++        <mesh geometry={GEO.box} material={MAT.std('#ffffff', 0.5)} position={[-2.6, 1.5, -D / 2 + 0.22]} scale={[0.7, 0.55, 0.15]} />
++        <Label text="✚ BOTIQUÍN" p={[-2.6, 1.5, -D / 2 + 0.3]} w={0.62} h={0.18} bg="#ffffff" fg="#c62828" />
++        {/* estantería de juguetes */}
++        <Bookshelf p={[7.6, 0, 2]} rot={-Math.PI / 2} w={3} h={1.2} seed={7} />
++        {/* escritorio con el computador del taller */}
++        <Desk p={[PC.x, 0, PC.z]} screenColor="#ef6c00" />
++        <OfficeChair p={[PC.x, 0, PC.z + 0.8]} rot={Math.PI} />
++        <InfoScreen p={[1.2, 1.7, -D / 2 + 0.2]} w={2.6} h={1.45} interval={4500} draw={drawTaller} />
++        <CityWindow p={[-4.7, 0, D / 2 - 0.17]} rot={Math.PI} w={3.4} h={1.6} sill={0.8} />
++        <CityWindow p={[4.7, 0, D / 2 - 0.17]} rot={Math.PI} w={3.4} h={1.6} sill={0.8} />
++        <Plant p={[W / 2 - 0.7, 0, -D / 2 + 0.7]} size={1} />
++        {[-3, 2.5].map((x) => <PendantLamp key={x} p={[x, H, -0.4]} len={0.8} />)}
++        <Marker x={0} z={D / 2 - 0.3} y={2.6} symbol="⇩" color="#1565c0" range={3.5} />
++        <ClickGround w={W} d={D} onPick={(x, z) => (world.route = [[x, z]])} />
++      </StaticBatch>
++
++      <Npc id="npc-marleny" x={PC.x - 1.4} z={PC.z + 1.3} face={0.6} name="Doña Marleny" role="Madre comunitaria" shirt="#ef6c00"
++        look={{ body: 'f', outfit: 'casual', shirt: '#ef6c00', pants: '#37474f', hair: '#2b1d14', hairStyle: 'recogido', skin: '#a86f4c', badge: true }}
++        marker={done ? { symbol: '✓', color: '#2e7d32' } : { symbol: '!', color: '#f2b705' }} onTalk={marleny} />
++      <Npc id="npc-madre2" x={-2} z={2.6} face={Math.PI} name="Doña Gladys" role="Madre comunitaria" shirt="#7e57c2" idleAction="talk"
++        look={{ body: 'f', outfit: 'casual', shirt: '#7e57c2', pants: '#263238', hair: '#121212', hairStyle: 'largo', skin: '#8d5a3b' }}
++        onTalk={() => say({ speaker: 'Doña Gladys', role: 'Madre comunitaria', lines: ['Hacemos el taller por parejas: una busca en la página y la otra le va diciendo los pasos.', 'Lo más importante: escribir bien el correo. Si queda mal, no llega la confirmación ni el acceso al curso.'] })} />
++      <Npc id="npc-madre3" x={1.6} z={2.9} face={Math.PI + 0.4} name="Doña Rubiela" role="Madre comunitaria" shirt="#26a69a" idleAction="talk"
++        look={{ body: 'f', outfit: 'casual', shirt: '#26a69a', pants: '#3e2723', hair: '#4a3222', hairStyle: 'rizado', skin: '#c68e6a' }}
++        onTalk={() => say({ speaker: 'Doña Rubiela', role: 'Madre comunitaria', lines: ['En el hogar cuidamos que los enchufes estén protegidos, que la cocina sea solo para adultos y que el botiquín esté completo.', 'El curso de SG-SST nos ayuda a organizar todo eso: identificar peligros y prevenir accidentes.'] })} />
++      <RouteMarker />
++    </>
++  );
++}
++
++function drawTaller(g: CanvasRenderingContext2D, W: number, H: number, tick: number) {
++  const slides = [
++    ['TALLER POSIPEDIA', 'Curso virtual de 50 horas', 'del SG-SST', 'Encontrar · Seleccionar · Completar · Confirmar'],
++    ['1. ENCONTRAR', 'Edúcate → Explorar cursos virtuales', '→ Cursos del SG-SST 20 y 50 horas', '→ Ver más → Inscríbete (50 horas)'],
++    ['2. EL FORMULARIO', 'Acción educativa → Información personal', '→ Contacto → Empresa', '¡Confirma bien tu correo!'],
++    ['3. CONFIRMAR', 'Mensaje «Registro Exitoso»', 'y correo de bienvenida', 'con el acceso al curso'],
++  ];
++  const s = slides[tick % slides.length];
++  g.fillStyle = '#1b2a24'; g.fillRect(0, 0, W, H);
++  g.fillStyle = '#ef6c00'; g.fillRect(0, 0, W, 84);
++  g.fillStyle = '#fff'; g.font = '800 42px system-ui'; g.fillText(s[0], 30, 58, W - 60);
++  g.font = '600 32px system-ui'; s.slice(1).forEach((l, i) => g.fillText(l, 30, 150 + i * 54, W - 60));
++}
+diff --git a/previva/src/scene/Objective.tsx b/previva/src/scene/Objective.tsx
+index 6e3a433..e675e34 100644
+--- a/previva/src/scene/Objective.tsx
++++ b/previva/src/scene/Objective.tsx
+@@ -74,6 +74,10 @@ function tripTarget(): { x: number; z: number; label: string } | null | undefine
+   const st = useGame.getState();
+   const scene = st.scene;
+   if (scene === 'city' && st.guide && Math.hypot(st.guide.x - world.player.x, st.guide.z - world.player.z) > 3) return st.guide;
++  if (scene === 'hogar') {
++    const t = nearestOf([st.posipediaDone ? 'hogar-exit' : 'npc-marleny']);
++    return t ? { ...t, label: st.posipediaDone ? 'Sal a la calle' : 'Habla con Doña Marleny' } : null;
++  }
+   if (scene !== 'barranquilla' && scene !== 'bodega' && scene !== 'capital') return undefined;
+   if (st.guide && Math.hypot(st.guide.x - world.player.x, st.guide.z - world.player.z) > 3) return st.guide;
+   if (scene === 'bodega') {
+diff --git a/previva/src/styles.css b/previva/src/styles.css
+index e109785..911f181 100644
+--- a/previva/src/styles.css
++++ b/previva/src/styles.css
+@@ -440,3 +440,69 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
+ .city-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+ .city-search { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+ @media (max-width: 720px) { .city-picker { grid-template-columns: 1fr; } .city-list { max-height: none; } }
++
++/* Taller Posipedia (simulador de inscripción) */
++.posipedia-modal { max-width: 1100px; font-size: 1.05em; }
++.taller-etapas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
++.taller-etapas span { display: inline-flex; flex-direction: column; padding: 5px 10px; border-radius: 10px; background: #f1f3f2; font-size: 0.8em; color: #5f6b66; }
++.taller-etapas span small { font-size: 0.85em; opacity: 0.8; }
++.taller-etapas span.on { background: #ef6c00; color: #fff; font-weight: 700; }
++.taller-etapas span.done { background: #e8f5e9; color: #2e7d32; }
++.taller-intro .big, .posipedia-modal .big { font-size: 1.35em; font-weight: 700; margin: 6px 0 10px; }
++.mapa-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
++.mapa-4 div { background: #fff7ef; border: 1px solid #ffd2a8; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
++.sim-browser { border: 1px solid #cfd8dc; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); flex: 1; min-width: 0; }
++.sim-bar { display: flex; align-items: center; gap: 10px; background: #eceff1; padding: 8px 12px; }
++.sim-dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef5350; margin-right: 5px; }
++.sim-dots i:nth-child(2) { background: #ffca28; } .sim-dots i:nth-child(3) { background: #66bb6a; }
++.sim-url { flex: 1; background: #fff; border-radius: 8px; padding: 5px 10px; font-family: ui-monospace, monospace; font-size: 0.85em; color: #37474f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.sim-warning { background: #fff3cd; color: #7a5a00; text-align: center; font-size: 0.78em; font-weight: 700; padding: 4px; letter-spacing: 0.02em; }
++.sim-page { padding: 16px; }
++.sim-instr { background: #e3f2fd; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
++.sim-nav { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid #eceff1; padding-bottom: 8px; margin-bottom: 12px; }
++.sim-link { border: none; background: none; padding: 10px 14px; font: inherit; font-weight: 600; color: #1e3a5f; border-radius: 8px; cursor: pointer; min-height: 44px; }
++.sim-link:hover { background: #f1f5f9; } .sim-link.active { color: #ef6c00; border-bottom: 3px solid #ef6c00; border-radius: 0; }
++.sim-hero { display: flex; flex-direction: column; gap: 4px; padding: 26px; border-radius: 12px; background: linear-gradient(120deg, #1e3a5f, #2e5d8a); color: #fff; }
++.sim-hero b { font-size: 1.4em; }
++.sim-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
++.sim-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fafafa; }
++.sim-card b { font-size: 1.05em; } .sim-card span { color: #546e7a; font-size: 0.92em; }
++.sim-card.orange { background: #fff3e0; border-color: #ffb74d; }
++.sim-card.course { background: #fff; }
++.sim-tag { align-self: flex-start; background: #1e3a5f; color: #fff !important; border-radius: 20px; padding: 2px 10px; font-size: 0.8em !important; }
++.sim-btn { align-self: flex-start; border: none; background: #ef6c00; color: #fff; font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 10px; cursor: pointer; min-height: 44px; }
++.sim-btn:hover { background: #e65100; } .sim-btn.ghost { background: #eceff1; color: #37474f; }
++.sim-form-wrap { display: flex; gap: 14px; align-items: flex-start; }
++.sim-form { display: flex; flex-direction: column; gap: 10px; }
++.sim-form h4 { margin: 4px 0; color: #1e3a5f; font-size: 1.15em; }
++.sim-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
++.sim-form label.check { flex-direction: row; align-items: center; gap: 8px; }
++.sim-form input:not([type=checkbox]), .sim-form select { font: inherit; padding: 10px 12px; border: 1px solid #b0bec5; border-radius: 8px; min-height: 44px; background: #fff; }
++.sim-form .row-inline { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
++.sim-form .row-inline label { flex: 1; min-width: 180px; }
++.sim-legal { background: #f5f5f5; border-radius: 8px; padding: 10px; font-size: 0.88em; color: #455a64; }
++.sim-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; flex-wrap: wrap; }
++.sim-steps li { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 20px; background: #eceff1; font-size: 0.85em; }
++.sim-steps li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #b0bec5; color: #fff; font-weight: 700; }
++.sim-steps li.on { background: #fff3e0; font-weight: 700; } .sim-steps li.on span { background: #ef6c00; }
++.sim-steps li.done span { background: #2e7d32; }
++.sim-ficha { width: 260px; flex: none; background: #fffde7; border: 1px dashed #f9a825; border-radius: 12px; padding: 12px; font-size: 0.88em; }
++.sim-ficha small { display: block; color: #8d6e00; margin-bottom: 6px; }
++.sim-ficha dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
++.sim-ficha dl div { display: flex; flex-direction: column; } .sim-ficha dt { color: #6d4c41; font-size: 0.85em; } .sim-ficha dd { margin: 0; font-weight: 700; word-break: break-word; }
++.sim-resumen { margin: 0; padding-left: 18px; } .sim-resumen li { margin: 4px 0; }
++.mem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
++.mem-grid .btn b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1e3a5f; color: #fff; margin-right: 6px; }
++.mem-answer { font-size: 1.2em; }
++.detective { display: grid; gap: 8px; margin: 10px 0; }
++.detective div { display: flex; flex-direction: column; background: #f5f5f5; border-radius: 10px; padding: 10px 14px; }
++.detective code { font-size: 1.3em; }
++.sim-exito { text-align: center; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
++.sim-check { width: 70px; height: 70px; border-radius: 50%; background: #2e7d32; color: #fff; display: grid; place-items: center; font-size: 2.4em; }
++.sim-exito h3 { color: #2e7d32; font-size: 1.6em; margin: 4px 0; }
++.sim-inbox { display: flex; flex-direction: column; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
++.sim-mail { display: flex; flex-direction: column; padding: 12px; border-bottom: 1px solid #eee; } .sim-mail span { color: #607d8b; font-size: 0.9em; }
++.sim-mail.unread { background: #e8f5e9; } .sim-mail.unread b::before { content: '● '; color: #2e7d32; }
++.big-check { font-size: 1.05em; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
++.posipedia-modal a.btn { text-decoration: none; display: block; }
++@media (max-width: 760px) { .sim-form-wrap { flex-direction: column; } .sim-ficha { width: auto; } }
+diff --git a/previva/src/ui/HUD.tsx b/previva/src/ui/HUD.tsx
+index 275677c..76f9981 100644
+--- a/previva/src/ui/HUD.tsx
++++ b/previva/src/ui/HUD.tsx
+@@ -21,7 +21,7 @@ export function HUD() {
+   const found = trackDef && m ? trackDef.spots.filter((s) => s.hazard && m.findings[s.id]).length : 0;
+   const inspected = m ? Object.keys(m.findings).length : 0;
+   const metroSt = useGame((s) => s.metroStation);
+-  const place = scene === 'city' ? 'Bogotá D.C. · Distrito Vivir' : scene === 'hq' ? 'Centro Vivir Seguros' : scene === 'metro' ? `Metro · Estación ${STATION_BY_ID[metroSt]?.name ?? ''}` : scene === 'centrocomercial' ? (useGame.getState().exitTo?.mall ? `C.C. ${useGame.getState().exitTo?.mall}` : useGame.getState().exitTo?.scene === 'barranquilla' ? 'Barranquilla · C.C. Brisas del Caribe' : 'Centro Comercial Guayacán Plaza') : scene === 'capital' ? capitalPlace(useGame.getState().cityId) : scene === 'barranquilla' ? 'Barranquilla, Atlántico · 32 °C' : scene === 'bodega' ? 'Terminal Caribe Logística · Puerto'  : scene === 'carretera' ? 'Vía a la sabana' : scene === 'aseguradora' ? 'Oficina de seguros' : sector?.company ?? '';
++  const place = scene === 'city' ? 'Bogotá D.C. · Distrito Vivir' : scene === 'hq' ? 'Centro Vivir Seguros' : scene === 'metro' ? `Metro · Estación ${STATION_BY_ID[metroSt]?.name ?? ''}` : scene === 'centrocomercial' ? (useGame.getState().exitTo?.mall ? `C.C. ${useGame.getState().exitTo?.mall}` : useGame.getState().exitTo?.scene === 'barranquilla' ? 'Barranquilla · C.C. Brisas del Caribe' : 'Centro Comercial Guayacán Plaza') : scene === 'capital' ? capitalPlace(useGame.getState().cityId) : scene === 'barranquilla' ? 'Barranquilla, Atlántico · 32 °C' : scene === 'bodega' ? 'Terminal Caribe Logística · Puerto' : scene === 'hogar' ? 'Hogar Comunitario Los Girasoles'  : scene === 'carretera' ? 'Vía a la sabana' : scene === 'aseguradora' ? 'Oficina de seguros' : sector?.company ?? '';
+   const ring = 2 * Math.PI * 20;
+   const manager = trackDef?.npcs.find((n) => n.manager);
+   const objective = useGame((s) => s.objective);
+diff --git a/previva/src/ui/MapPanel.tsx b/previva/src/ui/MapPanel.tsx
+index 9bd35c4..e20a16b 100644
+--- a/previva/src/ui/MapPanel.tsx
++++ b/previva/src/ui/MapPanel.tsx
+@@ -16,6 +16,7 @@ import { BAQ, BAQ_STOPS, BAQ_MALL_DOOR, BODEGA_DOOR, BAQ_ARRIVAL } from '../game
+ import { CAPITAL_BY_ID, CITY_STOP_IDS } from '../game/content/capitals';
+ import { CAP, capitalMallDoor, mallNameOf } from '../scene/CapitalCity';
+ import { useState } from 'react';
++import { enterHogar } from '../scene/Hogar';
+ 
+ export function MapPanel() {
+   const scene = useGame((s) => s.scene);
+@@ -102,6 +103,7 @@ function CityMap() {
+         <button className="btn" onClick={() => { closePanel(); startQuake(); }}>🌎 Iniciar simulacro de sismo</button>
+         <button className="btn" onClick={() => useGame.getState().openPanel('proteccion')}>🛡 Mi protección personal</button>
+         <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir ciudad (Barranquilla, Cali, Medellín…)</button>
++        <TallerButton />
+       </div>
+       <div className="map-legend">
+         <span><i style={{ background: '#d32f2f' }} /> Siniestro vial</span>
+@@ -240,6 +242,7 @@ function BaqMap() {
+       <div className="actions" style={{ justifyContent: 'flex-start' }}>
+         <button className="btn primary" onClick={() => useGame.getState().openPanel('baqRuta')}>🧭 Ruta Barranquilla</button>
+         <button className="btn" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir otra ciudad</button>
++        <TallerButton />
+       </div>
+     </>
+   );
+@@ -313,7 +316,13 @@ function CapitalMap() {
+       </ul>
+       <div className="actions" style={{ justifyContent: 'flex-start' }}>
+         <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir otra ciudad</button>
++        <TallerButton />
+       </div>
+     </>
+   );
+ }
++
++/** Acceso al taller para madres comunitarias (inscripción al curso de 50 horas en Posipedia). */
++function TallerButton() {
++  return <button className="btn" onClick={() => { closePanel(); enterHogar(); }}>🎓 Taller Posipedia (hogar comunitario)</button>;
++}
+diff --git a/previva/src/ui/MissionUI.tsx b/previva/src/ui/MissionUI.tsx
+index 04410dc..abbab93 100644
+--- a/previva/src/ui/MissionUI.tsx
++++ b/previva/src/ui/MissionUI.tsx
+@@ -78,7 +78,7 @@ export function useContextHelp() {
+   useEffect(() => {
+     if (loading || screen !== 'game') return;
+     // las ciudades del viaje y sus interiores muestran su propia ayuda
+-    if (['barranquilla', 'bodega', 'capital', 'centrocomercial', 'aseguradora', 'metro', 'carretera'].includes(scene)) return;
++    if (['barranquilla', 'bodega', 'capital', 'hogar', 'centrocomercial', 'aseguradora', 'metro', 'carretera'].includes(scene)) return;
+     const kind = scene === 'city' ? 'city' : scene === 'hq' ? 'hq' : 'sector';
+     if (shownHelp.has(kind)) return;
+     shownHelp.add(kind);
+diff --git a/previva/src/ui/PosipediaUI.tsx b/previva/src/ui/PosipediaUI.tsx
+new file mode 100644
+index 0000000..3c9e1de
+--- /dev/null
++++ b/previva/src/ui/PosipediaUI.tsx
+@@ -0,0 +1,404 @@
++// Simulador del taller: la jugadora ayuda a Doña Marleny, madre comunitaria, a inscribirse en el curso virtual
++// de 50 horas del SG-SST en Posipedia. Es una práctica: no es la página oficial y no recoge datos reales.
++import { useMemo, useState } from 'react';
++import { Modal, closePanel } from './common';
++import { useGame, BADGES } from '../game/store';
++import { sfx } from '../game/audio';
++import { POSIPEDIA_LINKS, TALLER_ETAPAS, FICHA, SECCIONES, DEPARTAMENTOS, CIERRE_OPCIONES, igual } from '../game/content/posipedia';
++import { ALL_CITIES } from '../game/content/capitals';
++import { currentCity } from './BaqUI';
++
++type Paso =
++  | 'apertura' | 'comunidades' | 'educate' | 'cursos' | 'oferta' | 'memoria'
++  | 'f1' | 'f2' | 'detective' | 'f3' | 'f4' | 'revisar' | 'exito' | 'correo' | 'cierre' | 'fin';
++
++const ETAPA_DE: Record<Paso, (typeof TALLER_ETAPAS)[number]['id']> = {
++  apertura: 'apertura', comunidades: 'buscar', educate: 'buscar', cursos: 'buscar', oferta: 'votar', memoria: 'memoria',
++  f1: 'formulario', f2: 'formulario', detective: 'detective', f3: 'formulario', f4: 'formulario', revisar: 'confirmar', exito: 'confirmar',
++  correo: 'confirmar', cierre: 'cierre', fin: 'cierre',
++};
++
++/** Navegador simulado con la advertencia de práctica. */
++function Navegador({ url, children }: { url: string; children: React.ReactNode }) {
++  return (
++    <div className="sim-browser">
++      <div className="sim-bar">
++        <span className="sim-dots"><i /><i /><i /></span>
++        <span className="sim-url" aria-label="Dirección de la página">🔒 {url}</span>
++      </div>
++      <div className="sim-warning">SIMULACIÓN DE PRÁCTICA · no es la página oficial · no escribas datos reales</div>
++      <div className="sim-page">{children}</div>
++    </div>
++  );
++}
++
++/** Ficha de datos ficticios que se copian en el formulario. */
++function Ficha({ ciudad }: { ciudad: { name: string; dept: string } }) {
++  const filas: [string, string][] = [
++    ['Nombre', FICHA.nombre], ['Documento', `${FICHA.tipoDoc} ${FICHA.numeroDoc}`], ['Nacimiento', '14/05/1980'], ['Género', FICHA.genero],
++    ['Correo', FICHA.correo], ['Teléfono', FICHA.telefono], ['Departamento', ciudad.dept], ['Municipio', ciudad.name],
++    ['Cargo', FICHA.cargo], ['Escolaridad', FICHA.escolaridad], ['Licencia SST', FICHA.licencia],
++    ['Empresa (razón social)', FICHA.razonSocial], ['NIT', FICHA.nit], ['Dirección', FICHA.direccion],
++  ];
++  return (
++    <aside className="sim-ficha" aria-label="Ficha con datos ficticios de Doña Marleny">
++      <b>📋 Ficha de Doña Marleny</b>
++      <small>Datos ficticios para practicar</small>
++      <dl>{filas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
++    </aside>
++  );
++}
++
++export function PosipediaPanel() {
++  const [paso, setPaso] = useState<Paso>('apertura');
++  const [pistas, setPistas] = useState(0);
++  const [aviso, setAviso] = useState<string | null>(null);
++  const [orden, setOrden] = useState<string[]>([]);
++  const [f, setF] = useState({
++    accion: '', autoriza: false, tipoDoc: '', numeroDoc: '', buscado: false, nacimiento: '', genero: '',
++    correo: '', correo2: '', telefono: '', depto: '', municipio: '', cargo: '', escolaridad: '', licencia: '',
++    razonSocial: '', nit: '', direccion: '',
++  });
++  const [cierre, setCierre] = useState<Record<number, boolean>>({});
++  const [revisado, setRevisado] = useState(false);
++  const ciudad = useMemo(() => {
++    const c = ALL_CITIES.find((x) => x.id === currentCity()) ?? ALL_CITIES[0];
++    return { name: c.name.replace(' D.C.', ''), dept: c.id === 'bogota' ? 'Bogotá D.C.' : c.dept };
++  }, []);
++  const set = (k: keyof typeof f, v: string | boolean) => setF((o) => ({ ...o, [k]: v }));
++  const ir = (p: Paso) => { setAviso(null); sfx('tick'); setPaso(p); };
++  const pista = (t: string) => { setAviso(t); setPistas((n) => n + 1); sfx('error'); };
++  const etapa = ETAPA_DE[paso];
++  const idxEtapa = TALLER_ETAPAS.findIndex((e) => e.id === etapa);
++
++  const terminar = () => {
++    const st = useGame.getState();
++    if (!st.badges.includes(BADGES.posipedia)) {
++      useGame.setState({ badges: [...st.badges, BADGES.posipedia], xp: st.xp + 60 });
++      st.toast('Insignia obtenida: ' + BADGES.posipedia, 'badge');
++    }
++    useGame.setState({ posipediaDone: true });
++    sfx('badge');
++    setPaso('fin');
++  };
++
++  // ---------- validaciones del formulario ----------
++  const val1 = () => {
++    if (f.accion !== '50') return pista('Doña Marleny quiere el curso de 50 horas: elige «Curso Virtual 50 Horas en SG-SST» en la lista.');
++    if (!f.autoriza) return pista('Lee la autorización de tratamiento de datos y, si estás de acuerdo, márcala para continuar.');
++    ir('f2');
++  };
++  const buscar = () => {
++    if (f.tipoDoc !== FICHA.tipoDoc) return pista('Primero elige el tipo de documento (está en la ficha).');
++    if (!igual(f.numeroDoc, FICHA.numeroDoc, true)) return pista('Escribe el número de documento tal como aparece en la ficha, sin puntos.');
++    set('buscado', true); sfx('success');
++  };
++  const val2 = () => {
++    if (!f.buscado) return pista('Después de escribir el número de documento hay que pulsar «Buscar».');
++    if (f.nacimiento !== FICHA.nacimiento) return pista('Revisa la fecha de nacimiento: 14 de mayo de 1980.');
++    if (f.genero !== FICHA.genero) return pista('Completa el género según la ficha.');
++    ir('detective');
++  };
++  const val3 = () => {
++    if (!igual(f.correo, FICHA.correo)) return pista('Escribe el correo personal tal como está en la ficha.');
++    if (!igual(f.correo2, f.correo)) return pista('La confirmación del correo debe ser exactamente igual. Revísala letra por letra.');
++    if (!igual(f.telefono, FICHA.telefono, true)) return pista('Revisa el número de teléfono de la ficha.');
++    if (f.depto !== ciudad.dept) return pista(`Elige el departamento: ${ciudad.dept}.`);
++    if (!igual(f.municipio, ciudad.name)) return pista(`Escribe el municipio: ${ciudad.name}.`);
++    if (!igual(f.cargo, FICHA.cargo)) return pista('El cargo es «Madre comunitaria».');
++    if (f.escolaridad !== FICHA.escolaridad) return pista('Elige la escolaridad que dice la ficha.');
++    if (f.licencia !== FICHA.licencia) return pista('¿Tiene licencia en SST? Según la ficha, no.');
++    ir('f4');
++  };
++  const val4 = () => {
++    if (!igual(f.razonSocial, FICHA.razonSocial)) return pista('Escribe la razón social de la ficha (la asociación a la que pertenece el hogar).');
++    if (!igual(f.nit, FICHA.nit, true)) return pista('Revisa el NIT de la ficha.');
++    if (!igual(f.direccion, FICHA.direccion)) return pista('Escribe la dirección de la ficha.');
++    ir('revisar');
++  };
++  const Pasos = ({ n }: { n: number }) => (
++    <ol className="sim-steps" aria-label="Secciones del formulario">
++      {['Acción educativa', 'Información personal', 'Información de contacto', 'Información de la empresa'].map((t, i) => (
++        <li key={t} className={i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}><span>{i + 1 < n ? '✓' : i + 1}</span>{t}</li>
++      ))}
++    </ol>
++  );
++
++  return (
++    <Modal title="🎓 Taller: inscribirse en el curso de 50 horas del SG-SST (Posipedia)" onClose={closePanel} wide className="posipedia-modal">
++      <div className="taller-etapas" aria-label="Etapas del taller">
++        {TALLER_ETAPAS.map((e, i) => <span key={e.id} className={i === idxEtapa ? 'on' : i < idxEtapa ? 'done' : ''}>{e.titulo}<small>{e.min} min</small></span>)}
++      </div>
++      {aviso && <p className="warn-box" role="alert">💡 {aviso}</p>}
++
++      {paso === 'apertura' && (
++        <div className="taller-intro">
++          <p className="big">«¿Me ayudas a inscribirme?»</p>
++          <p>Doña Marleny es madre comunitaria y quiere hacer el <b>curso virtual de 50 horas del Sistema de Gestión de la Seguridad y Salud en el Trabajo (SG-SST)</b>. Hoy tú le vas a indicar <b>dónde entrar, qué elegir y cómo confirmar</b> su inscripción.</p>
++          <div className="mapa-4">
++            {[['1', 'Encontrar', 'Abre la oferta de 50 horas.'], ['2', 'Seleccionar', 'Elige la acción educativa.'], ['3', 'Completar', 'Ingresa los datos solicitados.'], ['4', 'Confirmar', 'Envía y revisa el correo.']].map(([n, t, d]) => (
++              <div key={n}><b>{n}. {t}</b><small>{d}</small></div>
++            ))}
++          </div>
++          <p className="note">Pregunta para el grupo: <i>¿Alguna vez han buscado un curso en Posipedia? ¿Qué recuerdan del primer clic?</i></p>
++          <div className="actions"><button className="btn primary big" onClick={() => ir('comunidades')}>Empezar la práctica</button></div>
++        </div>
++      )}
++
++      {paso === 'comunidades' && (
++        <Navegador url="posipedia.com.co/comunidades">
++          <p className="sim-instr">Paso 1. Estás en <b>Comunidades</b>. ¿Dónde se esconden los cursos? Busca en el menú.</p>
++          <nav className="sim-nav">
++            {['Inicio', 'Comunidades', 'Edúcate', 'Noticias', 'Contacto'].map((m) => (
++              <button key={m} className={'sim-link ' + (m === 'Comunidades' ? 'active' : '')} onClick={() => (m === 'Edúcate' ? ir('educate') : pista('Los cursos están en la opción «Edúcate» del menú.'))}>{m}</button>
++            ))}
++          </nav>
++          <div className="sim-hero"><b>Comunidades</b><span>Grupos, foros y actividades para aprender juntos.</span></div>
++        </Navegador>
++      )}
++
++      {paso === 'educate' && (
++        <Navegador url="posipedia.com.co/educate">
++          <p className="sim-instr">Paso 2. Busca la <b>caja naranja</b> de cursos virtuales y pulsa su botón.</p>
++          <div className="sim-cards">
++            <div className="sim-card orange"><b>Cursos virtuales</b><span>Aprende a tu ritmo, desde el celular o el computador.</span><button className="sim-btn" onClick={() => ir('cursos')}>Explorar cursos virtuales</button></div>
++            <div className="sim-card"><b>Eventos</b><span>Charlas y encuentros.</span><button className="sim-btn ghost" onClick={() => pista('Ahí hay eventos. Busca la caja naranja de cursos virtuales.')}>Ver eventos</button></div>
++            <div className="sim-card"><b>Biblioteca</b><span>Guías y documentos.</span><button className="sim-btn ghost" onClick={() => pista('Ahí hay documentos. Busca la caja naranja de cursos virtuales.')}>Ver biblioteca</button></div>
++          </div>
++        </Navegador>
++      )}
++
++      {paso === 'cursos' && (
++        <Navegador url="posipedia.com.co/cursos-virtuales">
++          <p className="sim-instr">Paso 3. Ubica la categoría <b>«Cursos del SG-SST 20 horas y 50 horas»</b>. ¿Qué botón abre esa categoría?</p>
++          <div className="sim-cards">
++            {['Cursos del SG-SST 20 horas y 50 horas', 'Prevención de riesgos', 'Seguridad vial', 'Bienestar y salud mental'].map((c) => (
++              <div key={c} className="sim-card"><b>{c}</b><button className="sim-btn" onClick={() => (c.startsWith('Cursos del SG-SST') ? ir('oferta') : pista('Esa categoría no es. Busca «Cursos del SG-SST 20 horas y 50 horas».'))}>Ver más</button></div>
++            ))}
++          </div>
++        </Navegador>
++      )}
++
++      {paso === 'oferta' && (
++        <Navegador url="posipedia.com.co/n-oferta-educativa-virtual">
++          <p className="sim-instr">Votación: <b>¿20 horas o 50 horas?</b> (una mano para 20, dos para 50). Después, pulsa <b>Inscríbete</b> en el curso correcto.</p>
++          <div className="sim-cards">
++            {[['20', 'Curso Virtual 20 Horas en SG-SST'], ['50', 'Curso Virtual 50 Horas en SG-SST']].map(([h, t]) => (
++              <div key={h} className="sim-card course"><span className="sim-tag">{h} horas</span><b>{t}</b><span>Modalidad virtual.</span>
++                <button className="sim-btn" onClick={() => (h === '50' ? ir('memoria') : pista('Doña Marleny necesita el de 50 horas. Revisa bien el título antes de pulsar «Inscríbete».'))}>Inscríbete</button></div>
++            ))}
++          </div>
++        </Navegador>
++      )}
++
++      {paso === 'memoria' && (
++        <div>
++          <p className="big">Reto de memoria: armen el formulario en cuatro letras</p>
++          <p>Toca las secciones en el orden en que aparecen en el formulario.</p>
++          <div className="mem-grid">
++            {[{ letra: 'A', nombre: 'Información de contacto' }, { letra: 'B', nombre: 'Información de la empresa' }, { letra: 'C', nombre: 'Acción educativa' }, { letra: 'D', nombre: 'Información personal' }].map((s) => (
++              <button key={s.letra} className={'btn big ' + (orden.includes(s.letra) ? 'primary' : '')} disabled={orden.includes(s.letra)}
++                onClick={() => { const nuevo = [...orden, s.letra]; setOrden(nuevo); if (nuevo.length === 4) { if (nuevo.join('') === SECCIONES.map((x) => x.letra).join('')) { sfx('success'); setAviso(null); } else { pista('Casi. El formulario empieza por la acción educativa (C), sigue con tus datos personales (D), luego el contacto (A) y termina con la empresa (B).'); setOrden([]); } } }}>
++                <b>{s.letra}</b> {s.nombre}
++              </button>
++            ))}
++          </div>
++          <p className="mem-answer">Tu orden: <b>{orden.join(' → ') || '…'}</b></p>
++          {orden.length === 4 && <><p className="ok-text">✔ ¡Correcto! C → D → A → B</p><div className="actions"><button className="btn primary big" onClick={() => ir('f1')}>Ir al formulario</button></div></>}
++        </div>
++      )}
++
++      {(paso === 'f1' || paso === 'f2' || paso === 'f3' || paso === 'f4' || paso === 'revisar') && (
++        <div className="sim-form-wrap">
++          <Navegador url="inscripcionvirtual.posipedia.com.co/inscripcion">
++            <Pasos n={paso === 'f1' ? 1 : paso === 'f2' ? 2 : paso === 'f3' ? 3 : paso === 'f4' ? 4 : 5} />
++            {paso === 'f1' && (
++              <div className="sim-form">
++                <h4>1. Acción educativa</h4>
++                <label>Acción educativa
++                  <select value={f.accion} onChange={(e) => set('accion', e.target.value)}>
++                    <option value="">Seleccione…</option>
++                    <option value="20">Cursos del SG-SST · Curso Virtual 20 Horas en SG-SST</option>
++                    <option value="50">Cursos del SG-SST · Curso Virtual 50 Horas en SG-SST</option>
++                  </select>
++                </label>
++                <div className="sim-legal">Autorización de tratamiento de datos personales: autorizo el uso de mis datos para la inscripción y el desarrollo de la acción educativa, de acuerdo con la política de tratamiento de datos de la entidad (Ley 1581 de 2012). <i>Texto de práctica: en la página real, léelo completo antes de aceptar.</i></div>
++                <label className="check"><input type="checkbox" checked={f.autoriza} onChange={(e) => set('autoriza', e.target.checked)} /> Leí y acepto la autorización de tratamiento de datos</label>
++                <div className="actions"><button className="sim-btn" onClick={val1}>Siguiente</button></div>
++              </div>
++            )}
++            {paso === 'f2' && (
++              <div className="sim-form">
++                <h4>2. Información personal</h4>
++                <label>Tipo de documento
++                  <select value={f.tipoDoc} onChange={(e) => set('tipoDoc', e.target.value)}>
++                    <option value="">Seleccione…</option>
++                    {['Cédula de ciudadanía', 'Cédula de extranjería', 'Tarjeta de identidad', 'Pasaporte', 'Permiso por Protección Temporal'].map((t) => <option key={t}>{t}</option>)}
++                  </select>
++                </label>
++                <div className="row-inline">
++                  <label>Número de documento <input inputMode="numeric" value={f.numeroDoc} onChange={(e) => { set('numeroDoc', e.target.value); set('buscado', false); }} placeholder="Sin puntos" /></label>
++                  <button className="sim-btn" onClick={buscar}>Buscar</button>
++                </div>
++                {f.buscado && (
++                  <>
++                    <label>Nombres y apellidos <input value={FICHA.nombre} readOnly /></label>
++                    <p className="note">El sistema trae los nombres: revisa que estén bien escritos.</p>
++                    <label>Fecha de nacimiento <input type="date" value={f.nacimiento} onChange={(e) => set('nacimiento', e.target.value)} /></label>
++                    <label>Género
++                      <select value={f.genero} onChange={(e) => set('genero', e.target.value)}>
++                        <option value="">Seleccione…</option><option>Femenino</option><option>Masculino</option><option>Otro</option>
++                      </select>
++                    </label>
++                  </>
++                )}
++                <div className="actions"><button className="sim-btn ghost" onClick={() => ir('f1')}>Anterior</button><button className="sim-btn" onClick={val2}>Siguiente</button></div>
++              </div>
++            )}
++            {paso === 'f3' && (
++              <div className="sim-form">
++                <h4>3. Información de contacto</h4>
++                <label>Correo personal <input type="email" value={f.correo} onChange={(e) => set('correo', e.target.value)} /></label>
++                <label>Confirmar correo <input type="email" value={f.correo2} onChange={(e) => set('correo2', e.target.value)} onPaste={(e) => e.preventDefault()} /></label>
++                <small className="muted">Escríbelo de nuevo (sin copiar y pegar): así se detectan los errores.</small>
++                <label>Teléfono <input inputMode="tel" value={f.telefono} onChange={(e) => set('telefono', e.target.value)} /></label>
++                <label>Departamento
++                  <select value={f.depto} onChange={(e) => set('depto', e.target.value)}><option value="">Seleccione…</option>{DEPARTAMENTOS.map((d) => <option key={d}>{d}</option>)}</select>
++                </label>
++                <label>Municipio <input value={f.municipio} onChange={(e) => set('municipio', e.target.value)} /></label>
++                <label>Cargo <input value={f.cargo} onChange={(e) => set('cargo', e.target.value)} /></label>
++                <label>Escolaridad
++                  <select value={f.escolaridad} onChange={(e) => set('escolaridad', e.target.value)}><option value="">Seleccione…</option>{['Primaria', 'Bachiller', 'Técnico', 'Tecnólogo', 'Profesional', 'Posgrado'].map((x) => <option key={x}>{x}</option>)}</select>
++                </label>
++                <label>¿Tiene licencia en SST?
++                  <select value={f.licencia} onChange={(e) => set('licencia', e.target.value)}><option value="">Seleccione…</option><option>Sí</option><option>No</option></select>
++                </label>
++                <div className="actions"><button className="sim-btn ghost" onClick={() => ir('f2')}>Anterior</button><button className="sim-btn" onClick={val3}>Siguiente</button></div>
++              </div>
++            )}
++            {paso === 'f4' && (
++              <div className="sim-form">
++                <h4>4. Información de la empresa</h4>
++                <p className="note">Completa los campos que pida el formulario. Si no sabes los datos, pídeselos a tu asociación o entidad administradora.</p>
++                <label>Razón social <input value={f.razonSocial} onChange={(e) => set('razonSocial', e.target.value)} /></label>
++                <label>NIT <input inputMode="numeric" value={f.nit} onChange={(e) => set('nit', e.target.value)} /></label>
++                <label>Dirección <input value={f.direccion} onChange={(e) => set('direccion', e.target.value)} /></label>
++                <div className="actions"><button className="sim-btn ghost" onClick={() => ir('f3')}>Anterior</button><button className="sim-btn" onClick={val4}>Siguiente</button></div>
++              </div>
++            )}
++            {paso === 'revisar' && (
++              <div className="sim-form">
++                <h4>Revisa y envía</h4>
++                <ul className="sim-resumen">
++                  <li><b>Curso:</b> Curso Virtual 50 Horas en SG-SST</li>
++                  <li><b>Nombre:</b> {FICHA.nombre} · {f.tipoDoc} {f.numeroDoc}</li>
++                  <li><b>Correo:</b> {f.correo}</li>
++                  <li><b>Lugar:</b> {f.municipio}, {f.depto}</li>
++                  <li><b>Empresa:</b> {f.razonSocial} · NIT {f.nit}</li>
++                </ul>
++                <label className="check"><input type="checkbox" checked={revisado} onChange={(e) => setRevisado(e.target.checked)} /> Verifiqué que los datos están correctos</label>
++                <div className="actions"><button className="sim-btn ghost" onClick={() => ir('f4')}>Anterior</button><button className="sim-btn" onClick={() => (revisado ? (sfx('success'), ir('exito')) : pista('Antes de enviar, verifica los datos y marca la casilla.'))}>Enviar</button></div>
++              </div>
++            )}
++          </Navegador>
++          <Ficha ciudad={ciudad} />
++        </div>
++      )}
++
++      {paso === 'detective' && (
++        <div>
++          <p className="big">Detectives en parejas: ¿qué detalle cambiarían?</p>
++          <div className="detective">
++            <div><small>Correo personal</small><code>ana@example.com</code></div>
++            <div><small>Confirmar correo</small><code>ana@example.co</code></div>
++          </div>
++          <p>Encuentren la diferencia. ¿Por qué importa corregirla antes de seguir?</p>
++          <div className="menu-col">
++            <button className="btn" onClick={() => pista('Mira el final de los dos correos: no terminan igual.')}>Están iguales, se puede seguir</button>
++            <button className="btn" onClick={() => { sfx('success'); setAviso(null); setPaso('f3'); }}>Al segundo le falta la «m» de «.com»: si el correo queda mal, no llega la confirmación ni el acceso al curso</button>
++            <button className="btn" onClick={() => pista('El nombre «ana» está igual en los dos. Mira el final.')}>El nombre está mal escrito</button>
++          </div>
++        </div>
++      )}
++
++      {paso === 'exito' && (
++        <Navegador url="inscripcionvirtual.posipedia.com.co/inscripcion">
++          <div className="sim-exito">
++            <div className="sim-check">✓</div>
++            <h3>Registro Exitoso</h3>
++            <p>Tu inscripción al Curso Virtual 50 Horas en SG-SST fue recibida. Revisa tu correo electrónico.</p>
++            <p className="note">Señal 1: este mensaje en la pantalla.</p>
++            <button className="sim-btn" onClick={() => ir('correo')}>Abrir el correo</button>
++          </div>
++        </Navegador>
++      )}
++
++      {paso === 'correo' && (
++        <Navegador url="correo · bandeja de entrada">
++          <div className="sim-inbox">
++            <div className="sim-mail unread"><b>Bienvenida al Curso Virtual 50 Horas en SG-SST</b><span>Hola, MARLENY: tu inscripción quedó registrada. Aquí están tu usuario y el enlace de acceso al curso…</span></div>
++            <div className="sim-mail"><b>Boletín del barrio</b><span>Jornada de vacunación el sábado…</span></div>
++          </div>
++          <p className="note">Señal 2: el correo de bienvenida con el acceso al curso. Si no llega, revisa la carpeta de correo no deseado (spam) y verifica que el correo quedó bien escrito.</p>
++          <div className="actions"><button className="sim-btn" onClick={() => ir('cierre')}>Continuar</button></div>
++        </Navegador>
++      )}
++
++      {paso === 'cierre' && (
++        <div>
++          <p className="big">Pregunta para cerrar: ¿qué <b>dos señales</b> te confirman que completaste la inscripción?</p>
++          <div className="menu-col">
++            {CIERRE_OPCIONES.map((o, i) => (
++              <label key={i} className="check big-check"><input type="checkbox" checked={!!cierre[i]} onChange={(e) => setCierre({ ...cierre, [i]: e.target.checked })} /> {o.texto}</label>
++            ))}
++          </div>
++          <div className="actions"><button className="btn primary big" onClick={() => {
++            const ok = CIERRE_OPCIONES.every((o, i) => !!cierre[i] === o.ok);
++            if (ok) terminar(); else pista('Son dos: el mensaje «Registro Exitoso» en la pantalla y el correo de bienvenida con el acceso al curso.');
++          }}>Comprobar</button></div>
++          <p className="note">Cambien de rol: una pregunta y la otra explica qué buscar en el mensaje de bienvenida.</p>
++        </div>
++      )}
++
++      {paso === 'fin' && (
++        <div className="taller-intro">
++          <p className="big">🎉 ¡Doña Marleny quedó inscrita!</p>
++          <p>Lo lograste {pistas === 0 ? 'sin pistas' : `con ${pistas} pista${pistas === 1 ? '' : 's'}`}. Ganaste la insignia <b>{BADGES.posipedia}</b>.</p>
++          <p>Ahora hazlo de verdad, con tus propios datos, en la página oficial:</p>
++          <div className="menu-col">
++            <a className="btn" href={POSIPEDIA_LINKS.comunidades} target="_blank" rel="noopener noreferrer">1. Abrir Comunidades en Posipedia ↗</a>
++            <a className="btn" href={POSIPEDIA_LINKS.oferta} target="_blank" rel="noopener noreferrer">2. Abrir la oferta educativa virtual ↗</a>
++            <a className="btn primary" href={POSIPEDIA_LINKS.inscripcion} target="_blank" rel="noopener noreferrer">3. Abrir el formulario oficial de inscripción ↗</a>
++          </div>
++          <div className="actions">
++            <button className="btn" onClick={descargarGuia}>⬇ Descargar guía paso a paso (para imprimir)</button>
++            <button className="btn" onClick={() => { setPaso('apertura'); setPistas(0); setOrden([]); setCierre({}); setRevisado(false); setF((o) => ({ ...o, accion: '', autoriza: false, tipoDoc: '', numeroDoc: '', buscado: false, nacimiento: '', genero: '', correo: '', correo2: '', telefono: '', depto: '', municipio: '', cargo: '', escolaridad: '', licencia: '', razonSocial: '', nit: '', direccion: '' })); }}>Practicar otra vez</button>
++            <button className="btn primary" onClick={closePanel}>Volver al hogar comunitario</button>
++          </div>
++          <p className="fine">Práctica educativa de Vivir Seguros. La plataforma real puede cambiar sus botones o campos: sigue siempre lo que indique la página oficial.</p>
++        </div>
++      )}
++    </Modal>
++  );
++}
++
++/** Guía imprimible para llevar al taller o entregar a las participantes. */
++function descargarGuia() {
++  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía: inscripción al curso de 50 horas SG-SST</title>
++<style>body{font-family:system-ui,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#1b2a24;line-height:1.5}h1{color:#008330;font-size:1.6em}h2{margin-top:1.4em;font-size:1.15em;border-bottom:2px solid #008330}li{margin:.35em 0}.box{background:#f1f8f3;border-left:4px solid #008330;padding:10px 14px;margin:12px 0}small{color:#555}a{color:#0b5394}</style></head><body>
++<h1>Inscripción al curso virtual de 50 horas del SG-SST en Posipedia</h1>
++<p>Guía del taller para madres comunitarias · Vivir Seguros</p>
++<div class="box"><b>Objetivo:</b> inscribirse al curso virtual de 50 horas del Sistema de Gestión de la Seguridad y Salud en el Trabajo (SG-SST).<br><b>Ruta:</b> Encontrar → Seleccionar → Completar → Confirmar.</div>
++<h2>1. Encontrar el curso</h2><ol><li>Abre Posipedia: <a href="${POSIPEDIA_LINKS.comunidades}">${POSIPEDIA_LINKS.comunidades}</a></li><li>En el menú, entra en <b>Edúcate</b>.</li><li>En la caja naranja de cursos virtuales pulsa <b>Explorar cursos virtuales</b>.</li><li>Busca la categoría <b>Cursos del SG-SST 20 horas y 50 horas</b> y pulsa <b>Ver más</b>.</li><li>En la oferta educativa (<a href="${POSIPEDIA_LINKS.oferta}">${POSIPEDIA_LINKS.oferta}</a>) ubica <b>Curso Virtual 50 Horas en SG-SST</b> y pulsa <b>Inscríbete</b>.</li></ol>
++<h2>2. Completar el formulario (en este orden)</h2><ol><li><b>Acción educativa:</b> elige la opción de 50 horas. Lee la autorización de datos y, si estás de acuerdo, acéptala. Pulsa Siguiente.</li><li><b>Información personal:</b> elige el tipo de documento, escribe el número y pulsa <b>Buscar</b>. Revisa nombres, fecha de nacimiento y género. Pulsa Siguiente.</li><li><b>Información de contacto:</b> escribe y confirma tu correo personal (¡deben ser iguales!). Agrega teléfono, departamento, municipio, cargo, escolaridad y licencia SST, según corresponda. Pulsa Siguiente.</li><li><b>Información de la empresa:</b> razón social, NIT y dirección (pídelos a tu asociación o entidad administradora si no los tienes).</li></ol>
++<p>Formulario oficial: <a href="${POSIPEDIA_LINKS.inscripcion}">${POSIPEDIA_LINKS.inscripcion}</a></p>
++<h2>3. Enviar y confirmar</h2><ol><li>Verifica los datos y pulsa <b>Enviar</b>.</li><li>Busca en la pantalla el mensaje <b>Registro Exitoso</b>.</li><li>Revisa tu correo: llega un <b>mensaje de bienvenida</b> con el acceso al curso (mira también en correo no deseado).</li></ol>
++<div class="box"><b>Pregunta para cerrar:</b> ¿qué dos señales te confirman que completaste la inscripción?<br><small>Respuesta: el mensaje «Registro Exitoso» en pantalla y el correo de bienvenida con el acceso al curso.</small></div>
++<p><small>La plataforma oficial puede cambiar sus botones o campos; sigue siempre las indicaciones de la página oficial. Material educativo de Vivir Seguros.</small></p>
++</body></html>`;
++  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
++  const a = document.createElement('a');
++  a.href = url; a.download = 'guia-inscripcion-curso-50-horas-sgsst.html';
++  document.body.appendChild(a); a.click(); a.remove();
++  setTimeout(() => URL.revokeObjectURL(url), 2000);
++}
+diff --git a/previva/tests/e2e.mjs b/previva/tests/e2e.mjs
+index b61811d..1e185dc 100644
+--- a/previva/tests/e2e.mjs
++++ b/previva/tests/e2e.mjs
+@@ -163,7 +163,7 @@ async function playMission(page, sectorId, shotName) {
+ let INS = {};
+ try {
+   // ---------------- Escritorio ----------------
+-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
+   const { ctx, page } = await newPage();
+   await page.goto(BASE);
+   await page.waitForSelector('text=PREVIVA');
+@@ -346,7 +346,7 @@ try {
+   await mctx.close();
+ 
+   // ---------------- Escuela de conducción ----------------
+-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
+     const { ctx: dctx, page: c } = await newPage();
+     const D = () => c.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); const w = window.__PREVIVA__.world; return { scene: s.scene, panel: s.panel, drive: s.drive, inCar: w.drive.inCar, inf: s.infraction?.code ?? null, badges: s.badges }; });
+     await c.goto(BASE);
+@@ -500,7 +500,7 @@ try {
+   }
+ 
+   // ---------------- Metro (abordar y viajar) y centro comercial ----------------
+-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
+     const { ctx: mctx2, page: q } = await newPage();
+     const Q = () => q.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, st: s.metroStation, ride: !!s.metroRide, near: s.nearby?.id }; });
+     await q.goto(BASE);
+@@ -564,7 +564,7 @@ try {
+   }
+ 
+   // ---------------- Siniestros, sismo, agencia y protección ----------------
+-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
+     const { ctx: sctx, page: z } = await newPage();
+     const ZS = () => z.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { step: s.accidentStep, panel: s.panel, quake: s.quake, badges: s.badges, near: s.nearby?.id }; });
+     await z.goto(BASE);
+@@ -646,7 +646,7 @@ try {
+   }
+ 
+   // ---------------- Barranquilla: viaje, ruta, arroyo, bodega ARL, centro comercial y aseguradora ----------------
+-  if (process.env.E2E_ONLY !== 'mobile') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'taller') {
+     const { ctx: bctx, page: bq } = await newPage();
+     const BS = () => bq.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, panel: s.panel, stops: s.baqStops ?? {}, arl: s.arlStep, near: s.nearby?.id, help: s.help?.text ?? '', exitTo: s.exitTo }; });
+     await bq.goto(BASE);
+@@ -729,7 +729,7 @@ try {
+   }
+ 
+   // ---------------- Capitales de Colombia: selector, guía amarilla y paradas ----------------
+-  if (process.env.E2E_ONLY !== 'mobile') {
++  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'taller') {
+     const { ctx: cctx, page: cp } = await newPage();
+     const CS = () => cp.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, city: s.cityId, stops: s.cityStops ?? {}, visited: s.citiesVisited ?? {}, help: s.help?.text ?? '', exitTo: s.exitTo, guide: s.guide }; });
+     await cp.goto(BASE);
+@@ -788,6 +788,95 @@ try {
+     await cctx.close();
+   }
+ 
++  // ---------------- Taller Posipedia para madres comunitarias ----------------
++  if (process.env.E2E_ONLY !== 'mobile') {
++    const { ctx: tctx, page: tp } = await newPage();
++    const TS = () => tp.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, panel: s.panel, done: !!s.posipediaDone, badges: s.badges }; });
++    await tp.goto(BASE);
++    await tp.getByRole('button', { name: 'Comenzar' }).click();
++    await tp.getByRole('button', { name: 'Comenzar aventura' }).click();
++    await waitScene(tp, 'hq');
++    await waitWelcome(tp);
++    await teleportTo(tp, 'npc-talleres', [0, 1.2]); await tp.keyboard.press('e'); await finishDialog(tp);
++    await tp.getByRole('button', { name: 'Ir al hogar comunitario' }).click();
++    await waitScene(tp, 'hogar');
++    await tp.waitForTimeout(800);
++    await tp.screenshot({ path: `${OUT}/70-hogar-comunitario.png` });
++    log((await TS()).scene === 'hogar', 'taller Posipedia: se llega al hogar comunitario desde el Centro Vivir Seguros');
++    const tg = await tp.evaluate(() => window.__PREVIVA__.world.objective);
++    log(!!tg && /Marleny/.test(tg.label), 'taller Posipedia: la guía amarilla lleva a Doña Marleny');
++    await teleportTo(tp, 'npc-marleny', [0, 1.2]); await tp.keyboard.press('e'); await finishDialog(tp);
++    await tp.waitForSelector('.posipedia-modal', { timeout: 5000 });
++    const M = tp.locator('.posipedia-modal');
++    await M.getByRole('button', { name: 'Empezar la práctica' }).click();
++    // encontrar: un clic equivocado da una pista
++    await M.getByRole('button', { name: 'Noticias' }).click();
++    const hint = await M.locator('.warn-box').innerText();
++    await M.getByRole('button', { name: 'Edúcate' }).click();
++    await M.getByRole('button', { name: 'Explorar cursos virtuales' }).click();
++    await M.locator('.sim-card', { hasText: 'Cursos del SG-SST 20 horas y 50 horas' }).getByRole('button', { name: 'Ver más' }).click();
++    await tp.screenshot({ path: `${OUT}/71-posipedia-oferta.png` });
++    await M.locator('.sim-card', { hasText: 'Curso Virtual 50 Horas en SG-SST' }).getByRole('button', { name: 'Inscríbete' }).click();
++    log(/Edúcate/.test(hint) && /Reto de memoria/.test(await M.innerText()), 'taller Posipedia: ruta Edúcate → cursos virtuales → SG-SST → 50 horas → Inscríbete (con pistas)');
++    for (const l of ['C', 'D', 'A', 'B']) await M.locator('.mem-grid button', { hasText: new RegExp('^' + l) }).click();
++    await M.getByRole('button', { name: 'Ir al formulario' }).click();
++    // 1. acción educativa
++    await M.locator('select').first().selectOption('50');
++    await M.getByLabel(/Leí y acepto/).check();
++    await M.getByRole('button', { name: 'Siguiente' }).click();
++    // 2. información personal
++    await M.locator('label', { hasText: 'Tipo de documento' }).locator('select').selectOption('Cédula de ciudadanía');
++    await M.locator('label', { hasText: 'Número de documento' }).locator('input').fill('1234567890');
++    await M.getByRole('button', { name: 'Buscar' }).click();
++    await M.locator('label', { hasText: 'Fecha de nacimiento' }).locator('input').fill('1980-05-14');
++    await M.locator('label', { hasText: 'Género' }).locator('select').selectOption('Femenino');
++    await M.getByRole('button', { name: 'Siguiente' }).click();
++    // detectives
++    await M.locator('.menu-col button', { hasText: 'Al segundo le falta' }).click();
++    // 3. contacto (primero con el correo mal confirmado)
++    const L = (t) => M.locator('label', { hasText: t });
++    await L('Correo personal').locator('input').fill('marleny.rojas@example.com');
++    await L('Confirmar correo').locator('input').fill('marleny.rojas@example.co');
++    await L('Teléfono').locator('input').fill('3000000000');
++    await L('Departamento').locator('select').selectOption('Bogotá D.C.');
++    await L('Municipio').locator('input').fill('Bogotá');
++    await L('Cargo').locator('input').fill('Madre comunitaria');
++    await L('Escolaridad').locator('select').selectOption('Bachiller');
++    await L('licencia').locator('select').selectOption('No');
++    await M.getByRole('button', { name: 'Siguiente' }).click();
++    const mailHint = await M.locator('.warn-box').innerText();
++    await L('Confirmar correo').locator('input').fill('marleny.rojas@example.com');
++    await tp.screenshot({ path: `${OUT}/72-posipedia-formulario.png` });
++    await M.getByRole('button', { name: 'Siguiente' }).click();
++    log(/confirmación del correo/.test(mailHint), 'taller Posipedia: el formulario detecta el correo mal confirmado');
++    // 4. empresa
++    await L('Razón social').locator('input').fill('Asociación de Hogares Comunitarios Los Girasoles');
++    await L('NIT').locator('input').fill('900123456');
++    await L('Dirección').locator('input').fill('Calle 10 # 5-20');
++    await M.getByRole('button', { name: 'Siguiente' }).click();
++    await M.getByLabel(/Verifiqué que los datos/).check();
++    await M.getByRole('button', { name: 'Enviar' }).click();
++    log(/Registro Exitoso/.test(await M.innerText()), 'taller Posipedia: al enviar aparece «Registro Exitoso»');
++    await M.getByRole('button', { name: 'Abrir el correo' }).click();
++    log(/Bienvenida al Curso Virtual 50 Horas/.test(await M.innerText()), 'taller Posipedia: llega el correo de bienvenida con el acceso');
++    await M.getByRole('button', { name: 'Continuar' }).click();
++    await M.getByLabel(/Registro Exitoso/).check();
++    await M.getByLabel(/correo de bienvenida/).check();
++    await M.getByRole('button', { name: 'Comprobar' }).click();
++    const fin = await M.innerText();
++    await tp.screenshot({ path: `${OUT}/73-posipedia-fin.png` });
++    const links = await M.locator('a[href*="posipedia.com.co"]').count();
++    log((await TS()).done && (await TS()).badges.includes('Guía Posipedia') && links === 3 && /página oficial/.test(fin), 'taller Posipedia: cierre con las dos señales, insignia y enlaces oficiales');
++    const [dl] = await Promise.all([tp.waitForEvent('download'), M.getByRole('button', { name: /Descargar guía/ }).click()]);
++    const gp = `${OUT}/guia-posipedia.html`; await dl.saveAs(gp);
++    log(/Registro Exitoso/.test(readFileSync(gp, 'utf8')) && /inscripcionvirtual\.posipedia\.com\.co/.test(readFileSync(gp, 'utf8')), 'taller Posipedia: guía paso a paso descargable para imprimir');
++    await M.getByRole('button', { name: 'Volver al hogar comunitario' }).click();
++    await teleportTo(tp, 'hogar-exit', [0, -1.2]); await tp.keyboard.press('e');
++    await waitScene(tp, 'hq');
++    log((await TS()).scene === 'hq', 'taller Posipedia: al salir del hogar se vuelve al Centro Vivir Seguros');
++    await tctx.close();
++  }
++
+   // ---------------- Movimiento por puntos ----------------
+   const { ctx: pctx, page: p } = await newPage();
+   await p.goto(BASE);

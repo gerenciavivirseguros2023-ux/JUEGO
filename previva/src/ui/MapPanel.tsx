@@ -16,6 +16,7 @@ import { BAQ, BAQ_STOPS, BAQ_MALL_DOOR, BODEGA_DOOR, BAQ_ARRIVAL } from '../game
 import { CAPITAL_BY_ID, CITY_STOP_IDS } from '../game/content/capitals';
 import { CAP, capitalMallDoor, mallNameOf } from '../scene/CapitalCity';
 import { useState } from 'react';
+import { enterHogar } from '../scene/Hogar';
 
 export function MapPanel() {
   const scene = useGame((s) => s.scene);
@@ -102,6 +103,7 @@ function CityMap() {
         <button className="btn" onClick={() => { closePanel(); startQuake(); }}>🌎 Iniciar simulacro de sismo</button>
         <button className="btn" onClick={() => useGame.getState().openPanel('proteccion')}>🛡 Mi protección personal</button>
         <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir ciudad (Barranquilla, Cali, Medellín…)</button>
+        <TallerButton />
       </div>
       <div className="map-legend">
         <span><i style={{ background: '#d32f2f' }} /> Siniestro vial</span>
@@ -240,6 +242,7 @@ function BaqMap() {
       <div className="actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn primary" onClick={() => useGame.getState().openPanel('baqRuta')}>🧭 Ruta Barranquilla</button>
         <button className="btn" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir otra ciudad</button>
+        <TallerButton />
       </div>
     </>
   );
@@ -313,7 +316,13 @@ function CapitalMap() {
       </ul>
       <div className="actions" style={{ justifyContent: 'flex-start' }}>
         <button className="btn primary" onClick={() => useGame.getState().openPanel('viaje')}>✈ Elegir otra ciudad</button>
+        <TallerButton />
       </div>
     </>
   );
+}
+
+/** Acceso al taller para madres comunitarias (inscripción al curso de 50 horas en Posipedia). */
+function TallerButton() {
+  return <button className="btn" onClick={() => { closePanel(); enterHogar(); }}>🎓 Taller Posipedia (hogar comunitario)</button>;
 }

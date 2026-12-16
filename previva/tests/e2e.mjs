@@ -163,7 +163,7 @@ async function playMission(page, sectorId, shotName) {
 let INS = {};
 try {
   // ---------------- Escritorio ----------------
-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
   const { ctx, page } = await newPage();
   await page.goto(BASE);
   await page.waitForSelector('text=PREVIVA');
@@ -346,7 +346,7 @@ try {
   await mctx.close();
 
   // ---------------- Escuela de conducción ----------------
-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
     const { ctx: dctx, page: c } = await newPage();
     const D = () => c.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); const w = window.__PREVIVA__.world; return { scene: s.scene, panel: s.panel, drive: s.drive, inCar: w.drive.inCar, inf: s.infraction?.code ?? null, badges: s.badges }; });
     await c.goto(BASE);
@@ -500,7 +500,7 @@ try {
   }
 
   // ---------------- Metro (abordar y viajar) y centro comercial ----------------
-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
     const { ctx: mctx2, page: q } = await newPage();
     const Q = () => q.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, st: s.metroStation, ride: !!s.metroRide, near: s.nearby?.id }; });
     await q.goto(BASE);
@@ -564,7 +564,7 @@ try {
   }
 
   // ---------------- Siniestros, sismo, agencia y protección ----------------
-  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'baq' && process.env.E2E_ONLY !== 'taller') {
     const { ctx: sctx, page: z } = await newPage();
     const ZS = () => z.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { step: s.accidentStep, panel: s.panel, quake: s.quake, badges: s.badges, near: s.nearby?.id }; });
     await z.goto(BASE);
@@ -646,7 +646,7 @@ try {
   }
 
   // ---------------- Barranquilla: viaje, ruta, arroyo, bodega ARL, centro comercial y aseguradora ----------------
-  if (process.env.E2E_ONLY !== 'mobile') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'taller') {
     const { ctx: bctx, page: bq } = await newPage();
     const BS = () => bq.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, panel: s.panel, stops: s.baqStops ?? {}, arl: s.arlStep, near: s.nearby?.id, help: s.help?.text ?? '', exitTo: s.exitTo }; });
     await bq.goto(BASE);
@@ -729,7 +729,7 @@ try {
   }
 
   // ---------------- Capitales de Colombia: selector, guía amarilla y paradas ----------------
-  if (process.env.E2E_ONLY !== 'mobile') {
+  if (process.env.E2E_ONLY !== 'mobile' && process.env.E2E_ONLY !== 'taller') {
     const { ctx: cctx, page: cp } = await newPage();
     const CS = () => cp.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, city: s.cityId, stops: s.cityStops ?? {}, visited: s.citiesVisited ?? {}, help: s.help?.text ?? '', exitTo: s.exitTo, guide: s.guide }; });
     await cp.goto(BASE);
@@ -786,6 +786,95 @@ try {
     const nVisited = Object.keys((await CS()).visited).length;
     log(nVisited >= 10 && (await cp.evaluate(() => window.__PREVIVA__.useGame.getState().badges.includes('Viajero por Colombia'))), 'capitales: insignia Viajero por Colombia al visitar 10 o más ciudades', String(nVisited));
     await cctx.close();
+  }
+
+  // ---------------- Taller Posipedia para madres comunitarias ----------------
+  if (process.env.E2E_ONLY !== 'mobile') {
+    const { ctx: tctx, page: tp } = await newPage();
+    const TS = () => tp.evaluate(() => { const s = window.__PREVIVA__.useGame.getState(); return { scene: s.scene, panel: s.panel, done: !!s.posipediaDone, badges: s.badges }; });
+    await tp.goto(BASE);
+    await tp.getByRole('button', { name: 'Comenzar' }).click();
+    await tp.getByRole('button', { name: 'Comenzar aventura' }).click();
+    await waitScene(tp, 'hq');
+    await waitWelcome(tp);
+    await teleportTo(tp, 'npc-talleres', [0, 1.2]); await tp.keyboard.press('e'); await finishDialog(tp);
+    await tp.getByRole('button', { name: 'Ir al hogar comunitario' }).click();
+    await waitScene(tp, 'hogar');
+    await tp.waitForTimeout(800);
+    await tp.screenshot({ path: `${OUT}/70-hogar-comunitario.png` });
+    log((await TS()).scene === 'hogar', 'taller Posipedia: se llega al hogar comunitario desde el Centro Vivir Seguros');
+    const tg = await tp.evaluate(() => window.__PREVIVA__.world.objective);
+    log(!!tg && /Marleny/.test(tg.label), 'taller Posipedia: la guía amarilla lleva a Doña Marleny');
+    await teleportTo(tp, 'npc-marleny', [0, 1.2]); await tp.keyboard.press('e'); await finishDialog(tp);
+    await tp.waitForSelector('.posipedia-modal', { timeout: 5000 });
+    const M = tp.locator('.posipedia-modal');
+    await M.getByRole('button', { name: 'Empezar la práctica' }).click();
+    // encontrar: un clic equivocado da una pista
+    await M.getByRole('button', { name: 'Noticias' }).click();
+    const hint = await M.locator('.warn-box').innerText();
+    await M.getByRole('button', { name: 'Edúcate' }).click();
+    await M.getByRole('button', { name: 'Explorar cursos virtuales' }).click();
+    await M.locator('.sim-card', { hasText: 'Cursos del SG-SST 20 horas y 50 horas' }).getByRole('button', { name: 'Ver más' }).click();
+    await tp.screenshot({ path: `${OUT}/71-posipedia-oferta.png` });
+    await M.locator('.sim-card', { hasText: 'Curso Virtual 50 Horas en SG-SST' }).getByRole('button', { name: 'Inscríbete' }).click();
+    log(/Edúcate/.test(hint) && /Reto de memoria/.test(await M.innerText()), 'taller Posipedia: ruta Edúcate → cursos virtuales → SG-SST → 50 horas → Inscríbete (con pistas)');
+    for (const l of ['C', 'D', 'A', 'B']) await M.locator('.mem-grid button', { hasText: new RegExp('^' + l) }).click();
+    await M.getByRole('button', { name: 'Ir al formulario' }).click();
+    // 1. acción educativa
+    await M.locator('select').first().selectOption('50');
+    await M.getByLabel(/Leí y acepto/).check();
+    await M.getByRole('button', { name: 'Siguiente' }).click();
+    // 2. información personal
+    await M.locator('label', { hasText: 'Tipo de documento' }).locator('select').selectOption('Cédula de ciudadanía');
+    await M.locator('label', { hasText: 'Número de documento' }).locator('input').fill('1234567890');
+    await M.getByRole('button', { name: 'Buscar' }).click();
+    await M.locator('label', { hasText: 'Fecha de nacimiento' }).locator('input').fill('1980-05-14');
+    await M.locator('label', { hasText: 'Género' }).locator('select').selectOption('Femenino');
+    await M.getByRole('button', { name: 'Siguiente' }).click();
+    // detectives
+    await M.locator('.menu-col button', { hasText: 'Al segundo le falta' }).click();
+    // 3. contacto (primero con el correo mal confirmado)
+    const L = (t) => M.locator('label', { hasText: t });
+    await L('Correo personal').locator('input').fill('marleny.rojas@example.com');
+    await L('Confirmar correo').locator('input').fill('marleny.rojas@example.co');
+    await L('Teléfono').locator('input').fill('3000000000');
+    await L('Departamento').locator('select').selectOption('Bogotá D.C.');
+    await L('Municipio').locator('input').fill('Bogotá');
+    await L('Cargo').locator('input').fill('Madre comunitaria');
+    await L('Escolaridad').locator('select').selectOption('Bachiller');
+    await L('licencia').locator('select').selectOption('No');
+    await M.getByRole('button', { name: 'Siguiente' }).click();
+    const mailHint = await M.locator('.warn-box').innerText();
+    await L('Confirmar correo').locator('input').fill('marleny.rojas@example.com');
+    await tp.screenshot({ path: `${OUT}/72-posipedia-formulario.png` });
+    await M.getByRole('button', { name: 'Siguiente' }).click();
+    log(/confirmación del correo/.test(mailHint), 'taller Posipedia: el formulario detecta el correo mal confirmado');
+    // 4. empresa
+    await L('Razón social').locator('input').fill('Asociación de Hogares Comunitarios Los Girasoles');
+    await L('NIT').locator('input').fill('900123456');
+    await L('Dirección').locator('input').fill('Calle 10 # 5-20');
+    await M.getByRole('button', { name: 'Siguiente' }).click();
+    await M.getByLabel(/Verifiqué que los datos/).check();
+    await M.getByRole('button', { name: 'Enviar' }).click();
+    log(/Registro Exitoso/.test(await M.innerText()), 'taller Posipedia: al enviar aparece «Registro Exitoso»');
+    await M.getByRole('button', { name: 'Abrir el correo' }).click();
+    log(/Bienvenida al Curso Virtual 50 Horas/.test(await M.innerText()), 'taller Posipedia: llega el correo de bienvenida con el acceso');
+    await M.getByRole('button', { name: 'Continuar' }).click();
+    await M.getByLabel(/Registro Exitoso/).check();
+    await M.getByLabel(/correo de bienvenida/).check();
+    await M.getByRole('button', { name: 'Comprobar' }).click();
+    const fin = await M.innerText();
+    await tp.screenshot({ path: `${OUT}/73-posipedia-fin.png` });
+    const links = await M.locator('a[href*="posipedia.com.co"]').count();
+    log((await TS()).done && (await TS()).badges.includes('Guía Posipedia') && links === 3 && /página oficial/.test(fin), 'taller Posipedia: cierre con las dos señales, insignia y enlaces oficiales');
+    const [dl] = await Promise.all([tp.waitForEvent('download'), M.getByRole('button', { name: /Descargar guía/ }).click()]);
+    const gp = `${OUT}/guia-posipedia.html`; await dl.saveAs(gp);
+    log(/Registro Exitoso/.test(readFileSync(gp, 'utf8')) && /inscripcionvirtual\.posipedia\.com\.co/.test(readFileSync(gp, 'utf8')), 'taller Posipedia: guía paso a paso descargable para imprimir');
+    await M.getByRole('button', { name: 'Volver al hogar comunitario' }).click();
+    await teleportTo(tp, 'hogar-exit', [0, -1.2]); await tp.keyboard.press('e');
+    await waitScene(tp, 'hq');
+    log((await TS()).scene === 'hq', 'taller Posipedia: al salir del hogar se vuelve al Centro Vivir Seguros');
+    await tctx.close();
   }
 
   // ---------------- Movimiento por puntos ----------------

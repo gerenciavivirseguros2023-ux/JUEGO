@@ -74,6 +74,10 @@ function tripTarget(): { x: number; z: number; label: string } | null | undefine
   const st = useGame.getState();
   const scene = st.scene;
   if (scene === 'city' && st.guide && Math.hypot(st.guide.x - world.player.x, st.guide.z - world.player.z) > 3) return st.guide;
+  if (scene === 'hogar') {
+    const t = nearestOf([st.posipediaDone ? 'hogar-exit' : 'npc-marleny']);
+    return t ? { ...t, label: st.posipediaDone ? 'Sal a la calle' : 'Habla con Doña Marleny' } : null;
+  }
   if (scene !== 'barranquilla' && scene !== 'bodega' && scene !== 'capital') return undefined;
   if (st.guide && Math.hypot(st.guide.x - world.player.x, st.guide.z - world.player.z) > 3) return st.guide;
   if (scene === 'bodega') {

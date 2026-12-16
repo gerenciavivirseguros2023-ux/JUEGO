@@ -440,3 +440,69 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
 .city-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .city-search { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 @media (max-width: 720px) { .city-picker { grid-template-columns: 1fr; } .city-list { max-height: none; } }
+
+/* Taller Posipedia (simulador de inscripción) */
+.posipedia-modal { max-width: 1100px; font-size: 1.05em; }
+.taller-etapas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.taller-etapas span { display: inline-flex; flex-direction: column; padding: 5px 10px; border-radius: 10px; background: #f1f3f2; font-size: 0.8em; color: #5f6b66; }
+.taller-etapas span small { font-size: 0.85em; opacity: 0.8; }
+.taller-etapas span.on { background: #ef6c00; color: #fff; font-weight: 700; }
+.taller-etapas span.done { background: #e8f5e9; color: #2e7d32; }
+.taller-intro .big, .posipedia-modal .big { font-size: 1.35em; font-weight: 700; margin: 6px 0 10px; }
+.mapa-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.mapa-4 div { background: #fff7ef; border: 1px solid #ffd2a8; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.sim-browser { border: 1px solid #cfd8dc; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); flex: 1; min-width: 0; }
+.sim-bar { display: flex; align-items: center; gap: 10px; background: #eceff1; padding: 8px 12px; }
+.sim-dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef5350; margin-right: 5px; }
+.sim-dots i:nth-child(2) { background: #ffca28; } .sim-dots i:nth-child(3) { background: #66bb6a; }
+.sim-url { flex: 1; background: #fff; border-radius: 8px; padding: 5px 10px; font-family: ui-monospace, monospace; font-size: 0.85em; color: #37474f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-warning { background: #fff3cd; color: #7a5a00; text-align: center; font-size: 0.78em; font-weight: 700; padding: 4px; letter-spacing: 0.02em; }
+.sim-page { padding: 16px; }
+.sim-instr { background: #e3f2fd; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+.sim-nav { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid #eceff1; padding-bottom: 8px; margin-bottom: 12px; }
+.sim-link { border: none; background: none; padding: 10px 14px; font: inherit; font-weight: 600; color: #1e3a5f; border-radius: 8px; cursor: pointer; min-height: 44px; }
+.sim-link:hover { background: #f1f5f9; } .sim-link.active { color: #ef6c00; border-bottom: 3px solid #ef6c00; border-radius: 0; }
+.sim-hero { display: flex; flex-direction: column; gap: 4px; padding: 26px; border-radius: 12px; background: linear-gradient(120deg, #1e3a5f, #2e5d8a); color: #fff; }
+.sim-hero b { font-size: 1.4em; }
+.sim-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.sim-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fafafa; }
+.sim-card b { font-size: 1.05em; } .sim-card span { color: #546e7a; font-size: 0.92em; }
+.sim-card.orange { background: #fff3e0; border-color: #ffb74d; }
+.sim-card.course { background: #fff; }
+.sim-tag { align-self: flex-start; background: #1e3a5f; color: #fff !important; border-radius: 20px; padding: 2px 10px; font-size: 0.8em !important; }
+.sim-btn { align-self: flex-start; border: none; background: #ef6c00; color: #fff; font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 10px; cursor: pointer; min-height: 44px; }
+.sim-btn:hover { background: #e65100; } .sim-btn.ghost { background: #eceff1; color: #37474f; }
+.sim-form-wrap { display: flex; gap: 14px; align-items: flex-start; }
+.sim-form { display: flex; flex-direction: column; gap: 10px; }
+.sim-form h4 { margin: 4px 0; color: #1e3a5f; font-size: 1.15em; }
+.sim-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.sim-form label.check { flex-direction: row; align-items: center; gap: 8px; }
+.sim-form input:not([type=checkbox]), .sim-form select { font: inherit; padding: 10px 12px; border: 1px solid #b0bec5; border-radius: 8px; min-height: 44px; background: #fff; }
+.sim-form .row-inline { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.sim-form .row-inline label { flex: 1; min-width: 180px; }
+.sim-legal { background: #f5f5f5; border-radius: 8px; padding: 10px; font-size: 0.88em; color: #455a64; }
+.sim-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; flex-wrap: wrap; }
+.sim-steps li { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 20px; background: #eceff1; font-size: 0.85em; }
+.sim-steps li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #b0bec5; color: #fff; font-weight: 700; }
+.sim-steps li.on { background: #fff3e0; font-weight: 700; } .sim-steps li.on span { background: #ef6c00; }
+.sim-steps li.done span { background: #2e7d32; }
+.sim-ficha { width: 260px; flex: none; background: #fffde7; border: 1px dashed #f9a825; border-radius: 12px; padding: 12px; font-size: 0.88em; }
+.sim-ficha small { display: block; color: #8d6e00; margin-bottom: 6px; }
+.sim-ficha dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.sim-ficha dl div { display: flex; flex-direction: column; } .sim-ficha dt { color: #6d4c41; font-size: 0.85em; } .sim-ficha dd { margin: 0; font-weight: 700; word-break: break-word; }
+.sim-resumen { margin: 0; padding-left: 18px; } .sim-resumen li { margin: 4px 0; }
+.mem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.mem-grid .btn b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1e3a5f; color: #fff; margin-right: 6px; }
+.mem-answer { font-size: 1.2em; }
+.detective { display: grid; gap: 8px; margin: 10px 0; }
+.detective div { display: flex; flex-direction: column; background: #f5f5f5; border-radius: 10px; padding: 10px 14px; }
+.detective code { font-size: 1.3em; }
+.sim-exito { text-align: center; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sim-check { width: 70px; height: 70px; border-radius: 50%; background: #2e7d32; color: #fff; display: grid; place-items: center; font-size: 2.4em; }
+.sim-exito h3 { color: #2e7d32; font-size: 1.6em; margin: 4px 0; }
+.sim-inbox { display: flex; flex-direction: column; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+.sim-mail { display: flex; flex-direction: column; padding: 12px; border-bottom: 1px solid #eee; } .sim-mail span { color: #607d8b; font-size: 0.9em; }
+.sim-mail.unread { background: #e8f5e9; } .sim-mail.unread b::before { content: '● '; color: #2e7d32; }
+.big-check { font-size: 1.05em; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.posipedia-modal a.btn { text-decoration: none; display: block; }
+@media (max-width: 760px) { .sim-form-wrap { flex-direction: column; } .sim-ficha { width: auto; } }

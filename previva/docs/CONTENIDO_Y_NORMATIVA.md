@@ -89,6 +89,18 @@ Fuentes consultadas (29 de noviembre de 2026):
   Orinoquía; deslizamientos en laderas). **Antes de una campaña, revisar con el área técnica y jurídica** las
   afirmaciones sobre seguros (coberturas "según las condiciones de cada póliza") y los datos históricos.
 
+## Taller Posipedia (v3.4)
+
+- Basado en el material del taller entregado por Vivir Seguros: «Mapa de inscripción al curso» y «Paso a paso curso
+  de 50 horas». Excepción acordada a la regla de marcas: se nombra la plataforma **Posipedia** porque el objetivo es
+  enseñar a usarla. No se usan logos ni se copia el diseño de la página.
+- La pantalla es una **simulación de práctica**, marcada como tal. El formulario solo acepta los datos ficticios de la
+  ficha de Doña Marleny y no guarda ni envía nada.
+- Enlaces oficiales usados (del material del taller): posipedia.com.co/comunidades,
+  posipedia.com.co/n-oferta-educativa-virtual e inscripcionvirtual.posipedia.com.co/index.php/inscripcion/new.
+- Los nombres de menús y botones de la simulación siguen el material del taller; la página real puede cambiar.
+  **Revisar antes de cada taller** que la ruta siga igual.
+
 ## Revisión recomendada antes de producción
 
 1. Validación técnica de cada zona por un profesional SST (probabilidad/consecuencia de referencia y controles).
