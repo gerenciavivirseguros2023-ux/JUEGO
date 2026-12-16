@@ -486,7 +486,7 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
 .sim-steps li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #b0bec5; color: #fff; font-weight: 700; }
 .sim-steps li.on { background: #fff3e0; font-weight: 700; } .sim-steps li.on span { background: #ef6c00; }
 .sim-steps li.done span { background: #2e7d32; }
-.sim-ficha { width: 260px; flex: none; background: #fffde7; border: 1px dashed #f9a825; border-radius: 12px; padding: 12px; font-size: 0.88em; }
+.sim-ficha { width: 220px; flex: none; background: #fffde7; border: 1px dashed #f9a825; border-radius: 12px; padding: 12px; font-size: 0.88em; }
 .sim-ficha small { display: block; color: #8d6e00; margin-bottom: 6px; }
 .sim-ficha dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .sim-ficha dl div { display: flex; flex-direction: column; } .sim-ficha dt { color: #6d4c41; font-size: 0.85em; } .sim-ficha dd { margin: 0; font-weight: 700; word-break: break-word; }
@@ -506,3 +506,43 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
 .big-check { font-size: 1.05em; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
 .posipedia-modal a.btn { text-decoration: none; display: block; }
 @media (max-width: 760px) { .sim-form-wrap { flex-direction: column; } .sim-ficha { width: auto; } }
+
+/* Taller Posipedia v3.4: formulario real y paso a paso */
+.taller-btn { background: #fff3e0 !important; border-color: #ef6c00 !important; color: #8a3b00 !important; white-space: normal; }
+.paso-a-paso { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.paso-a-paso li { display: flex; gap: 10px; align-items: flex-start; background: #fffaf3; border: 1px solid #ffe0c2; border-radius: 12px; padding: 10px 12px; }
+.paso-a-paso .num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ef6c00; color: #fff; font-weight: 800; }
+.paso-a-paso li > div { flex: 1; } .paso-a-paso p { margin: 2px 0 0; }
+.sim-voz { flex: none; border: 1px solid #b0bec5; background: #fff; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 1.1em; }
+.sim-instr { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.sim-shell { display: flex; gap: 0; border-radius: 12px; overflow: hidden; border: 1px solid #eee; }
+.sim-side { list-style: none; margin: 0; padding: 18px 14px; background: #ff7a00; color: #fff; width: 210px; flex: none; display: flex; flex-direction: column; gap: 22px; }
+.sim-side li { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.85em; letter-spacing: 0.02em; }
+.sim-side li span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #1e2a33; color: #1e2a33; font-weight: 800; }
+.sim-side li.on span { background: #fff; } .sim-side li.done span { background: #ffe0b2; }
+.sim-main { flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sim-main label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: #1e2a33; }
+.sim-main label.check { flex-direction: row; align-items: center; gap: 8px; }
+.sim-main input:not([type=checkbox]), .sim-main select { font: inherit; padding: 10px 12px; border: 1.5px solid #7a8a99; border-radius: 6px; min-height: 44px; background: #fff; }
+.sim-h { margin: 0; color: #0d2b3e; font-size: 1.35em; font-weight: 800; }
+.sim-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.sim-opciones { display: flex; flex-direction: column; border: 1px solid #cfd8dc; border-radius: 6px; max-height: 170px; overflow: auto; }
+.sim-opcion { text-align: left; border: none; border-bottom: 1px solid #eceff1; background: #fff; padding: 10px 12px; font: inherit; cursor: pointer; }
+.sim-opcion:hover:not(:disabled) { background: #fff3e0; } .sim-opcion:disabled { color: #9e9e9e; }
+.sim-tabla { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.sim-tabla th { background: #cfe3ff; text-align: left; padding: 6px 8px; } .sim-tabla td { padding: 6px 8px; border-bottom: 1px solid #eee; }
+.sim-del { background: #dc3545; color: #fff; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 0.85em; }
+.sim-btn.dark { background: #0d2b3e; } .sim-btn.dark:hover { background: #163f5a; }
+.sim-btn.wide { align-self: stretch; text-align: center; }
+.sim-back { background: none; border: none; color: #7a8a99; font: inherit; cursor: pointer; padding: 8px; }
+.actions.between { justify-content: space-between; }
+.sim-login { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.sim-login h3 { margin: 0; font-size: 1.6em; color: #1e2a33; }
+.sim-login label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.sim-login input { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #b0bec5; background: #eef3fb; min-height: 46px; width: 100%; box-sizing: border-box; }
+.sim-pass { position: relative; display: flex; } .sim-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: none; font-size: 1.2em; cursor: pointer; }
+.sim-link.small { align-self: flex-end; font-size: 0.85em; color: #1565c0; min-height: 0; padding: 2px; }
+.sim-sep { text-align: center; color: #546e7a; margin: 6px 0 0; }
+.sim-cursos { display: flex; flex-direction: column; gap: 8px; }
+.sim-mail.open ul { margin: 6px 0; padding-left: 18px; color: #263238; }
+@media (max-width: 760px) { .sim-shell { flex-direction: column; } .sim-side { width: auto; flex-direction: row; flex-wrap: wrap; gap: 8px; } .sim-grid2 { grid-template-columns: 1fr; } }

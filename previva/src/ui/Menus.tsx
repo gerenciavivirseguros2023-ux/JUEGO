@@ -27,6 +27,7 @@ export function MainMenu({ webgl }: { webgl: boolean }) {
           {profile && webgl && <button className="btn primary big" onClick={() => { setScreen('game'); void goScene('hq'); }}>Continuar como {profile.name || 'Explorador'}</button>}
           {webgl && <button className={'btn big ' + (profile ? '' : 'primary')} onClick={() => setScreen('create')}>{profile ? 'Nueva partida' : 'Comenzar'}</button>}
           <button className="btn" onClick={() => { if (!profile) useGame.setState({ profile: { name: '', specialty: 'explorador', appearance: { skin: '#c68e6a', hair: '#3b2a1f', hairStyle: 'corto', shirt: BRAND.green, pants: '#2f3b4c', vest: true } } }); setScreen('textmode'); }}>Modo sin 3D (accesible)</button>
+          <button className="btn big taller-btn" onClick={() => startTallerMadres(webgl)}>🎓 Soy madre comunitaria: aprender a inscribirme al curso de 50 horas del SG-SST</button>
         </div>
         <p className="motto">{BRAND.motto}</p>
         <p className="fine">{DISCLAIMER} {INTERMEDIARY_NOTE} Videojuego educativo con recursos originales; empresas y personajes ficticios.</p>
@@ -102,4 +103,14 @@ export function CharacterCreator() {
       </div>
     </div>
   );
+}
+
+/** Acceso directo al taller Posipedia: entra al hogar comunitario y abre el paso a paso. */
+function startTallerMadres(webgl: boolean) {
+  const st = useGame.getState();
+  if (!st.profile) useGame.setState({ profile: { name: '', specialty: 'explorador', appearance: { skin: '#a86f4c', hair: '#2b1d14', hairStyle: 'recogido', shirt: '#ef6c00', pants: '#37474f', vest: false, body: 'f', outfit: 'casual' } }, tutorialSeen: true });
+  useGame.setState({ exitTo: null });
+  if (!webgl) { st.setScreen('textmode'); st.openPanel('posipedia'); return; }
+  st.setScreen('game');
+  void st.goScene('hogar').then(() => setTimeout(() => useGame.getState().openPanel('posipedia'), 600));
 }

@@ -100,6 +100,13 @@ Fuentes consultadas (29 de noviembre de 2026):
   posipedia.com.co/n-oferta-educativa-virtual e inscripcionvirtual.posipedia.com.co/index.php/inscripcion/new.
 - Los nombres de menús y botones de la simulación siguen el material del taller; la página real puede cambiar.
   **Revisar antes de cada taller** que la ruta siga igual.
+- v3.4.1: el formulario simulado sigue las pantallas reales compartidas por Vivir Seguros el 16/12/2026 (formulario único
+  de inscripción en inscripcionvirtual.posipedia.com.co/index.php/inscripcion/virtual/virtualUnitario y página de
+  ingreso educa.posipedia.com.co/login/index.php): lista de acciones educativas (máximo 5) con tabla y botón Eliminar,
+  autorización de datos, Tipo Documento + número sin comas ni puntos + BUSCAR, primer y segundo nombre y apellido,
+  información adicional y de contacto, información de la empresa (NIT sin dígito de verificación), y el ingreso con
+  nombre de usuario y contraseña. Los datos personales que aparecían en esas capturas **no** se usan en el juego.
+- El correo de bienvenida simulado muestra un usuario y una contraseña de práctica; el texto real puede variar.
 
 ## Revisión recomendada antes de producción
 
