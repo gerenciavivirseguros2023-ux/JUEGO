@@ -1,4 +1,4 @@
-import { useAuth, signInGoogle } from '../game/auth';
+import { useAuth, signInGoogle, signOutGoogle, authReady } from '../game/auth';
 import { BrandLogo } from './common';
 import { GAME, BRAND } from '../game/brand';
 import { DISCLAIMER } from '../game/content/insurance';
@@ -17,16 +17,19 @@ function GoogleG() {
 export function LoginScreen() {
   const { status, busy, error } = useAuth();
   return (
-    <div className="menu-screen">
+    <div className="menu-screen start-screen">
       <div className="menu-card login-card">
         <div className="menu-brand"><BrandLogo variant="light" height={64} /></div>
         <h1 className="title">{GAME.name}</h1>
         <p className="tagline">{GAME.tagline}</p>
         {status === 'checking' ? (
           <p className="lead" aria-live="polite">Cargando…</p>
+        ) : !authReady() ? (
+          <><p className="warn-box" role="alert">{error}</p>
+          <button className="btn primary" onClick={() => location.reload()}>Reintentar conexión</button></>
         ) : (
           <>
-            <p className="lead">Ingresa con tu cuenta de Google para guardar tu progreso, tus insignias y tu personaje.</p>
+            <p className="lead">Ingresa con Google para jugar. Tu personaje, progreso e insignias se guardan en este navegador.</p>
             <button className="btn big google-btn" disabled={busy} onClick={() => void signInGoogle()}>
               <GoogleG /> {busy ? 'Conectando con Google…' : 'Ingresar con Google'}
             </button>
@@ -50,7 +53,7 @@ export function AccountChip() {
     <div className="account-chip">
       {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" width={32} height={32} /> : <span className="avatar-fallback">{(user.name || user.email || '?').slice(0, 1).toUpperCase()}</span>}
       <span className="account-name"><b>{user.name || 'Jugador'}</b><small>{user.email}</small></span>
-      <button className="btn small" onClick={async () => { const { signOutGoogle } = await import('../game/auth'); await signOutGoogle(); }}>Cerrar sesión</button>
+      <button className="btn small" onClick={() => void signOutGoogle()}>Cerrar sesión</button>
     </div>
   );
 }

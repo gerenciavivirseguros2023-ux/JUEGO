@@ -25,7 +25,8 @@ import { MissionBanner, ObjectiveSubtitle, HelpBox, useContextHelp } from './ui/
 import { PRACTICE_SPOTS } from './game/content/practice';
 import { INSURANCE_BY_ID } from './game/content/insurance';
 
-// Gancho de depuración para pruebas automatizadas (no expone datos sensibles).
+// Los controles de diagnóstico solo se necesitan en las pruebas locales.
+if (['localhost','127.0.0.1','[::1]'].includes(location.hostname) || location.protocol === 'file:')
 (window as unknown as { __PREVIVA__: unknown }).__PREVIVA__ = { useGame, useAuth, world, input, fpsMeter, ins: INSURANCE_BY_ID, getMissionDef, capitals: CAPITAL_BY_ID };
 
 const GameCanvas = lazy(() => import('./scene/GameCanvas'));
@@ -33,7 +34,7 @@ const GameCanvas = lazy(() => import('./scene/GameCanvas'));
 function hasWebGL(): boolean {
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    return !!c.getContext('webgl2');
   } catch {
     return false;
   }
@@ -142,7 +143,12 @@ function ActivePanel() {
 export default function App() {
   const screen = useGame((s) => s.screen);
   const authStatus = useAuth((s) => s.status);
-  useEffect(() => { void initAuth(); }, []);
+  useEffect(() => {
+    void initAuth().then(() => {
+      const hour = new URLSearchParams(location.search).get('hora');
+      if (hour === 'noche' || hour === 'dia') useGame.getState().updateSettings({night:hour === 'noche'});
+    });
+  }, []);
   const settings = useGame((s) => s.settings);
   const webgl = useMemo(hasWebGL, []);
   const touch = useMemo(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), []);

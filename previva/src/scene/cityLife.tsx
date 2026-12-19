@@ -2,7 +2,7 @@
 // personas en las aceras. Todos los nombres de negocios son ficticios.
 import { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
-import { night } from './environment';
+import { useNight } from './environment';
 import { GEO, Label } from './kit';
 import { MAT, Plant } from './furniture';
 import { pbr } from './textures';
@@ -209,8 +209,8 @@ function curtainTexture(seed: number) {
   return t;
 }
 const towerMats = new Map<string, THREE.Material>();
-function towerMat(seed: number, w: number, h: number) {
-  const k = `${seed}-${w}-${h}`;
+function towerMat(seed: number, w: number, h: number, night: boolean) {
+  const k = `${seed}-${w}-${h}-${night}`;
   let m = towerMats.get(k);
   if (!m) {
     const t = curtainTexture(seed).clone(); t.needsUpdate = true;
@@ -223,8 +223,9 @@ function towerMat(seed: number, w: number, h: number) {
 
 export interface TowerDef { x: number; z: number; w: number; d: number; h: number; seed: number }
 export function GlassTower({ t }: { t: TowerDef }) {
-  const m = towerMat(t.seed % 4, t.w, t.h);
-  const m2 = towerMat(t.seed % 4, t.d, t.h);
+  const night = useNight();
+  const m = towerMat(t.seed % 4, t.w, t.h, night);
+  const m2 = towerMat(t.seed % 4, t.d, t.h, night);
   return (
     <group position={[t.x, 0, t.z]}>
       <mesh geometry={BOX} position={[0, t.h / 2, 0]} scale={[t.w, t.h, t.d]} castShadow receiveShadow material={[m2, m2, MAT.std('#5b6268', 0.7), MAT.std('#5b6268', 0.7), m, m]} />

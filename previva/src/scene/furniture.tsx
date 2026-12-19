@@ -1,3 +1,5 @@
+import panorama from '../art/bogota.webp';
+import { useNight } from './environment';
 // Mobiliario y elementos arquitectónicos detallados (oficinas, hotel, clínica, comercio).
 // Geometría procedural con bordes redondeados + materiales PBR procedurales.
 import { useEffect, useMemo, useRef } from 'react';
@@ -160,7 +162,7 @@ export function Plant({ p, size = 1, pot = '#e8e4dc' }: { p: V3; size?: number; 
     const parts = leaves.map((l, i) => {
       const g = base.clone();
       g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...l.pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...l.rot)), new THREE.Vector3(l.s, l.s, l.s)));
-      const c = new THREE.Color(i % 2 ? '#2f6f3a' : '#3f8a45').convertSRGBToLinear();
+      const c = new THREE.Color(i % 2 ? '#2f6f3a' : '#3f8a45');
       const n = g.getAttribute('position').count;
       const col = new Float32Array(n * 3);
       for (let k = 0; k < n; k++) col.set([c.r, c.g, c.b], k * 3);
@@ -300,23 +302,18 @@ export function SlidingDoor({ p, w = 3.2, h = 2.4, rot = 0, frame = '#2a2d31' }:
 
 /** Ventanal con marco y paisaje urbano exterior. */
 export function CityWindow({ p, rot = 0, w = 4, h = 2.2, sill = 0.5 }: { p: V3; rot?: number; w?: number; h?: number; sill?: number }) {
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-    const g = c.getContext('2d')!;
-    const sky = g.createLinearGradient(0, 0, 0, 256); sky.addColorStop(0, '#8ec5e8'); sky.addColorStop(1, '#e6f1f6');
-    g.fillStyle = sky; g.fillRect(0, 0, 512, 256);
-    g.fillStyle = '#7d9a6a'; g.beginPath(); g.moveTo(0, 170); for (let x = 0; x <= 512; x += 32) g.lineTo(x, 150 - Math.sin(x / 70) * 25); g.lineTo(512, 256); g.lineTo(0, 256); g.fill();
-    let r = 7; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-    for (let x = 0; x < 512; x += 26 + rnd() * 20) {
-      const bh = 60 + rnd() * 120, bw = 22 + rnd() * 30;
-      g.fillStyle = ['#b9c3cb', '#d7d2c8', '#9fb0bd', '#c8b9a6'][Math.floor(rnd() * 4)];
-      g.fillRect(x, 256 - bh, bw, bh);
-      g.fillStyle = 'rgba(40,60,80,.35)';
-      for (let y = 256 - bh + 6; y < 250; y += 10) for (let xx = x + 3; xx < x + bw - 4; xx += 7) g.fillRect(xx, y, 4, 5);
-    }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  }, []);
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), [tex]);
+  const night = useNight();
+  const mat = useMemo(() => {
+    const texture = new THREE.TextureLoader().load(panorama);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    const width = Math.min(1,w/h*0.27);
+    texture.repeat.set(width,0.63);
+    texture.offset.set(p[0] > 0 ? 1-width : 0,rot ? .25 : .12);
+    return new THREE.MeshBasicMaterial({map:texture, toneMapped:false});
+  }, [w,h,rot,p[0]]);
+  useEffect(() => { mat.color.set(night ? '#435472' : '#ffffff'); }, [night,mat]);
+  useEffect(() => () => { mat.map?.dispose(); mat.dispose(); }, [mat]);
   return (
     <group position={p} rotation={[0, rot, 0]}>
       <mesh geometry={BOX} material={mat} position={[0, sill + h / 2, -0.012]} scale={[w, h, 0.004]} />

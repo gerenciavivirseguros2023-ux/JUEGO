@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Graphics } from './Graphics';
 import { Modal, closePanel } from './common';
 import { Bar } from './ReportPanels';
 import { RiskMatrix } from './HazardPanel';
@@ -256,13 +257,7 @@ export function SettingsPanel() {
   return (
     <Modal title="Configuración" onClose={() => useGame.getState().openPanel('pause')}>
       <div className="form">
-        <label>Calidad gráfica
-          <select value={settings.quality} onChange={(e) => updateSettings({ quality: e.target.value as never })}>
-            <option value="baja">Baja (equipos y celulares modestos)</option>
-            <option value="media">Media</option>
-            <option value="alta">Alta (sombras y suavizado)</option>
-          </select>
-        </label>
+        <Graphics />
         <label className="check"><input type="checkbox" checked={settings.pointClick} onChange={(e) => updateSettings({ pointClick: e.target.checked })} /> Movimiento por puntos (clic o toque en el piso / “Ir a” desde el mapa)</label>
         <label>Sensibilidad de cámara: {settings.sensitivity.toFixed(1)}
           <input type="range" min={0.3} max={2.5} step={0.1} value={settings.sensitivity} onChange={(e) => updateSettings({ sensitivity: +e.target.value })} />

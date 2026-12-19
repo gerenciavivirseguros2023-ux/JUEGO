@@ -1,3 +1,4 @@
+import { StreetLights } from './StreetLights';
 import { Benches } from './details';
 // Ciudad abierta de PREVIVA: calles, andenes, alumbrado, semáforos, parques, edificios, tránsito y peatones.
 import { useEffect, useMemo, useRef } from 'react';
@@ -8,7 +9,7 @@ import { StaticBatch } from './batch';
 import { Label, GEO } from './kit';
 import { Lights, Marker, useInteractable, ClickGround, RouteMarker, Npc } from './common';
 import { Human, type HumanHandle, type HumanLook } from './Human';
-import { OutdoorEnvironment } from './environment';
+import { OutdoorEnvironment, useNight } from './environment';
 import { pbr } from './textures';
 import { MAT } from './furniture';
 import { SectorFacade, HQExterior } from './buildings';
@@ -220,7 +221,8 @@ function Sidewalks() {
   }, []);
   return (
     <>
-      <Inst items={items.top} m={pbr('pavers', [6, 6], { tint: '#d8d2c8' })} />
+      <Inst items={items.top.filter(it => it.s[0] > it.s[2])} m={pbr('pavers', [16,1], { tint: '#d8d2c8' })} />
+      <Inst items={items.top.filter(it => it.s[0] < it.s[2])} m={pbr('pavers', [1,15], { tint: '#d8d2c8' })} />
       <Inst items={items.curb} m={pbr('concrete', [8, 1], { tint: '#c9c7c2' })} />
     </>
   );
@@ -271,6 +273,7 @@ function StreetFurniture({ kit }: { kit: CityKit }) {
   }, []);
   return (
     <>
+      <StreetLights items={data.lights} height={6.02} ground={0.17} arm={1.28} />
       <KitInstances kit={kit} name="streetlight" items={data.lights} />
       <Benches items={data.benches}><KitInstances kit={kit} name="bench" items={data.benches} /></Benches>
       <KitInstances kit={kit} name="bush" items={data.bushes} />
@@ -692,9 +695,11 @@ const cloudTex = (() => {
   return new THREE.CanvasTexture(c);
 })();
 function Clouds() {
+  const night = useNight();
+  const still = useGame(s => s.settings.reducedMotion);
   const g = useRef<THREE.Group>(null!);
   const items = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ x: -260 + (i * 41) % 520, y: 90 + (i % 4) * 14, z: -240 + ((i * 97) % 480), s: 70 + (i % 5) * 18 })), []);
   const mat = useMemo(() => new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.85 }), []);
-  useFrame((_, dt) => { g.current.children.forEach((c) => { c.position.x += dt * 1.6; if (c.position.x > 280) c.position.x = -280; }); });
-  return <group ref={g} userData={{ noBatch: true }}>{items.map((c, i) => <sprite key={i} material={mat} position={[c.x, c.y, c.z]} scale={[c.s, c.s * 0.45, 1]} />)}</group>;
+  useFrame((_, dt) => { if (still || night) return; g.current.children.forEach((c) => { c.position.x += dt * 1.6; if (c.position.x > 280) c.position.x = -280; }); });
+  return <group visible={!night} ref={g} userData={{ noBatch: true }}>{items.map((c, i) => <sprite key={i} material={mat} position={[c.x, c.y, c.z]} scale={[c.s, c.s * 0.45, 1]} />)}</group>;
 }

@@ -316,15 +316,24 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
   }), []);
 
   const tmpV = useMemo(() => new THREE.Vector3(), []);
+  const elapsed = useRef(0);
   useFrame((state, rawDt) => {
-    const dt = Math.min(rawDt, 0.05);
+    let dt = Math.min(rawDt, 0.05);
     const s = st.current;
     const j = J.current;
     if (!j.hips) return;
     // nivel de detalle: los personajes lejanos no se dibujan ni se animan
-    const farAway = state.camera.position.distanceToSquared(j.root.getWorldPosition(tmpV)) > 85 * 85;
+    const distance2 = state.camera.position.distanceToSquared(j.root.getWorldPosition(tmpV));
+    const farAway = distance2 > 85 * 85;
     j.root.visible = !farAway;
     if (farAway) return;
+    // El desplazamiento del padre sigue a velocidad completa.
+    if (distance2 > 20*20) {
+      elapsed.current += dt;
+      if (elapsed.current < (distance2 > 40*40 ? 1/12 : 1/24)) return;
+      dt = elapsed.current;
+    }
+    elapsed.current = 0;
     s.t += dt;
     // giro en el lugar: detectar cambio de orientación del grupo padre
     const root = j.root;
@@ -411,7 +420,7 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
     j.eyes.scale.y = eyeS;
     j.mouth.scale.y = 1 + w.talk * Math.abs(Math.sin(t * 13)) * 2.5;
     // LOD: ocultar detalle facial lejos de la cámara
-    const far = state.camera.position.distanceToSquared(root.getWorldPosition(tmpV)) > 900;
+    const far = distance2 > 900;
     j.eyes.visible = !far; j.mouth.visible = !far;
   });
 

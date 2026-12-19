@@ -173,6 +173,7 @@ function suggestedQuality(): Settings['quality'] {
 
 export const DEFAULT_SETTINGS: Settings = {
   quality: typeof window !== 'undefined' ? suggestedQuality() : 'media',
+  night: false,
   pointClick: false,
   sensitivity: 1,
   invertY: false,

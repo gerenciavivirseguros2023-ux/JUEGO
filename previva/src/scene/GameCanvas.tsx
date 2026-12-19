@@ -37,7 +37,8 @@ function FpsProbe() {
   return null;
 }
 
-function SceneSwitch() {
+type Spawn = ReturnType<typeof useGame.getState>['spawn'];
+function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | null> }) {
   const scene = useGame((s) => s.scene);
   const sector = useGame((s) => s.sector);
   const loading = useGame((s) => s.loading.active);
@@ -56,7 +57,7 @@ function SceneSwitch() {
       {scene === 'hogar' && <Hogar />}
       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
-      <Player />
+      <Player lastSpawn={lastSpawn} />
       <ObjectiveBeacon />
       <IncidentFX />
     </>
@@ -65,6 +66,7 @@ function SceneSwitch() {
 
 export default function GameCanvas() {
   const quality = useGame((s) => s.settings.quality);
+  const lastSpawn = useRef<Spawn | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
 
@@ -118,7 +120,7 @@ export default function GameCanvas() {
           gl.outputColorSpace = THREE.SRGBColorSpace;
         }}
       >
-        <SceneSwitch />
+        <SceneSwitch lastSpawn={lastSpawn} />
         <FpsProbe />
         <AdaptiveResolution />
         <CameraFov />

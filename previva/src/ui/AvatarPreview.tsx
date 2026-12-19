@@ -7,7 +7,13 @@ import type { Appearance } from '../game/types';
 
 function Env() {
   const { gl, scene } = useThree();
-  useEffect(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }, [gl, scene]);
+  useEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const target = pm.fromScene(room, 0.04);
+    scene.environment = target.texture;
+    return () => { scene.environment = null; target.dispose(); room.dispose(); pm.dispose(); };
+  }, [gl, scene]);
   return null;
 }
 
@@ -20,7 +26,7 @@ function Turntable({ look }: { look: Appearance }) {
     g.current.rotation.y = Math.sin(t.current * 0.45) * 0.7;
     h.current?.setAction(Math.floor(t.current / 5) % 3 === 1 ? 'wave' : 'none');
   });
-  return <group ref={g} position={[0, -0.95, 0]}><Human ref={h} look={{ ...look, badge: true }} /></group>;
+  return <group ref={g} position={[0, -0.95, 0]}><Human faceDetail ref={h} look={{ ...look, badge: true }} /></group>;
 }
 
 export function AvatarPreview({ look }: { look: Appearance }) {

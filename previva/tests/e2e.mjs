@@ -808,6 +808,7 @@ try {
     await teleportTo(tp, 'npc-marleny', [0, 1.2]); await tp.keyboard.press('e'); await finishDialog(tp);
     await tp.waitForSelector('.posipedia-modal', { timeout: 5000 });
     const M = tp.locator('.posipedia-modal');
+    await M.getByRole('button', { name: 'Ver el paso a paso' }).click();
     await M.getByRole('button', { name: 'Empezar la práctica' }).click();
     // encontrar: un clic equivocado da una pista
     await M.getByRole('button', { name: 'Noticias' }).click();
@@ -821,13 +822,13 @@ try {
     for (const l of ['C', 'D', 'A', 'B']) await M.locator('.mem-grid button', { hasText: new RegExp('^' + l) }).click();
     await M.getByRole('button', { name: 'Ir al formulario' }).click();
     // 1. acción educativa
-    await M.locator('select').first().selectOption('50');
-    await M.getByLabel(/Leí y acepto/).check();
+    await M.getByRole('option', {name:'Curso Virtual 50 Horas en SG-SST', exact:true}).click();
+    await M.getByRole('checkbox').check();
     await M.getByRole('button', { name: 'Siguiente' }).click();
     // 2. información personal
-    await M.locator('label', { hasText: 'Tipo de documento' }).locator('select').selectOption('Cédula de ciudadanía');
+    await M.locator('label', { hasText: 'Tipo Documento' }).locator('select').selectOption('Cédula de ciudadanía');
     await M.locator('label', { hasText: 'Número de documento' }).locator('input').fill('1234567890');
-    await M.getByRole('button', { name: 'Buscar' }).click();
+    await M.getByRole('button', { name: 'BUSCAR' }).click();
     await M.locator('label', { hasText: 'Fecha de nacimiento' }).locator('input').fill('1980-05-14');
     await M.locator('label', { hasText: 'Género' }).locator('select').selectOption('Femenino');
     await M.getByRole('button', { name: 'Siguiente' }).click();
@@ -835,12 +836,12 @@ try {
     await M.locator('.menu-col button', { hasText: 'Al segundo le falta' }).click();
     // 3. contacto (primero con el correo mal confirmado)
     const L = (t) => M.locator('label', { hasText: t });
-    await L('Correo personal').locator('input').fill('marleny.rojas@example.com');
+    await L(/^Correo Personal/i).locator('input').fill('marleny.rojas@example.com');
     await L('Confirmar correo').locator('input').fill('marleny.rojas@example.co');
     await L('Teléfono').locator('input').fill('3000000000');
     await L('Departamento').locator('select').selectOption('Bogotá D.C.');
-    await L('Municipio').locator('input').fill('Bogotá');
-    await L('Cargo').locator('input').fill('Madre comunitaria');
+    await L('Municipio').locator('select').selectOption('Bogotá');
+    await L('Cargo').locator('select').selectOption('Madre comunitaria');
     await L('Escolaridad').locator('select').selectOption('Bachiller');
     await L('licencia').locator('select').selectOption('No');
     await M.getByRole('button', { name: 'Siguiente' }).click();
@@ -848,25 +849,27 @@ try {
     await L('Confirmar correo').locator('input').fill('marleny.rojas@example.com');
     await tp.screenshot({ path: `${OUT}/72-posipedia-formulario.png` });
     await M.getByRole('button', { name: 'Siguiente' }).click();
-    log(/confirmación del correo/.test(mailHint), 'taller Posipedia: el formulario detecta el correo mal confirmado');
+    log(/confirmación del correo/i.test(mailHint), 'taller Posipedia: el formulario detecta el correo mal confirmado');
     // 4. empresa
     await L('Razón social').locator('input').fill('Asociación de Hogares Comunitarios Los Girasoles');
     await L('NIT').locator('input').fill('900123456');
     await L('Dirección').locator('input').fill('Calle 10 # 5-20');
     await M.getByRole('button', { name: 'Siguiente' }).click();
-    await M.getByLabel(/Verifiqué que los datos/).check();
-    await M.getByRole('button', { name: 'Enviar' }).click();
     log(/Registro Exitoso/.test(await M.innerText()), 'taller Posipedia: al enviar aparece «Registro Exitoso»');
     await M.getByRole('button', { name: 'Abrir el correo' }).click();
     log(/Bienvenida al Curso Virtual 50 Horas/.test(await M.innerText()), 'taller Posipedia: llega el correo de bienvenida con el acceso');
-    await M.getByRole('button', { name: 'Continuar' }).click();
+    await M.getByRole('button', { name: 'Ir a la página de ingreso' }).click();
+    await L('Nombre de usuario').locator('input').fill('1234567890');
+    await M.locator('input[type=password]').fill('Girasol2026');
+    await M.getByRole('button', { name: 'Acceder' }).click();
+    await M.getByRole('button', { name: 'Entrar al curso' }).click();
     await M.getByLabel(/Registro Exitoso/).check();
     await M.getByLabel(/correo de bienvenida/).check();
     await M.getByRole('button', { name: 'Comprobar' }).click();
     const fin = await M.innerText();
     await tp.screenshot({ path: `${OUT}/73-posipedia-fin.png` });
     const links = await M.locator('a[href*="posipedia.com.co"]').count();
-    log((await TS()).done && (await TS()).badges.includes('Guía Posipedia') && links === 3 && /página oficial/.test(fin), 'taller Posipedia: cierre con las dos señales, insignia y enlaces oficiales');
+    log((await TS()).done && (await TS()).badges.includes('Guía Posipedia') && links === 3 && /páginas oficiales/.test(fin), 'taller Posipedia: cierre con las dos señales, insignia y enlaces oficiales');
     const [dl] = await Promise.all([tp.waitForEvent('download'), M.getByRole('button', { name: /Descargar guía/ }).click()]);
     const gp = `${OUT}/guia-posipedia.html`; await dl.saveAs(gp);
     log(/Registro Exitoso/.test(readFileSync(gp, 'utf8')) && /inscripcionvirtual\.posipedia\.com\.co/.test(readFileSync(gp, 'utf8')), 'taller Posipedia: guía paso a paso descargable para imprimir');

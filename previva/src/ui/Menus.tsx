@@ -5,6 +5,7 @@ import { GAME, BRAND } from '../game/brand';
 import { DISCLAIMER, INTERMEDIARY_NOTE } from '../game/content/insurance';
 import type { Appearance, Specialty } from '../game/types';
 import { AvatarPreview } from './AvatarPreview';
+import { Graphics } from './Graphics';
 import { AccountChip } from './Login';
 import { useAuth } from '../game/auth';
 import { ALL_CITIES } from '../game/content/capitals';
@@ -15,14 +16,15 @@ export function MainMenu({ webgl }: { webgl: boolean }) {
   const setScreen = useGame((s) => s.setScreen);
   const goScene = useGame((s) => s.goScene);
   return (
-    <div className="menu-screen">
+    <div className="menu-screen start-screen">
       <div className="menu-card">
         <AccountChip />
         <div className="menu-brand"><BrandLogo variant="light" height={64} /></div>
         <h1 className="title">{GAME.name}</h1>
         <p className="tagline">{GAME.tagline}</p>
-        <p className="lead">Recorre una ciudad en 3D, visita empresas, identifica peligros y aprende a prevenirlos y a reconocer qué soluciones de protección podrían ser pertinentes.</p>
-        {!webgl && <p className="warn-box">Tu navegador o dispositivo no tiene WebGL disponible. Puedes jugar las misiones en el <b>Modo sin 3D</b>.</p>}
+        <p className="lead">Explora Colombia en 3D. Descubre peligros, toma decisiones y aprende a proteger a las personas.</p>
+        {webgl && <Graphics />}
+        {!webgl && <p className="warn-box">Tu navegador o dispositivo no tiene WebGL 2 disponible. Puedes jugar las misiones en el <b>Modo sin 3D</b>.</p>}
         <div className="menu-col">
           {profile && webgl && <button className="btn primary big" onClick={() => { setScreen('game'); void goScene('hq'); }}>Continuar como {profile.name || 'Explorador'}</button>}
           {webgl && <button className={'btn big ' + (profile ? '' : 'primary')} onClick={() => setScreen('create')}>{profile ? 'Nueva partida' : 'Comenzar'}</button>}

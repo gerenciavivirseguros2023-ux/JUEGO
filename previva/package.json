@@ -1,7 +1,7 @@
 {
   "name": "previva",
   "private": true,
-  "version": "3.4.1",
+  "version": "3.5.0-rc.1",
   "type": "module",
   "description": "PREVIVA — videojuego web 3D educativo de riesgos y seguros desarrollado para Vivir Seguros",
   "scripts": {
@@ -21,7 +21,7 @@
     "@react-three/drei": "9.122.0",
     "@react-three/fiber": "^8.17.10",
     "@react-three/postprocessing": "2.19.1",
-    "firebase": "^11.10.0",
+    "firebase": "13.5.1",
     "postprocessing": "6.36.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -32,10 +32,10 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.170.0",
-    "@vitejs/plugin-react": "^4.3.3",
+    "@vitejs/plugin-react": "5.2.0",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11",
-    "vite-plugin-singlefile": "^2.0.3",
-    "vitest": "^2.1.5"
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "4.1.12"
   }
 }

@@ -69,16 +69,10 @@ kbd { background: rgba(255, 255, 255, 0.16); color: inherit; border: 1px solid r
 .warn-box { background: #fff3cd; padding: 10px; border-radius: 8px; }
 
 /* menú principal */
-.menu-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; overflow: auto;
-  background:
-    linear-gradient(180deg, rgba(8, 24, 15, 0.2), rgba(8, 24, 15, 0.85)),
-    radial-gradient(1200px 500px at 70% 110%, #1d6b3e 0%, transparent 60%),
-    linear-gradient(180deg, #7fb6d6 0%, #cfe3ea 45%, #a5b8a0 46%, #3d5a3f 100%); }
-.menu-screen::before { content: ''; position: absolute; inset: auto 0 34% 0; height: 34%; pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 0 4%, #8b9aa6 4% 9%, transparent 9% 11%, #a9b4bc 11% 15%, transparent 15% 22%, #7f8f9c 22% 26%, #b9b1a2 26% 31%, transparent 31% 40%, #93a3ae 40% 46%, transparent 46% 55%, #a2acb4 55% 60%, #8796a3 60% 63%, transparent 63% 72%, #b4aa98 72% 78%, transparent 78% 84%, #8a99a5 84% 90%, transparent 90%);
-  clip-path: polygon(0 60%, 4% 60%, 4% 20%, 9% 20%, 9% 55%, 11% 55%, 11% 35%, 15% 35%, 15% 70%, 22% 70%, 22% 10%, 26% 10%, 26% 45%, 31% 45%, 31% 75%, 40% 75%, 40% 25%, 46% 25%, 46% 70%, 55% 70%, 55% 40%, 60% 40%, 60% 15%, 63% 15%, 63% 72%, 72% 72%, 72% 30%, 78% 30%, 78% 68%, 84% 68%, 84% 22%, 90% 22%, 90% 65%, 100% 65%, 100% 100%, 0 100%);
-  opacity: 0.55; }
+.menu-screen {
+  position:absolute; inset:0; display:grid; place-items:safe center; padding:16px; overflow:auto;
+  background:linear-gradient(115deg,rgba(7,34,25,.68),rgba(14,42,40,.12)),url('./art/bogota.webp') center center/cover #193c34;
+}
 .menu-card { position: relative; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 22px; padding: 28px; max-width: 560px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.6); }
 .menu-card.wide { max-width: 1000px; }
 .menu-brand { display: flex; justify-content: center; min-height: 40px; }
@@ -546,3 +540,33 @@ table.settle tfoot td { border-top: 2px solid rgba(0, 0, 0, 0.2); }
 .sim-cursos { display: flex; flex-direction: column; gap: 8px; }
 .sim-mail.open ul { margin: 6px 0; padding-left: 18px; color: #263238; }
 @media (max-width: 760px) { .sim-shell { flex-direction: column; } .sim-side { width: auto; flex-direction: row; flex-wrap: wrap; gap: 8px; } .sim-grid2 { grid-template-columns: 1fr; } }
+
+/* Acceso y preferencias del simulador */
+.start-screen {justify-items:start; padding:clamp(16px,4vh,52px) 6vw; background-position:66% center}
+.start-screen .menu-card {max-width:492px; padding:clamp(20px,3vh,36px) clamp(20px,2.5vw,36px); background:rgba(253,255,252,.97); border:1px solid #fff; box-shadow:0 24px 80px #041d2455}
+.start-screen .title {font-size:clamp(36px,5vh,56px); letter-spacing:.07em; color:#103d2c; margin:8px 0 0}
+.start-screen .title::after {display:none}
+.start-screen .lead {font-size:.97rem; line-height:1.45; margin:12px 0 16px; color:#344a43; text-align:center}
+.start-screen .menu-col {gap:8px}
+.start-screen .menu-col .btn {text-align:center; line-height:1.34; font-weight:600}
+.start-screen .menu-col .primary {background:linear-gradient(110deg,#00642d,#00833c); box-shadow:0 4px 12px #00643224}
+.start-screen .menu-col .primary:hover {background:#005a25}
+.start-screen .fine {margin-bottom:0}
+@media(min-width:761px) and (max-height:820px){.start-screen{padding-block:16px}.start-screen .menu-card{padding-block:18px}.start-screen .menu-brand img{max-height:52px}.start-screen .lead{margin-block:8px}.start-screen .menu-col{margin-block:10px}}
+.start-screen .motto {margin:12px 0 6px}
+.graphics {padding:12px 14px; border:1px solid #d5e4dc; background:#eff5f1; border-radius:14px; color:#153d2e}
+.graphics-row {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:.9em}
+.graphics-row>div {display:flex; border:1px solid #d0ddd5; border-radius:10px; background:white; padding:3px}
+.graphics-row button {font:inherit; font-weight:600; color:#425b51; background:transparent; border:0; border-radius:7px; padding:7px 12px; min-height:34px; cursor:pointer}
+.graphics-row button:hover {background:#e6f0e9}
+.graphics-row button[aria-pressed=true] {background:#095f3e; color:#fff}
+.graphics small {display:block; margin:6px 0 9px; line-height:1.45; color:#475d52; font-size:.8em}
+.graphics-row:last-child {padding-top:9px; border-top:1px solid #d0ded4}
+button:focus-visible {outline:3px solid #1386cd; outline-offset:3px}
+@media(max-width:760px){
+  .start-screen {justify-items:center; padding:18px 12px}
+  .graphics-row button {padding:7px 10px}
+  .start-screen .menu-brand img {max-height:52px}
+  .start-screen .menu-card {padding:18px}
+  .creator-preview {height:285px}
+}

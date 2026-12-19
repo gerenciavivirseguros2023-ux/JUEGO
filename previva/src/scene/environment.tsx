@@ -49,13 +49,13 @@ export function IndoorEnvironment({ intensity = 0.9, background = '#1b2420' }: {
 }
 
 // Recorrido diurno de 12 minutos. El cielo y el foco leen el mismo reloj.
-export const night = new URLSearchParams(window.location.search).get('hora') === 'noche';
+export const useNight = () => useGame(s => !!s.settings.night);
 const warm = new THREE.Color('#ffcf9a');
 const daylight = new THREE.Color('#fff5e5');
 const haze = new THREE.Color('#ebcdb0');
 const air = new THREE.Color('#d3e2ec');
 export function sunDirection(out: THREE.Vector3, seconds: number) {
-  const phase = seconds * Math.PI / 360;
+  const phase = seconds * Math.PI / 360 + 0.86;
   const day = 0.5 + 0.5 * Math.cos(phase);
   const azimuth = 0.92 + Math.sin(phase) * 1.15;
   out.setFromSphericalCoords(1, 1.19 - day * 0.54, azimuth);
@@ -63,6 +63,7 @@ export function sunDirection(out: THREE.Vector3, seconds: number) {
 }
 
 export function OutdoorEnvironment() {
+  const night = useNight();
   const quality = useGame(s => s.settings.quality);
   const still = useGame(s => s.settings.reducedMotion);
   const sky = useMemo(() => {
@@ -97,13 +98,13 @@ export function OutdoorEnvironment() {
   });
   return <>
     <primitive object={sky} />
-    {quality !== 'baja' && <LocalHDR name="city" intensity={night ? 0.19 : 0.68} />}
+    {quality !== 'baja' && <LocalHDR name="city" intensity={night ? 0.25 : 0.68} />}
   </>;
 }
 
-export function updateSun(light: THREE.DirectionalLight, day: number) {
+export function updateSun(light: THREE.DirectionalLight, day: number, night: boolean) {
   if (night) {
-    light.intensity = 0.54;
+    light.intensity = 0.75;
     light.color.set('#a3c7ff');
     return;
   }

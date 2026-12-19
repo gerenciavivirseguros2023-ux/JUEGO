@@ -160,7 +160,9 @@ function sample(kind: Surface, x: number, y: number, S: number, n: ReturnType<ty
 }
 
 function build(kind: Surface): Maps {
-  const S = kind === 'wood' || kind === 'woodDark' || kind === 'pavers' || kind === 'porcelain' || kind === 'marble' ? RES : Math.max(128, RES / 2);
+  // Las fotos locales sustituyen el material temporal en cuanto se decodifican.
+  // Limitar solo ese respaldo evita calcular millones de píxeles al entrar.
+  const S = PHOTO[kind] ? (LOW ? 64 : 128) : Math.max(128, RES/2);
   const n = makeNoise(S, kind.length * 1013);
   const n2 = makeNoise(S, kind.length * 7919 + 3);
   const H = new Float32Array(S * S);
@@ -328,6 +330,17 @@ export function pbr(kind: Surface, repeat: [number, number] = [1, 1], opts: { ti
     color: opts.tint ? new THREE.Color(opts.tint) : new THREE.Color('#ffffff'),
     envMapIntensity: opts.envIntensity ?? 1,
   });
+  if (kind === 'asphalt') {
+    // Una segunda escala disimula la repetición de las grietas al conducir.
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+        #include <map_fragment>
+        vec2 coarseUv = mat2(0.31,0.14,-0.14,0.31) * vMapUv;
+        vec3 wear = texture2D(map,coarseUv).rgb;
+        diffuseColor.rgb = mix(diffuseColor.rgb, wear * diffuse, 0.22);
+      `);
+    };
+  }
   const ns = opts.normalScale ?? 0.8;
   m.normalScale.set(ns, ns);
   matCache.set(key, m);

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useGame } from '../game/store';
 import { Tree } from '../vendor/ez-tree/index.js';
 
 export interface TreeVariant { branches: THREE.BufferGeometry; leaves: THREE.BufferGeometry; branchMat: THREE.Material; leafMat: THREE.Material; tree: Tree; height: number }
@@ -41,16 +42,36 @@ export function RealTrees({ positions, height = 7.5, y = 0 }: { positions: [numb
 function VariantInstances({ v, items, height, y, seed }: { v: TreeVariant; items: [number, number][]; height: number; y: number; seed: number }) {
   const b = useRef<THREE.InstancedMesh>(null!);
   const l = useRef<THREE.InstancedMesh>(null!);
-  useEffect(() => {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    items.forEach(([x, z], i) => {
-      const s = (height / v.height) * (0.85 + (((i * 37 + seed * 11) % 10) / 30));
-      m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0, i * 1.7 + seed, 0)), new THREE.Vector3(s, s, s));
-      b.current.setMatrixAt(i, m); l.current.setMatrixAt(i, m);
-    });
-    [b.current, l.current].forEach((r) => { r.instanceMatrix.needsUpdate = true; r.computeBoundingSphere(); });
-  }, [items, height, y, v, seed]);
-  useFrame((st) => { v.tree.update(st.clock.elapsedTime); });
+  const still = useGame(s => s.settings.reducedMotion);
+  const radius = useGame(s => s.settings.quality === 'alta' ? 114 : 82);
+  const previous = useRef(new THREE.Vector3(Infinity,0,Infinity));
+  const matrices = useMemo(() => items.map(([x,z],i) => {
+    const scale = (height/v.height) * (0.85+((i*37+seed*11)%10)/30);
+    return new THREE.Matrix4().makeRotationY(i*1.7+seed)
+      .scale(new THREE.Vector3(scale,scale,scale)).setPosition(x,y,z);
+  }), [items,v,height,y,seed]);
+  useEffect(() => { previous.current.set(Infinity,0,Infinity); }, [matrices,radius]);
+  useFrame(({clock,camera}) => {
+    if (!items.length) return;
+    if (!still) v.tree.update(clock.elapsedTime);
+    // Los seis lotes compartían un volumen que abarcaba la ciudad entera.
+    // Recompactar solo al desplazarse, conservando la orientación de cada árbol.
+    if (previous.current.distanceToSquared(camera.position) < 16) return;
+    previous.current.copy(camera.position);
+    let count = 0;
+    for (let i=0; i<items.length; i++) {
+      const dx = items[i][0]-camera.position.x, dz = items[i][1]-camera.position.z;
+      if (dx*dx+dz*dz > radius*radius) continue;
+      b.current.setMatrixAt(count,matrices[i]);
+      l.current.setMatrixAt(count,matrices[i]);
+      count++;
+    }
+    for (const mesh of [b.current,l.current]) {
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+  });
   if (!items.length) return null;
   return (
     <group userData={{ noBatch: true }}>

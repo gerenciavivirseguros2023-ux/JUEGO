@@ -68,3 +68,8 @@ Archivos oficiales entregados por Vivir Seguros (18-11-2026) en `public/brand/`:
 | Generador de árboles (`src/vendor/ez-tree`) | ez-tree © 2024 Daniel Greenheck, https://github.com/dgreenheck/ez-tree | MIT (licencia incluida en `src/vendor/ez-tree/LICENSE`) | Árboles realistas con viento. Modificado: soporte de instancias y solo texturas de roble y fresno. |
 | Corteza de roble (`src/vendor/ez-tree/assets/bark`) | Poly Haven, bark_brown_02 | CC0 | Troncos y ramas. |
 | Hojas de roble y fresno (`src/vendor/ez-tree/assets/leaves`) | Repositorio ez-tree | MIT | Follaje. |
+
+## Recursos de la versión visual del 19 de diciembre de 2026
+
+- `public/models/previva-detail.glb` se modeló para Previva con el generador original `tools/art.mjs` y Three.js. Incluye malla facial, banca y rin de aleación. Se distribuye como parte del proyecto.
+- `src/art/bogota.webp` es una representación de Bogotá generada con IA para la portada y las ventanas de la sede. Es una imagen de ambientación, sin atribución fotográfica ni logotipos.

@@ -36,7 +36,12 @@ async function loadSaveOf(uid: string | null) {
 }
 
 let started: Promise<void> | null = null;
-export function initAuth() { return (started ??= startAuth()); }
+export function initAuth() {
+  return (started ??= startAuth().catch(() => useAuth.setState({
+    status: 'signedOut', busy: false, error: 'No pudimos conectar con el servicio de inicio de sesión. Revisa tu conexión y vuelve a intentarlo.',
+  })));
+}
+export function authReady() { return auth !== null; }
 
 async function startAuth() {
   const off = location.protocol === 'file:';
@@ -47,7 +52,11 @@ async function startAuth() {
       if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) cfg = await r.json();
     } catch { cfg = null; }
   }
-  if (!cfg?.apiKey) { useAuth.setState({ status: 'disabled' }); return; }
+  if (!cfg?.apiKey) {
+    if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) throw new Error('Firebase Hosting');
+    useAuth.setState({ status: 'disabled' });
+    return;
+  }
   const [{ initializeApp }, fa] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
   const app = initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId, messagingSenderId: cfg.messagingSenderId });
   auth = fa.getAuth(app);

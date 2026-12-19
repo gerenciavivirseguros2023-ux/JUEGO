@@ -215,6 +215,7 @@ export type Quality = 'baja' | 'media' | 'alta';
 
 export interface Settings {
   quality: Quality;
+  night?: boolean;
   pointClick: boolean;
   sensitivity: number;
   invertY: boolean;

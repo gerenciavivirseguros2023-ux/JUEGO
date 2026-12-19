@@ -1,3 +1,4 @@
+import { useFrame } from '@react-three/fiber';
 // CENTRO VIVIR SEGUROS — oficina corporativa 3D (escena de referencia del estándar visual).
 // Zonas: recepción con VIVA, sala de capacitación (puntos de práctica), sala de reuniones,
 // oficina de asesores, biblioteca de seguros y riesgos, mapa interactivo y panel de misiones.
@@ -112,6 +113,13 @@ export default function HQ() {
       <pointLight position={[0, 3, -4]} intensity={18} distance={14} decay={1.6} color="#ffe8c8" />
       <pointLight position={[-10.5, 3, 8.5]} intensity={10} distance={9} decay={1.6} color="#ffe8c8" />
       <pointLight position={[9, 3, 5]} intensity={10} distance={10} decay={1.6} color="#fff4e6" />
+      {/* El techo solo se ve desde abajo y nunca bloquea la cámara elevada. */}
+      <mesh position={[0,H,0]} rotation={[Math.PI/2,0,0]}>
+        <planeGeometry args={[W,D]} />
+        <meshBasicMaterial color="#e6e1d8" />
+      </mesh>
+      {[-11,-5,0,5,11].map(x => <mesh key={x} position={[x,H-.012,0]} rotation={[Math.PI/2,0,0]}
+        geometry={GEO.plane} scale={[.085,D-.8,1]} material={MAT.emissive('#fff4df',1.55)} />)}
       {/* pisos */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={porcelain}><planeGeometry args={[W, D]} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-10.5, 0.004, -2.5]} receiveShadow material={pbr('carpet', [6, 11], { tint: '#8c97a0' })}><planeGeometry args={[9, 17]} /></mesh>
@@ -143,7 +151,7 @@ export default function HQ() {
       {/* muro de marca detrás de recepción */}
       <LogoWall />
       <ReceptionDesk />
-      {contact && <ContactShadows userData={{ noBatch: true }} position={[0, 0.014, -8.9]}
+      {contact && <ContactShadows userData={{ noBatch: true }} position={[0, 0.014, -5.7]}
         scale={[6.4, 3.8]} frames={1} resolution={256} far={0.52} blur={1.6} opacity={0.32} smooth={false} />}
       {[-1.6, 0, 1.6].map((x) => <PendantLamp key={x} p={[x, H, -5]} len={1.05} />)}
       <Npc id="npc-talleres" x={-4.6} z={-5.4} face={0.4} name="Lucía Gómez" role="Talleres comunitarios · Vivir Seguros" shirt="#ffffff"
@@ -213,12 +221,23 @@ export default function HQ() {
 
       {HQ_STATIONS.map((s) => <Station key={s.id} {...s} />)}
       {PRACTICE_SPOTS.map((sp) => <PracticeSpot key={sp.id} id={sp.id} />)}
-      <SlidingDoor p={[0, 0, D / 2 - 0.02]} w={3.4} h={2.5} />
-      <Marker x={0} z={D / 2 - 0.3} y={2.9} symbol="⇩" color="#1565c0" range={3.5} />
+      <Entrance />
       <ClickGround w={W} d={D} onPick={(x, z) => (world.route = [[x, z]])} />
       <RouteMarker />
     </StaticBatch>
   );
+}
+
+// Vista de corte cuando la cámara cruza la puerta en tercera persona.
+function Entrance() {
+  const frame = useRef<THREE.Group>(null!);
+  useFrame(({camera}) => {
+    frame.current.visible = camera.position.z < D / 2 - 0.36 || world.player.z > D / 2;
+  });
+  return <group ref={frame} userData={{noBatch:true}}>
+    <SlidingDoor p={[0,0,D/2-0.02]} w={3.4} h={2.5} />
+    <Marker x={0} z={D/2-0.3} y={2.9} symbol="⇩" color="#1565c0" range={3.5} />
+  </group>;
 }
 
 function LogoWall() {
@@ -260,9 +279,9 @@ function ReceptionDesk() {
   }, []);
   return (
     <group position={[0, 0, -7.3]}>
-      <mesh geometry={body} material={MAT.std('#f5f4f0', 0.35)} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow />
-      <mesh geometry={top} material={MAT.woodDark()} rotation={[-Math.PI / 2, 0, 0]} position={[0, 1.02, 0]} castShadow />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, 0]}><ringGeometry args={[2.62, 2.66, 64, 1, Math.PI * 0.08, Math.PI * 0.84]} /><meshStandardMaterial color={BRAND.green} emissive={BRAND.green} emissiveIntensity={1.2} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={body} material={pbr('marble',[0.6,0.6],{normalScale:0.18})} rotation={[Math.PI / 2, 0, 0]} position={[0,1,0]} castShadow receiveShadow />
+      <mesh geometry={top} material={MAT.woodDark()} rotation={[Math.PI / 2, 0, 0]} position={[0, 1.07, 0]} castShadow />
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.12, 0]}><ringGeometry args={[2.62, 2.66, 64, 1, Math.PI * 0.08, Math.PI * 0.84]} /><meshStandardMaterial color={BRAND.green} emissive={BRAND.green} emissiveIntensity={1.2} side={THREE.DoubleSide} /></mesh>
       <Label text="RECEPCIÓN" p={[0, 0.7, 2.62]} w={1.6} h={0.28} bg="#f5f4f0" fg="#00602a" />
       <group position={[-0.9, 1.07, 1.95]} rotation={[0, Math.PI + 0.3, 0]}><MonitorSmall /></group>
       <group position={[0.9, 1.07, 1.95]} rotation={[0, Math.PI - 0.3, 0]}><MonitorSmall /></group>

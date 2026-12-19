@@ -16,7 +16,8 @@ const lookPos = new THREE.Vector3();
 const desiredLook = new THREE.Vector3();
 let camInit = false;
 
-export function Player() {
+type Spawn = ReturnType<typeof useGame.getState>['spawn'];
+export function Player({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | null> }) {
   const group = useRef<THREE.Group>(null!);
   const avatar = useRef<AvatarHandle>(null);
   const profile = useGame((s) => s.profile);
@@ -27,6 +28,13 @@ export function Player() {
   const stepT = useRef(0);
 
   useEffect(() => {
+    // Un cambio de calidad recrea Canvas sin cambiar el destino de la misión.
+    if (lastSpawn.current === spawn) {
+      group.current.position.set(world.player.x, world.groundY(world.player.x, world.player.z), world.player.z);
+      camInit = false;
+      return;
+    }
+    lastSpawn.current = spawn;
     if (world.drive.inCar) {
       // el vehículo cambia de escenario con el jugador adentro
       world.drive.x = spawn.x; world.drive.z = spawn.z; world.drive.yaw = spawn.yaw; world.drive.speed = Math.min(world.drive.speed, 8);
@@ -35,11 +43,11 @@ export function Player() {
     world.player.z = spawn.z;
     world.player.yaw = spawn.yaw;
     world.camera.yaw = spawn.yaw + Math.PI;
-    world.camera.dist = scene === 'city' ? 7.5 : scene === 'centrocomercial' ? 7 : 6;
-    world.camera.pitch = scene === 'city' ? 0.42 : 0.62;
+    world.camera.dist = scene === 'city' ? 7.5 : scene === 'centrocomercial' ? 7 : scene === 'hq' ? 5.6 : 6;
+    world.camera.pitch = ['city','capital','barranquilla','carretera'].includes(scene) ? 0.28 : scene === 'hq' ? 0.405 : 0.56;
     world.route = [];
     camInit = false;
-  }, [spawn, scene]);
+  }, [spawn, scene, lastSpawn]);
 
   useFrame((_, rawDt) => {
     if (world.cutscene) { group.current.visible = false; if (useGame.getState().nearby) useGame.getState().setNearby(null); return; }

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { registerInteractable, unregisterInteractable, world, type Interactable } from '../game/world';
 import { useGame } from '../game/store';
 import { Human, type HumanHandle, type HumanLook, type HumanAction } from './Human';
-import { sunDirection, updateSun, night } from './environment';
+import { sunDirection, updateSun, useNight } from './environment';
 
 export function useInteractable(i: Interactable | null, deps: unknown[]) {
   useEffect(() => {
@@ -38,6 +38,7 @@ export function Marker({ x, z, y = 2.6, symbol, color, range = 9, always = false
 
 export function Lights({ size = 80, center = [0, 0] as [number, number], indoor = false }) {
   const quality = useGame((s) => s.settings.quality);
+  const night = useNight();
   const light = useRef<THREE.DirectionalLight>(null!);
   const shadows = quality !== 'baja';
   const mapSize = quality === 'alta' ? 2048 : 1024;
@@ -49,7 +50,7 @@ export function Lights({ size = 80, center = [0, 0] as [number, number], indoor 
     const px = indoor ? center[0] : world.player.x;
     const pz = indoor ? center[1] : world.player.z;
     const day = sunDirection(dir, indoor || still || night ? 0 : clock.elapsedTime);
-    if (!indoor) updateSun(light.current, day);
+    if (!indoor) updateSun(light.current, day, night);
     light.current.position.set(px, 0, pz).addScaledVector(dir, 78);
     light.current.target.position.set(px, 0, pz);
     light.current.target.updateMatrixWorld();

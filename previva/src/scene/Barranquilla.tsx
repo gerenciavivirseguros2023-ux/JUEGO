@@ -5,13 +5,14 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Reflections } from './Reflections';
+import { StreetLights } from './StreetLights';
 import { Benches } from './details';
 import { GEO, Label } from './kit';
 import { MAT, Plant } from './furniture';
 import { pbr } from './textures';
 import { StaticBatch } from './batch';
 import { Lights, Npc, useInteractable, Marker, ClickGround, RouteMarker } from './common';
-import { OutdoorEnvironment, night } from './environment';
+import { OutdoorEnvironment, useNight } from './environment';
 import { Prop } from './props';
 import { Shop, shopDoor, shopRects, type ShopUnit, GlassTower, type TowerDef, BusStop } from './cityLife';
 import type { HumanLook } from './Human';
@@ -165,11 +166,13 @@ export default function Barranquilla() {
     world.occluders = occ.current ? [occ.current] : [];
     useGame.getState().markCityVisited('barranquilla');
     useGame.getState().showHelp('¡Bienvenido a Barranquilla! Recorre el malecón, el puerto, el Paseo Bolívar y el mercado. Abre el mapa (M) para ver la Ruta Barranquilla.');
-    return () => { setColliders([]); world.occluders = []; world.vehicles = []; useGame.setState({ baqRain: 0 }); };
+    return () => { setColliders([]); world.occluders = []; world.vehicles = []; if (useGame.getState().loading.active || useGame.getState().scene !== 'barranquilla') useGame.setState({ baqRain: 0 }); };
   }, [baseCols]);
 
+  const night = useNight();
   const nWalk = quality === 'baja' ? 8 : quality === 'media' ? 16 : 26;
   const nCars = quality === 'baja' ? 1 : quality === 'media' ? 2 : 3;
+  const lamps = useMemo(() => Array.from({length:13},(_,i) => ({x:-90.5,z:-24+i*12})),[]);
   const benches = useMemo(() => Array.from({length:13}, (_,i) => ({ x:-97.6, y:0.025, z:-30+i*12, rot:Math.PI/2 })), []);
   const asphalt = pbr('asphalt', [3, 40], {envIntensity:1.1});
   const wet = useMemo(() => asphalt.clone(),[asphalt]);
@@ -207,7 +210,7 @@ export default function Barranquilla() {
           <group key={'bench' + i}>
 
             <C p={[-90.5, 2.6, -24 + i * 12]} s={[0.14, 5.2, 0.14]} m={MAT.blackMetal()} />
-            <B p={[-90.5, 5.2, -24 + i * 12]} s={[0.9, 0.18, 0.4]} m={MAT.emissive('#fff6e0', night ? 3.2 : 0.3)} />
+            <group userData={{noBatch:true}}><B p={[-90.5, 5.2, -24 + i * 12]} s={[0.9, 0.18, 0.4]} m={MAT.emissive('#fff6e0', night ? 3.2 : 0.3)} /></group>
           </group>
         ))}
         <B p={[-90, 1.8, -34]} s={[8, 3.6, 0.6]} m={MAT.std('#00897b', 0.5)} />
@@ -290,6 +293,7 @@ export default function Barranquilla() {
       <Benches items={benches}>
         {benches.map(b => <group key={b.z} position={[b.x,b.y,b.z]} rotation={[0,b.rot,0]}><Prop def={{type:'bench',x:0,z:0}} /></group>)}
       </Benches>
+      <StreetLights items={lamps} height={5.09} ground={0.036} arm={0} />
       <Reflections />
       <Rain />
       <RainController base={baseCols} />
