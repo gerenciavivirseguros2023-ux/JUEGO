@@ -7,6 +7,7 @@ import { StaticBatch } from './batch';
 import { Label, GEO } from './kit';
 import { Prop, propCollider } from './props';
 import { Lights, Marker, Npc, useInteractable, ClickGround, RouteMarker } from './common';
+import { ContactShadows } from '@react-three/drei/core/ContactShadows';
 import { IndoorEnvironment } from './environment';
 import { pbr } from './textures';
 import {
@@ -42,6 +43,7 @@ const PRACTICE_POS: Record<string, [number, number]> = { p1: [-11, -3], p2: [-11
 const box = (x0: number, x1: number, z0: number, z1: number): Rect => ({ x0, x1, z0, z1 });
 
 export default function HQ() {
+  const contact = useGame(s => s.settings.quality === 'alta');
   const walls = useRef<THREE.Group>(null!);
   const goScene = useGame((s) => s.goScene);
   const profile = useGame((s) => s.profile);
@@ -141,6 +143,8 @@ export default function HQ() {
       {/* muro de marca detrás de recepción */}
       <LogoWall />
       <ReceptionDesk />
+      {contact && <ContactShadows userData={{ noBatch: true }} position={[0, 0.014, -8.9]}
+        scale={[6.4, 3.8]} frames={1} resolution={256} far={0.52} blur={1.6} opacity={0.32} smooth={false} />}
       {[-1.6, 0, 1.6].map((x) => <PendantLamp key={x} p={[x, H, -5]} len={1.05} />)}
       <Npc id="npc-talleres" x={-4.6} z={-5.4} face={0.4} name="Lucía Gómez" role="Talleres comunitarios · Vivir Seguros" shirt="#ffffff"
         marker={{ symbol: '🎓', color: '#ef6c00' }}

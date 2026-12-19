@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { registerInteractable, unregisterInteractable, world, type Interactable } from '../game/world';
 import { useGame } from '../game/store';
 import { Human, type HumanHandle, type HumanLook, type HumanAction } from './Human';
-import { SUN_DIR } from './environment';
+import { sunDirection, updateSun } from './environment';
 
 export function useInteractable(i: Interactable | null, deps: unknown[]) {
   useEffect(() => {
@@ -40,17 +40,21 @@ export function Lights({ size = 80, center = [0, 0] as [number, number], indoor 
   const quality = useGame((s) => s.settings.quality);
   const light = useRef<THREE.DirectionalLight>(null!);
   const shadows = quality !== 'baja';
-  const mapSize = quality === 'alta' ? 4096 : 2048;
-  useFrame(() => {
+  const mapSize = quality === 'alta' ? 2048 : 1024;
+  const dir = useMemo(() => new THREE.Vector3(), []);
+  const still = useGame(s => s.settings.reducedMotion);
+  useFrame(({ clock }) => {
     // la luz sigue al jugador para concentrar la resolución de sombras
     if (!light.current) return;
     const px = indoor ? center[0] : world.player.x;
     const pz = indoor ? center[1] : world.player.z;
-    light.current.position.set(px + SUN_DIR.x * 60, SUN_DIR.y * 60, pz + SUN_DIR.z * 60);
+    const day = sunDirection(dir, indoor || still ? 0 : clock.elapsedTime);
+    if (!indoor) updateSun(light.current, day);
+    light.current.position.set(px, 0, pz).addScaledVector(dir, 78);
     light.current.target.position.set(px, 0, pz);
     light.current.target.updateMatrixWorld();
   });
-  const half = indoor ? size / 2 : 40;
+  const half = indoor ? size / 2 : 28;
   return (
     <>
       <hemisphereLight args={['#e6f2ff', '#8a7a60', indoor ? 0.35 : 0.65]} />
@@ -66,9 +70,9 @@ export function Lights({ size = 80, center = [0, 0] as [number, number], indoor 
         shadow-camera-top={half}
         shadow-camera-bottom={-half}
         shadow-camera-near={1}
-        shadow-camera-far={140}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.02}
+        shadow-camera-far={160}
+        shadow-bias={indoor ? -0.00008 : -0.00015}
+        shadow-normalBias={indoor ? 0.012 : 0.025}
       />
     </>
   );

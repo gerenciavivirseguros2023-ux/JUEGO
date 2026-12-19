@@ -1,117 +1,130 @@
-// Iluminación basada en imagen (IBL) sin descargas: el mapa de entorno se genera en la GPU a partir
-// de una sala virtual (interiores) o de un cielo físico de Preetham (exteriores). Esto da reflejos
-// y luz ambiental coherentes a los materiales PBR.
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { Environment } from '@react-three/drei/core/Environment';
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { useGame } from '../game/store';
-import { fpsMeter } from '../game/world';
 
-export const SUN_DIR = new THREE.Vector3(0.55, 0.72, 0.42).normalize();
-
-// ---------------- Iluminación con cielos fotográficos HDR (CC0, @pmndrs/assets) ----------------
 const hdriCache = new Map<string, Promise<THREE.DataTexture | null>>();
-const HDRI: Record<string, () => Promise<{ default: string }>> = {
+const HDRI: Record<'city' | 'lobby', () => Promise<{ default: string }>> = {
   city: () => import('@pmndrs/assets/hdri/city.exr.js'),
   lobby: () => import('@pmndrs/assets/hdri/lobby.exr.js'),
 };
 function loadHdri(name: keyof typeof HDRI) {
   let pr = hdriCache.get(name);
   if (!pr) {
-    pr = HDRI[name]().then((m) => new EXRLoader().loadAsync(m.default)).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; return t; }).catch(() => null);
+    pr = HDRI[name]().then((m) => new EXRLoader().loadAsync(m.default)).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; return t; }).catch((error) => {
+      console.warn('Previva: entorno HDR no disponible', name, error);
+      hdriCache.delete(name);
+      return null;
+    });
     hdriCache.set(name, pr);
   }
   return pr;
 }
-/** Reemplaza el entorno de la escena por el HDR fotográfico cuando termina de cargar. */
-function useHdriEnvironment(name: keyof typeof HDRI, intensity: number, enabled: boolean) {
-  const { gl, scene } = useThree();
+
+// Se reutiliza la imagen. Three administra el PMREM de cada contexto WebGL.
+function LocalHDR({ name, intensity }: { name: keyof typeof HDRI; intensity: number }) {
+  const [map, setMap] = useState<THREE.DataTexture | null>(null);
   useEffect(() => {
-    if (!enabled) return;
-    let alive = true, rt: THREE.WebGLRenderTarget | null = null;
-    void loadHdri(name).then((t) => {
-      if (!alive || !t) return;
-      const pm = new THREE.PMREMGenerator(gl);
-      rt = pm.fromEquirectangular(t);
-      pm.dispose();
-      scene.environment = rt.texture;
-      scene.environmentIntensity = intensity;
-    });
-    return () => { alive = false; rt?.dispose(); };
-  }, [gl, scene, name, intensity, enabled]);
+    let active = true;
+    void loadHdri(name).then(texture => { if (active) setMap(texture); });
+    return () => { active = false; };
+  }, [name]);
+  return map ? <Environment map={map} background={false} environmentIntensity={intensity} /> : null;
 }
 
 export function IndoorEnvironment({ intensity = 0.9, background = '#1b2420' }: { intensity?: number; background?: string }) {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const pm = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const rt = pm.fromScene(room, 0.03);
-    scene.environment = useGame.getState().settings.quality === 'baja' ? null : rt.texture;
-    scene.environmentIntensity = intensity;
+  const quality = useGame(s => s.settings.quality);
+  const scene = useThree(s => s.scene);
+  useLayoutEffect(() => {
+    const old = scene.background;
     scene.background = new THREE.Color(background);
-    return () => { scene.environment = null; rt.dispose(); pm.dispose(); room.dispose?.(); };
-  }, [gl, scene, intensity, background]);
-  useHdriEnvironment('lobby', intensity * 0.9, useGame((st) => st.settings.quality) !== 'baja');
-  return null;
+    return () => { scene.background = old; };
+  }, [scene, background]);
+  return <>
+    {quality !== 'baja' && <LocalHDR name="lobby" intensity={intensity * 0.9} />}
+  </>;
+}
+
+// Recorrido diurno de 12 minutos. El cielo y el foco leen el mismo reloj.
+const warm = new THREE.Color('#ffcf9a');
+const daylight = new THREE.Color('#fff5e5');
+const haze = new THREE.Color('#ebcdb0');
+const air = new THREE.Color('#d3e2ec');
+export function sunDirection(out: THREE.Vector3, seconds: number) {
+  const phase = seconds * Math.PI / 360;
+  const day = 0.5 + 0.5 * Math.cos(phase);
+  const azimuth = 0.92 + Math.sin(phase) * 1.15;
+  out.setFromSphericalCoords(1, 1.19 - day * 0.54, azimuth);
+  return day;
 }
 
 export function OutdoorEnvironment() {
-  const { gl, scene } = useThree();
-  const quality = useGame((s) => s.settings.quality);
+  const quality = useGame(s => s.settings.quality);
+  const still = useGame(s => s.settings.reducedMotion);
   const sky = useMemo(() => {
-    const s = new Sky();
-    s.scale.setScalar(900);
-    const u = s.material.uniforms;
-    u.turbidity.value = 6;
-    u.rayleigh.value = 1.6;
+    const obj = new Sky();
+    obj.scale.setScalar(900);
+    const u = obj.material.uniforms;
+    u.turbidity.value = 4.5;
+    u.rayleigh.value = 1.45;
     u.mieCoefficient.value = 0.004;
     u.mieDirectionalG.value = 0.82;
-    u.sunPosition.value.copy(SUN_DIR).multiplyScalar(400);
-    return s;
+    return obj;
   }, []);
-  useEffect(() => {
-    const pm = new THREE.PMREMGenerator(gl);
-    const tmp = new THREE.Scene();
-    const s2 = new Sky();
-    s2.scale.setScalar(900);
-    Object.entries(sky.material.uniforms).forEach(([k, v]) => { (s2.material.uniforms as Record<string, { value: unknown }>)[k].value = (v.value as { clone?: () => unknown }).clone ? (v.value as { clone: () => unknown }).clone() : v.value; });
-    tmp.add(s2);
-    const rt = pm.fromScene(tmp, 0, 0.1, 1000);
-    scene.environment = quality === 'baja' ? null : rt.texture;
-    scene.environmentIntensity = 0.8;
-    scene.background = null;
-    scene.fog = new THREE.Fog('#d3e2ec', quality === 'baja' ? 90 : 170, quality === 'baja' ? 220 : quality === 'media' ? 380 : 560);
-    return () => { scene.environment = null; scene.fog = null; rt.dispose(); pm.dispose(); };
-  }, [gl, scene, sky, quality]);
-  useHdriEnvironment('city', 0.75, quality !== 'baja');
-  return <primitive object={sky} />;
+  const fog = useMemo(() => new THREE.FogExp2(air, quality === 'alta' ? 0.0036 : quality === 'media' ? 0.005 : 0.009), [quality]);
+  // Los escenarios montan este componente dentro de StaticBatch, no en la raíz.
+  const scene = useThree(s => s.scene);
+  useLayoutEffect(() => {
+    const old = scene.fog;
+    scene.fog = fog;
+    return () => { scene.fog = old; };
+  }, [scene, fog]);
+  useEffect(() => () => { sky.geometry.dispose(); sky.material.dispose(); }, [sky]);
+  useFrame(({ clock }) => {
+    const u = sky.material.uniforms;
+    const day = sunDirection(u.sunPosition.value, still ? 0 : clock.elapsedTime);
+    fog.color.copy(haze).lerp(air, day);
+    u.turbidity.value = 6.5 - day * 2;
+  });
+  return <>
+    <primitive object={sky} />
+    {quality !== 'baja' && <LocalHDR name="city" intensity={0.68} />}
+  </>;
 }
 
-/** Ajusta la resolución interna según los FPS medidos (resolución adaptativa). */
+export function updateSun(light: THREE.DirectionalLight, day: number) {
+  light.color.copy(warm).lerp(daylight, day);
+  light.intensity = 1.65 + day * 1.05;
+}
+
+export function maxDpr(quality: string) {
+  return Math.min(window.devicePixelRatio || 1, quality === 'alta' ? 1.5 : quality === 'media' ? 1.15 : 0.85);
+}
+
 export function AdaptiveResolution() {
-  const quality = useGame((s) => s.settings.quality);
-  const setDpr = useThree((s) => s.setDpr);
-  const max = quality === 'baja' ? 0.9 : quality === 'media' ? Math.min(1.25, window.devicePixelRatio) : Math.min(2, window.devicePixelRatio);
-  const min = quality === 'baja' ? 0.5 : 0.7;
-  const cur = useRef(max);
-  const t = useRef(0);
-  useEffect(() => { cur.current = max; setDpr(max); }, [max, setDpr]);
-  useFrame((_, dt) => {
-    t.current += dt;
-    if (t.current < 2) return;
-    t.current = 0;
-    const f = fpsMeter.fps;
-    if (f && f < 28 && cur.current > min) { cur.current = Math.max(min, cur.current - 0.15); setDpr(cur.current); }
-    else if (f > 55 && cur.current < max) { cur.current = Math.min(max, cur.current + 0.1); setDpr(cur.current); }
+  const quality = useGame(s => s.settings.quality);
+  const setDpr = useThree(s => s.setDpr);
+  const max = maxDpr(quality);
+  const min = Math.min(max, quality === 'baja' ? 0.5 : 0.7);
+  const meter = useRef({ time: 0, frames: 0, fast: 0 });
+  useLayoutEffect(() => { setDpr(max); }, [max, setDpr]);
+  useFrame(({ viewport }, dt) => {
+    if (document.hidden || dt > 1) return;
+    const m = meter.current;
+    m.time += dt;
+    m.frames++;
+    if (m.time < 2) return;
+    const fps = m.frames / m.time;
+    m.frames = m.time = 0;
+    m.fast = fps > 58 ? m.fast + 1 : 0;
+    if (fps < 51 && viewport.dpr > min) setDpr(Math.max(min, viewport.dpr - 0.15));
+    if (m.fast >= 3 && viewport.dpr < max) {
+      setDpr(Math.min(max, viewport.dpr + 0.05));
+      m.fast = 0;
+    }
   });
   return null;
 }
@@ -129,27 +142,3 @@ export function CameraFov() {
   return null;
 }
 
-/** Postproceso para calidad Alta: oclusión ambiental (GTAO) y resplandor suave de luces y letreros. */
-export function PostFX({ hq = true }: { hq?: boolean }) {
-  const gl = useThree((s) => s.gl);
-  const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
-  const size = useThree((s) => s.size);
-  const dpr = useThree((s) => s.viewport.dpr);
-  const composer = useMemo(() => {
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: hq ? 4 : 0 });
-    const c = new EffectComposer(gl, rt);
-    c.addPass(new RenderPass(scene, camera));
-    const ao = new GTAOPass(scene, camera, 1, 1);
-    ao.blendIntensity = 0.85;
-    ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.5, scale: 1.1, samples: hq ? 16 : 8 });
-    c.addPass(ao);
-    c.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.18, 0.3, 2.2));
-    c.addPass(new OutputPass());
-    return c;
-  }, [gl, scene, camera, hq]);
-  useEffect(() => { composer.setPixelRatio(dpr); composer.setSize(size.width, size.height); }, [composer, size, dpr]);
-  useEffect(() => () => composer.dispose(), [composer]);
-  useFrame(() => composer.render(), 1);
-  return null;
-}

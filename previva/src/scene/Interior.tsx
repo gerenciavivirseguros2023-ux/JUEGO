@@ -36,7 +36,7 @@ export default function Interior({ sector }: { sector: SectorDef }) {
   return (
     <StaticBatch>
       {yard ? <OutdoorEnvironment /> : <IndoorEnvironment intensity={0.8} background="#1a201d" />}
-      <Lights indoor size={Math.max(layout.W, layout.D) + 10} />
+      <Lights indoor={!yard} size={Math.max(layout.W, layout.D) + 10} />
       <RoomLights layout={layout} yard={yard} />
       <Floors layout={layout} sector={sector} />
       <group ref={wallGroup}>

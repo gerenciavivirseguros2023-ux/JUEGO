@@ -19,7 +19,8 @@ import CapitalCity from './CapitalCity';
 import Hogar from './Hogar';
 import { PlayerCar } from './PlayerCar';
 import { ObjectiveBeacon } from './Objective';
-import { AdaptiveResolution, CameraFov, PostFX } from './environment';
+import { AdaptiveResolution, CameraFov, maxDpr } from './environment';
+import { PostFX } from './PostFX';
 import { setLowShading, setTextureResolution } from './textures';
 
 
@@ -70,7 +71,7 @@ export default function GameCanvas() {
   // materiales según la calidad, antes de montar la escena
   setLowShading(quality === 'baja');
   setTextureResolution(quality === 'alta' ? 1024 : quality === 'media' ? 512 : 256);
-  const dpr: [number, number] = quality === 'baja' ? [0.6, 0.85] : quality === 'media' ? [1, 1.25] : [1, 2];
+  const dpr = maxDpr(quality);
 
   // Arrastre con mouse o dedo para girar la cámara (zona libre de la pantalla)
   const onDown = (e: React.PointerEvent) => {
@@ -106,9 +107,9 @@ export default function GameCanvas() {
     <div ref={wrap} className="canvas-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       <Canvas
         key={quality}
-        shadows={quality === 'alta' ? { type: THREE.PCFSoftShadowMap } : quality === 'media' ? { type: THREE.PCFShadowMap } : false}
+        shadows={quality === 'baja' ? false : { type: THREE.PCFSoftShadowMap }}
         dpr={dpr}
-        gl={{ antialias: quality === 'alta', powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+        gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
         camera={{ fov: 60, near: 0.1, far: quality === 'baja' ? 220 : quality === 'media' ? 400 : 700, position: [0, 6, 10] }}
         onCreated={({ gl, scene, camera }) => {
           (window as unknown as { __PREVIVA__?: Record<string, unknown> }).__PREVIVA__ && Object.assign((window as unknown as { __PREVIVA__: Record<string, unknown> }).__PREVIVA__, { gl, scene3d: scene, camera });
