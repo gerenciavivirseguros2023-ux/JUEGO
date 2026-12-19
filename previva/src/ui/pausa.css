@@ -1,0 +1,15 @@
+.pa-link,.pa-actions,.pa-sound {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pa-link {justify-content:space-between;padding:12px 16px;margin-bottom:14px;background:#e3f5ef;color:#064941;border:1px solid #b2dfd0;border-radius:14px}
+.pa-link small {display:block;margin-top:3px}
+.pa-grid {display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center}
+.pa-grid section>strong {text-transform:uppercase;letter-spacing:1.3px;font-size:12px;color:#08705e}
+.pa-grid h3 {font-size:clamp(20px,2.2vw,26px);margin:8px 0}
+.pa-grid p {line-height:1.45;margin:12px 0}
+.pa-room {position:relative;overflow:hidden;border-radius:18px;aspect-ratio:1.23;background:linear-gradient(155deg,#f1fcf5,transparent 62%),linear-gradient(#9ed6cf 74%,#62978f 74%,#234b53)}
+.pa-room>div:last-child {position:absolute;inset:auto 0 2%;display:flex;justify-content:center;color:white;font-weight:700;font-size:13px}
+.pa-room span {width:50%;text-align:center}
+.pa-grid progress {width:100%;accent-color:#008970}
+.pa-time {font-variant-numeric:tabular-nums;font-weight:bold}
+.pa-sound {margin-top:14px;padding-top:12px;border-top:1px solid #b1cfc8}
+.pa-sound .btn {font-size:13px;padding:7px 10px}
+@media(max-width:690px){.pa-grid{grid-template-columns:1fr;gap:12px}.pa-room{width:min(100%,280px);margin:auto}.pa-grid p{font-size:14px;margin:6px 0}.pa-panel .modal-body{padding:10px 13px}}

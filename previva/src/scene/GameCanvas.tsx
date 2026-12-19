@@ -5,6 +5,7 @@ import { useGame } from '../game/store';
 import { SPECIAL_SCENES } from '../game/types';
 import { input, world, fpsMeter } from '../game/world';
 import { Player } from './Player';
+import { PausaCentro } from './PausaCentro';
 import City from './City';
 import HQ from './HQ';
 import Interior from './Interior';
@@ -57,6 +58,7 @@ function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | 
       {scene === 'hogar' && <Hogar />}
       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
+      {(scene === 'city' || scene === 'barranquilla' || scene === 'capital') && <PausaCentro scene={scene} />}
       <Player lastSpawn={lastSpawn} />
       <ObjectiveBeacon />
       <IncidentFX />
@@ -65,6 +67,7 @@ function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | 
 }
 
 export default function GameCanvas() {
+  const studio = useGame(s => s.panel === 'pausas');
   const quality = useGame((s) => s.settings.quality);
   const lastSpawn = useRef<Spawn | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -109,6 +112,7 @@ export default function GameCanvas() {
     <div ref={wrap} className="canvas-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       <Canvas
         key={quality}
+        frameloop={studio ? 'never' : 'always'}
         shadows={quality === 'baja' ? false : { type: THREE.PCFSoftShadowMap }}
         dpr={dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }}

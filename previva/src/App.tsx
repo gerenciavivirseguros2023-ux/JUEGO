@@ -16,6 +16,7 @@ import { TextMode } from './ui/TextMode';
 import { LoginScreen } from './ui/Login';
 import { CAPITAL_BY_ID } from './game/content/capitals';
 import { ViajePanel, BaqRutaPanel, ArlCasoPanel } from './ui/BaqUI';
+import { PausaPanel } from './ui/PausaPanel';
 import { PosipediaPanel } from './ui/PosipediaUI';
 import { useAuth, initAuth } from './game/auth';
 import { exitCar } from './scene/PlayerCar';
@@ -133,6 +134,7 @@ function ActivePanel() {
     case 'viaje': return <ViajePanel />;
     case 'baqRuta': return <BaqRutaPanel />;
     case 'arlCaso': return <ArlCasoPanel />;
+    case 'pausas': return <PausaPanel />;
     case 'posipedia': return <PosipediaPanel />;
     case 'reten': return <RetenPanel />;
     case 'driveReport': return <DriveReportPanel />;

@@ -1,3 +1,4 @@
+import { PausaAcceso } from './PausaPanel';
 import { useMemo, useState } from 'react';
 import { Graphics } from './Graphics';
 import { Modal, closePanel } from './common';
@@ -102,6 +103,7 @@ export function MissionsPanel() {
   const settings = useGame((s) => s.settings);
   return (
     <Modal title="Panel de misiones" onClose={closePanel} wide>
+      <PausaAcceso />
       <div className="mission-list">
         {SECTOR_META.map((m) => {
           const pr = missions[m.id];
@@ -157,7 +159,8 @@ function DriveMissionRow() {
   );
 }
 
-const ALL_BADGES = [BADGES.explorador, ...SECTOR_META.map((m) => m.badge), ...STREET_MISSIONS.map((m) => m.badge), BADGES.conductor, BADGES.experto, BADGES.consultor];
+import { insignia } from '../game/pausas';
+const ALL_BADGES = [insignia, BADGES.explorador, ...SECTOR_META.map((m) => m.badge), ...STREET_MISSIONS.map((m) => m.badge), BADGES.conductor, BADGES.experto, BADGES.consultor];
 
 export function PerformancePanel() {
   const { xp, badges, missions, profile } = useGame();

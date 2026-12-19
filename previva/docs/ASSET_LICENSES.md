@@ -73,3 +73,12 @@ Archivos oficiales entregados por Vivir Seguros (18-11-2026) en `public/brand/`:
 
 - `public/models/previva-detail.glb` se modeló para Previva con el generador original `tools/art.mjs` y Three.js. Incluye malla facial, banca y rin de aleación. Se distribuye como parte del proyecto.
 - `src/art/bogota.webp` es una representación de Bogotá generada con IA para la portada y las ventanas de la sede. Es una imagen de ambientación, sin atribución fotográfica ni logotipos.
+
+## Centro de pausas activas
+
+Los siete archivos MP3 de `src/art/pausas/` contienen guiones originales
+sintetizados con meSpeak 2.0.2 (es-la) para dispositivos sin síntesis en
+español. No se incluye el motor de síntesis. Referencias educativas:
+
+- https://intranet.cali.gov.co/pausas-activas/
+- https://www.nhs.uk/live-well/exercise/sitting-exercises/

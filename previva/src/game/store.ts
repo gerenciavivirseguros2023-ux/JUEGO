@@ -21,7 +21,7 @@ export type Panel =
   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
   | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
-  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia';
+  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia' | 'pausas';
 
 export interface DialogState {
   speaker: string;
