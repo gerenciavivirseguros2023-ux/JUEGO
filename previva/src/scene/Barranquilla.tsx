@@ -4,12 +4,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Reflections } from './Reflections';
+import { Benches } from './details';
 import { GEO, Label } from './kit';
 import { MAT, Plant } from './furniture';
 import { pbr } from './textures';
 import { StaticBatch } from './batch';
 import { Lights, Npc, useInteractable, Marker, ClickGround, RouteMarker } from './common';
-import { OutdoorEnvironment } from './environment';
+import { OutdoorEnvironment, night } from './environment';
 import { Prop } from './props';
 import { Shop, shopDoor, shopRects, type ShopUnit, GlassTower, type TowerDef, BusStop } from './cityLife';
 import type { HumanLook } from './Human';
@@ -168,7 +170,21 @@ export default function Barranquilla() {
 
   const nWalk = quality === 'baja' ? 8 : quality === 'media' ? 16 : 26;
   const nCars = quality === 'baja' ? 1 : quality === 'media' ? 2 : 3;
-  const asphalt = pbr('asphalt', [4, 40]);
+  const benches = useMemo(() => Array.from({length:13}, (_,i) => ({ x:-97.6, y:0.025, z:-30+i*12, rot:Math.PI/2 })), []);
+  const asphalt = pbr('asphalt', [3, 40], {envIntensity:1.1});
+  const wet = useMemo(() => asphalt.clone(),[asphalt]);
+  useEffect(() => () => wet.dispose(),[wet]);
+  useFrame((_,dt) => {
+    const raining = useGame.getState().baqRain > performance.now();
+    if (!wet.isMeshStandardMaterial) { wet.map = asphalt.map; return; }
+    if (wet.map !== asphalt.map || wet.normalMap !== asphalt.normalMap) {
+      wet.copy(asphalt);
+      wet.needsUpdate = true;
+    }
+    wet.roughness = THREE.MathUtils.damp(wet.roughness,raining ? 0.32 : 1,0.65,dt);
+    wet.color.setScalar(0.53 + wet.roughness * 0.47);
+    wet.normalScale.setScalar(0.25+0.55*wet.roughness);
+  });
   const pavers = pbr('pavers', [10, 40], { tint: '#efe4cf' });
   const sidewalk = pbr('concrete', [20, 20], { tint: '#d9d2c3' });
 
@@ -189,9 +205,9 @@ export default function Barranquilla() {
         {/* bancas y luminarias del malecón */}
         {Array.from({ length: 13 }, (_, i) => (
           <group key={'bench' + i}>
-            <group position={[-97.6, 0, -30 + i * 12]} rotation={[0, Math.PI / 2, 0]}><Prop def={{ type: 'bench', x: 0, z: 0 }} /></group>
+
             <C p={[-90.5, 2.6, -24 + i * 12]} s={[0.14, 5.2, 0.14]} m={MAT.blackMetal()} />
-            <B p={[-90.5, 5.2, -24 + i * 12]} s={[0.9, 0.18, 0.4]} m={MAT.emissive('#fff6e0', 0.3)} />
+            <B p={[-90.5, 5.2, -24 + i * 12]} s={[0.9, 0.18, 0.4]} m={MAT.emissive('#fff6e0', night ? 3.2 : 0.3)} />
           </group>
         ))}
         <B p={[-90, 1.8, -34]} s={[8, 3.6, 0.6]} m={MAT.std('#00897b', 0.5)} />
@@ -199,13 +215,13 @@ export default function Barranquilla() {
         <Label text="Río Magdalena" p={[-90, 0.85, -33.65]} w={4} h={0.5} bg="#00897b" fg="#fff59d" />
 
         {/* vías */}
-        <Slab x0={BAQ.avenida.x0} x1={BAQ.avenida.x1} z0={BAQ.calle30.z0} z1={122} y={0.03} m={asphalt} />
-        <Slab x0={-72} x1={138} z0={BAQ.calle30.z0} z1={BAQ.calle30.z1} y={0.031} m={asphalt} />
-        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.z0} z1={BAQ.paseo.median0} y={0.03} m={asphalt} />
-        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.median1} z1={BAQ.paseo.z1} y={0.03} m={asphalt} />
-        <Slab x0={-60} x1={BAQ.paseo.x0} z0={0} z1={30} y={0.03} m={asphalt} />
-        <Slab x0={BAQ.carrera.x0} x1={BAQ.carrera.x1} z0={30} z1={122} y={0.03} m={asphalt} />
-        <Slab x0={BAQ.arroyo.x0} x1={BAQ.arroyo.x1} z0={BAQ.arroyo.z0 - 1} z1={BAQ.arroyo.z1 + 1} y={0.03} m={asphalt} />
+        <Slab x0={BAQ.avenida.x0} x1={BAQ.avenida.x1} z0={BAQ.calle30.z0} z1={122} y={0.03} m={wet} />
+        <Slab x0={-72} x1={138} z0={BAQ.calle30.z0} z1={BAQ.calle30.z1} y={0.031} m={wet} />
+        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.z0} z1={BAQ.paseo.median0} y={0.03} m={wet} />
+        <Slab x0={BAQ.paseo.x0} x1={BAQ.paseo.x1} z0={BAQ.paseo.median1} z1={BAQ.paseo.z1} y={0.03} m={wet} />
+        <Slab x0={-60} x1={BAQ.paseo.x0} z0={0} z1={30} y={0.03} m={wet} />
+        <Slab x0={BAQ.carrera.x0} x1={BAQ.carrera.x1} z0={30} z1={122} y={0.03} m={wet} />
+        <Slab x0={BAQ.arroyo.x0} x1={BAQ.arroyo.x1} z0={BAQ.arroyo.z0 - 1} z1={BAQ.arroyo.z1 + 1} y={0.03} m={wet} />
         {/* línea central */}
         <Slab x0={-66.1} x1={-65.9} z0={-34} z1={122} y={0.04} m={MAT.std('#fdd835', 0.6)} />
         <Slab x0={-60} x1={138} z0={-40.1} z1={-39.9} y={0.04} m={MAT.std('#fdd835', 0.6)} />
@@ -271,6 +287,10 @@ export default function Barranquilla() {
       <Walkers n={nWalk} />
       <ArroyoWater rects={[{ ...BAQ.arroyo, z0: BAQ.arroyo.z0 - 1, dir: 'z' }, { x0: -12, x1: 32, z0: BAQ.calle30.z0, z1: BAQ.calle30.z1, dir: 'x' }]} />
       <Debris path={[[25, 0], [25, -40], [-10, -40]]} />
+      <Benches items={benches}>
+        {benches.map(b => <group key={b.z} position={[b.x,b.y,b.z]} rotation={[0,b.rot,0]}><Prop def={{type:'bench',x:0,z:0}} /></group>)}
+      </Benches>
+      <Reflections />
       <Rain />
       <RainController base={baseCols} />
       <ClickGround w={260} d={260} cx={20} cz={0} onPick={(x, z) => (world.route = [[x, z]])} />

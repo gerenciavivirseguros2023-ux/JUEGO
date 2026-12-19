@@ -1,5 +1,5 @@
 // Texturas PBR procedurales (albedo + normal + rugosidad) generadas en el navegador con Canvas.
-// No se descarga ninguna imagen: 0 KB de transferencia y licencia propia del proyecto.
+// El canal R contiene oclusión, G rugosidad y B la máscara de metal.
 import * as THREE from 'three';
 
 export type Surface =
@@ -175,7 +175,7 @@ function build(kind: Surface): Maps {
       H[i] = s.h;
       ia.data[i * 4] = Math.min(255, s.c[0]); ia.data[i * 4 + 1] = Math.min(255, s.c[1]); ia.data[i * 4 + 2] = Math.min(255, s.c[2]); ia.data[i * 4 + 3] = 255;
       const rv = Math.round(Math.max(0, Math.min(1, s.r)) * 255);
-      ir.data[i * 4] = rv; ir.data[i * 4 + 1] = rv; ir.data[i * 4 + 2] = rv; ir.data[i * 4 + 3] = 255;
+      ir.data[i * 4] = rv; ir.data[i * 4 + 1] = rv; ir.data[i * 4 + 2] = kind === 'metal' ? 255 - Math.max(0, rv - 110) * 0.6 : 255; ir.data[i * 4 + 3] = 255;
     }
   }
   const strength = kind === 'plaster' || kind === 'carpet' ? 1.5 : 3;
@@ -186,6 +186,8 @@ function build(kind: Surface): Maps {
       const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
       const len = Math.hypot(dx, dy, 1);
       const i = (y * S + x) * 4;
+      const cavity = Math.max(0, (at(x+2,y)+at(x-2,y)+at(x,y+2)+at(x,y-2))/4-at(x,y));
+      ir.data[i] = 255 - Math.min(85, cavity * 520);
       inn.data[i] = (-dx / len * 0.5 + 0.5) * 255;
       inn.data[i + 1] = (dy / len * 0.5 + 0.5) * 255;
       inn.data[i + 2] = (1 / len * 0.5 + 0.5) * 255;
@@ -239,6 +241,35 @@ function photoTex(kind: Surface, part: 'diff' | 'nor'): Promise<THREE.Texture | 
   return pr;
 }
 /** Aplica la textura fotográfica (si existe) a un material ya creado, conservando la repetición. */
+// Estima microrrelieve a partir de la normal de la foto. No se interpreta el
+// color de la superficie como altura. Una imagen ORM compartida por superficie.
+const photoORM = new Map<Surface, THREE.Texture>();
+function deriveORM(kind: Surface, normal: THREE.Texture, roughness: number) {
+  const hit = photoORM.get(kind);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  const n = c.width = c.height = Math.min(512, normal.image.width);
+  const ctx = c.getContext('2d')!;
+  ctx.drawImage(normal.image, 0, 0, n, n);
+  const pixels = ctx.getImageData(0,0,n,n);
+  const d = pixels.data;
+  const src = d.slice();
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
+    const at = (a:number,b:number) => ((b+n)%n*n+(a+n)%n)*4;
+    const i = at(x,y);
+    const concavity = src[at(x-2,y)] - src[at(x+2,y)] + src[at(x,y+2)+1] - src[at(x,y-2)+1];
+    const slope = Math.hypot(src[i]-128, src[i+1]-128) / 128;
+    d[i] = 255 - Math.min(76, Math.max(0, concavity * 0.7));
+    d[i+1] = 255 * Math.min(1, roughness * (0.93 + 0.42*slope));
+    d[i+2] = 255;
+  }
+  ctx.putImageData(pixels,0,0);
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.anisotropy = 4;
+  photoORM.set(kind,map);
+  return map;
+}
 function upgradeToPhoto(m: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial, kind: Surface, repeat: [number, number], tint?: string, normalScale?: number) {
   const ph = PHOTO[kind];
   if (!ph) return;
@@ -258,7 +289,12 @@ function upgradeToPhoto(m: THREE.MeshStandardMaterial | THREE.MeshLambertMateria
       sm.normalMap = c;
       const ns = normalScale ?? ph.normal ?? 1;
       sm.normalScale.set(ns, ns);
-      sm.roughnessMap = null; sm.roughness = ph.rough;
+      const orm = deriveORM(kind,t,ph.rough).clone();
+      orm.repeat.set(rx,ry);
+      orm.needsUpdate = true;
+      sm.roughnessMap = sm.aoMap = orm;
+      if (sm.metalness > 0) sm.metalnessMap = orm;
+      sm.roughness = 1;
       sm.needsUpdate = true;
     });
   }
@@ -270,7 +306,7 @@ const matCache = new Map<string, THREE.MeshStandardMaterial | THREE.MeshLambertM
  * Las texturas se clonan por repetición, pero comparten la imagen en GPU.
  */
 export function pbr(kind: Surface, repeat: [number, number] = [1, 1], opts: { tint?: string; metalness?: number; normalScale?: number; envIntensity?: number } = {}) {
-  const key = `${kind}|${repeat.join('x')}|${opts.tint ?? ''}|${opts.metalness ?? ''}|${opts.normalScale ?? ''}`;
+  const key = `${kind}|${repeat.join('x')}|${opts.tint ?? ''}|${opts.metalness ?? ''}|${opts.normalScale ?? ''}|${opts.envIntensity ?? ''}`;
   let m = matCache.get(key) as THREE.MeshStandardMaterial | undefined;
   if (m) return m;
   const base = maps(kind);
@@ -281,10 +317,12 @@ export function pbr(kind: Surface, repeat: [number, number] = [1, 1], opts: { ti
     upgradeToPhoto(lm, kind, repeat, opts.tint);
     return lm as unknown as THREE.MeshStandardMaterial;
   }
+  const orm = rep(base.rough);
   m = new THREE.MeshStandardMaterial({
     map: rep(base.albedo),
     normalMap: rep(base.normal),
-    roughnessMap: rep(base.rough),
+    roughnessMap: orm, aoMap: orm, aoMapIntensity: 0.68,
+    metalnessMap: kind === 'metal' || opts.metalness ? orm : null,
     roughness: 1,
     metalness: opts.metalness ?? (kind === 'metal' ? 0.8 : 0),
     color: opts.tint ? new THREE.Color(opts.tint) : new THREE.Color('#ffffff'),

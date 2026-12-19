@@ -1,3 +1,4 @@
+import { useDetails } from './details';
 // Vehículos procedurales (no dependen de descargas): particulares, taxi, bus y vehículos de
 // emergencia y autoridades con barras de luces intermitentes y rótulos. Medidas reales en metros.
 import { forwardRef, useMemo } from 'react';
@@ -24,7 +25,7 @@ function prep(g: THREE.BufferGeometry, color: string, p: V3 = [0, 0, 0], r: V3 =
   if (geo.getAttribute('uv2')) geo.deleteAttribute('uv2');
   tmpM.compose(tmpP.set(...p), tmpQ.setFromEuler(tmpE.set(...r)), tmpS.set(...s));
   geo.applyMatrix4(tmpM);
-  const c = new THREE.Color(color).convertSRGBToLinear();
+  const c = new THREE.Color(color);
   const n = geo.getAttribute('position').count;
   const nor = geo.getAttribute('normal');
   const col = new Float32Array(n * 3);
@@ -215,8 +216,8 @@ export function buildVehicle(kind: VehicleKind, color = '#c62828'): VehicleBuild
 // ---------------- materiales compartidos ----------------
 const MAT = {
   // pintura automotriz: base metalizada + barniz (clearcoat) que refleja el cielo
-  paint: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.2 }),
-  glass: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.04, metalness: 0.2, clearcoat: 1, reflectivity: 0.9, envMapIntensity: 1.6 }),
+  paint: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.29, metalness: 0.54, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.2 }),
+  glass: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.09, metalness: 0.08, clearcoat: 1, reflectivity: 0.9, envMapIntensity: 1.6 }),
   trim: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1 }),
   lamps: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: '#ffffff', emissiveIntensity: 0.25, toneMapped: false }),
   tire: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }),
@@ -263,10 +264,11 @@ function decalMat(text: string, bg: string, fg: string, w: number, h: number) {
 }
 const PLANE = new THREE.PlaneGeometry(1, 1);
 
-export interface VehicleProps { kind: VehicleKind; color?: string; lightsOn?: boolean }
+export interface VehicleProps { kind: VehicleKind; color?: string; lightsOn?: boolean; detail?: boolean }
 
 /** Modelo de vehículo. Las ruedas giran si se pasa `wheelSpin` (radianes acumulados) mediante userData. */
-export const Vehicle = forwardRef<THREE.Group, VehicleProps & { flashing?: boolean }>(function Vehicle({ kind, color, flashing = false }, ref) {
+export const Vehicle = forwardRef<THREE.Group, VehicleProps & { flashing?: boolean }>(function Vehicle({ kind, color, detail = false, flashing = false }, ref) {
+  const alloy = useDetails(detail)?.Alloy;
   const B = useMemo(() => buildVehicle(kind, color), [kind, color]);
   useFrame((state) => { if (B.bars.length) updateFlashers(state.clock.elapsedTime, state.gl.info.render.frame); });
   return (
@@ -279,7 +281,7 @@ export const Vehicle = forwardRef<THREE.Group, VehicleProps & { flashing?: boole
         <group key={i} name={(w.p[2] > 0 ? 'wheel-front' : 'wheel-rear') + (w.p[0] > 0 ? '-l' : '-r')} position={w.p}>
           <group name="spin">
             <mesh geometry={TIRE} material={MAT.tire} scale={[1, w.r, w.r]} castShadow />
-            <mesh geometry={RIM} material={MAT.rim} scale={[1, w.r, w.r]} />
+            <mesh geometry={alloy?.geometry ?? RIM} material={alloy?.material ?? MAT.rim} scale={[1, w.r, w.r]} />
           </group>
         </group>
       ))}

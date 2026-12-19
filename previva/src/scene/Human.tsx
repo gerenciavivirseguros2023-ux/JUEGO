@@ -1,3 +1,4 @@
+import { useDetails } from './details';
 // Personaje humano procedural con jerarquía de articulaciones (esqueleto), rostro, manos, cabello,
 // vestimenta y animación procedural mezclada: reposo, caminar, correr, girar, interactuar,
 // conversar e inspeccionar. Cada segmento corporal es UNA malla con colores por vértice
@@ -46,7 +47,7 @@ function prep(g: THREE.BufferGeometry, color: string, p: [number, number, number
   tmpM.compose(tmpP.set(...p), tmpQ.setFromEuler(tmpE.set(...r)), tmpS.set(...s));
   geo.applyMatrix4(tmpM);
   const c = new THREE.Color(color);
-  c.convertSRGBToLinear();
+
   const n = geo.getAttribute('position').count;
   const nor = geo.getAttribute('normal');
   const col = new Float32Array(n * 3);
@@ -87,8 +88,8 @@ interface Built {
 
 const builtCache = new Map<string, Built>();
 
-function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }): Built {
-  const key = JSON.stringify(L);
+function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }, face?: THREE.BufferGeometry): Built {
+  const key = JSON.stringify(L) + (face ? '-detail' : '');
   const hit = builtCache.get(key);
   if (hit) return hit;
   const f = L.body === 'f';
@@ -154,11 +155,15 @@ function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & {
   // ----- rostro con facciones naturales -----
   const lip = mix(L.skin, f ? '#b5546a' : '#9a5a52', f ? 0.45 : 0.32);
   const brow = shade(L.hair === '#9e9e9e' ? '#7a7a7a' : L.hair, 0.85);
+  if (face) {
+    hp.push(prep(face,skin,[0,0,0],[0,0,0],[f ? 0.965 : 1,1,1]));
+  } else {
   hp.push(prep(G.sphere, skin, [0, 0.11, 0], [0, 0, 0], [0.09, 0.118, 0.103])); // cráneo
   hp.push(prep(G.sphere, skin, [0, 0.135, 0.022], [0, 0, 0], [0.082, 0.05, 0.077])); // frente
   hp.push(prep(G.sphere, skin, [0, 0.06, 0.02], [0.2, 0, 0], [f ? 0.07 : 0.076, 0.062, 0.08])); // mandíbula
   hp.push(prep(G.sphere, skin, [0, 0.026, 0.05], [0, 0, 0], [f ? 0.026 : 0.031, 0.024, 0.032])); // mentón
   hp.push(prep(G.sphere, skin, [0, 0.134, 0.082], [0, 0, 0], [0.066, 0.011, 0.02])); // arco superciliar
+  }
   for (const sx of [-1, 1]) {
     hp.push(prep(G.sphere, mix(skin, '#d9837a', f ? 0.05 : 0.02), [sx * 0.045, 0.088, 0.062], [0, 0, 0], [0.025, 0.017, 0.022])); // pómulos
     hp.push(prep(G.sphere, skinD, [sx * 0.091, 0.105, -0.004], [0, sx * 0.25, 0], [0.012, 0.03, 0.022])); // orejas
@@ -290,12 +295,14 @@ function buildHuman(L: Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & {
 }
 
 const SKIN_STD = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 });
+const FACE_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.57 });
 const SKIN_LOW = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 // ---------------- componente ----------------
-export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: boolean; seed?: number }>(function Human({ look, seed = 0 }, ref) {
+export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: boolean; seed?: number }>(function Human({ look, faceDetail = false, seed = 0 }, ref) {
   const L = useMemo(() => ({ ...DEFAULT_HUMAN, ...look, helmet: !!look?.helmet, badge: !!look?.badge }) as Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }, [look]);
-  const B = useMemo(() => buildHuman(L), [L]);
+  const face = useDetails(faceDetail)?.Face.geometry;
+  const B = useMemo(() => buildHuman(L,face), [L,face]);
   const SKIN_MAT = isLowShading() ? SKIN_LOW : SKIN_STD;
   const d = B.dims;
   const J = useRef<Record<string, THREE.Object3D>>({});
@@ -408,7 +415,7 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
     j.eyes.visible = !far; j.mouth.visible = !far;
   });
 
-  const m = (name: string, geoKey: string) => <mesh ref={reg(name)} geometry={B.geo[geoKey]} material={SKIN_MAT} castShadow receiveShadow />;
+  const m = (name: string, geoKey: string) => <mesh ref={reg(name)} geometry={B.geo[geoKey]} material={face && geoKey === 'head' ? FACE_MAT : SKIN_MAT} castShadow receiveShadow />;
   return (
     <group ref={reg('root')}>
       <group ref={reg('hips')} position={[0, d.hipH, 0]}>

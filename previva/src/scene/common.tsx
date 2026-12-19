@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { registerInteractable, unregisterInteractable, world, type Interactable } from '../game/world';
 import { useGame } from '../game/store';
 import { Human, type HumanHandle, type HumanLook, type HumanAction } from './Human';
-import { sunDirection, updateSun } from './environment';
+import { sunDirection, updateSun, night } from './environment';
 
 export function useInteractable(i: Interactable | null, deps: unknown[]) {
   useEffect(() => {
@@ -48,7 +48,7 @@ export function Lights({ size = 80, center = [0, 0] as [number, number], indoor 
     if (!light.current) return;
     const px = indoor ? center[0] : world.player.x;
     const pz = indoor ? center[1] : world.player.z;
-    const day = sunDirection(dir, indoor || still ? 0 : clock.elapsedTime);
+    const day = sunDirection(dir, indoor || still || night ? 0 : clock.elapsedTime);
     if (!indoor) updateSun(light.current, day);
     light.current.position.set(px, 0, pz).addScaledVector(dir, 78);
     light.current.target.position.set(px, 0, pz);
@@ -57,7 +57,7 @@ export function Lights({ size = 80, center = [0, 0] as [number, number], indoor 
   const half = indoor ? size / 2 : 28;
   return (
     <>
-      <hemisphereLight args={['#e6f2ff', '#8a7a60', indoor ? 0.35 : 0.65]} />
+      <hemisphereLight args={['#e6f2ff', '#8a7a60', indoor ? 0.35 : night ? 0.26 : 0.65]} />
       <directionalLight
         ref={light}
         intensity={indoor ? 1.6 : 2.6}
@@ -129,7 +129,7 @@ export function Npc({ id, x, z, name, role, shirt, helmet, marker, onTalk, face 
   return (
     <>
       <group ref={g} position={[x, world.groundY(x, z), z]} rotation={[0, face, 0]} userData={{ noBatch: true }}>
-        <Human ref={av} look={L} seed={id.length} />
+        <Human faceDetail ref={av} look={L} seed={id.length} />
       </group>
       {marker && <Marker x={x} z={z} y={2.35} symbol={marker.symbol} color={marker.color} range={30} />}
     </>

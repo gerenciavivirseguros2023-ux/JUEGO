@@ -20,7 +20,7 @@ function Env() {
 function Actor({ x, action, speed, look }: { x: number; action: HumanAction; speed: number; look: Parameters<typeof Human>[0]['look'] }) {
   const r = useRef<HumanHandle>(null);
   useEffect(() => { r.current?.setAction(action); r.current?.setSpeed(speed); }, [action, speed]);
-  return <group position={[x, 0, 0]}><Human ref={r} look={look} seed={x} /></group>;
+  return <group position={[x, 0, 0]}><Human faceDetail ref={r} look={look} seed={x} /></group>;
 }
 
 function VehicleLab() {

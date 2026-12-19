@@ -1,3 +1,4 @@
+import { Benches } from './details';
 // Ciudad abierta de PREVIVA: calles, andenes, alumbrado, semáforos, parques, edificios, tránsito y peatones.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -271,7 +272,7 @@ function StreetFurniture({ kit }: { kit: CityKit }) {
   return (
     <>
       <KitInstances kit={kit} name="streetlight" items={data.lights} />
-      <KitInstances kit={kit} name="bench" items={data.benches} />
+      <Benches items={data.benches}><KitInstances kit={kit} name="bench" items={data.benches} /></Benches>
       <KitInstances kit={kit} name="bush" items={data.bushes} />
       <KitInstances kit={kit} name="firehydrant" items={data.hydrants} />
       <KitInstances kit={kit} name="trash_A" items={data.trash} />

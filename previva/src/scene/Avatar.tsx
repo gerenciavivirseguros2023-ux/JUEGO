@@ -12,6 +12,6 @@ export const DEFAULT_LOOK: Appearance = {
 export const Avatar = forwardRef<AvatarHandle, { look?: Partial<Appearance>; helmet?: boolean; badge?: boolean; seed?: number; idleSway?: boolean }>(
   function Avatar({ look, helmet, badge, seed }, ref) {
     const L: HumanLook = { ...DEFAULT_LOOK, ...look, helmet, badge };
-    return <Human ref={ref} look={L} seed={seed} />;
+    return <Human faceDetail ref={ref} look={L} seed={seed} />;
   },
 );

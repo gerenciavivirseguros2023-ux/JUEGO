@@ -269,7 +269,7 @@ export function PlayerCar() {
 
   return (
     <group ref={g} userData={{ noBatch: true }}>
-      <Vehicle ref={body} kind="sedan" color="#1e5aa8" />
+      <Vehicle detail ref={body} kind="sedan" color="#1e5aa8" />
       <group ref={lights}>
         {[-0.6, 0.6].map((x) => <mesh key={x} position={[x, 0.7, 2.3]}><sphereGeometry args={[0.12, 8, 6]} /><meshBasicMaterial color="#fff6d0" /></mesh>)}
       </group>

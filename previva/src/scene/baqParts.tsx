@@ -58,15 +58,30 @@ export function River({ edge }: { edge: number }) {
 
 // ---------------- Palmera ----------------
 const frondGeo = (() => {
-  const g = new THREE.PlaneGeometry(0.9, 4.2, 1, 6);
-  g.translate(0, 2.1, 0);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setZ(i, -0.06 * y * y); pos.setX(i, pos.getX(i) * (1 - y / 4.6)); }
-  g.rotateX(-Math.PI / 2 + 0.35);
+  // Nervio central arqueado y folíolos con caída lateral.
+  const g = new THREE.BufferGeometry();
+  const v:number[] = [], uv:number[] = [], idx:number[] = [];
+  function point(t:number,x:number,drop:number) {
+    v.push(x,1.65*t-2.32*t*t-drop,-4.2*t);
+    uv.push(x+0.5,t);
+  }
+  for (let i=0;i<22;i++) {
+    const t=i/22, width=(0.22+0.39*Math.sin(t*Math.PI))*(1-t*.65);
+    for (const sign of [-1,1]) {
+      const a=v.length/3;
+      point(t,0,0); point(t+.046,0,0);
+      point(t+.071,sign*width,.19+.065*Math.sin(i*9+sign));
+      point(t+.092,sign*width*.97,.23+.065*Math.sin(i*9+sign));
+      idx.push(a,a+1,a+2,a+1,a+3,a+2);
+    }
+  }
+  g.setIndex(idx);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.computeVertexNormals();
   return g;
 })();
-const LEAF = [new THREE.MeshStandardMaterial({ color: '#4f8f2f', roughness: 0.7, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: '#5c9a35', roughness: 0.7, side: THREE.DoubleSide })];
+const LEAF = [new THREE.MeshStandardMaterial({ color: '#416729', roughness: 0.7, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: '#6b883c', roughness: 0.7, side: THREE.DoubleSide })];
 export function Palm({ x, z, h = 9, seed = 0 }: { x: number; z: number; h?: number; seed?: number }) {
   const lean = ((seed * 37) % 10) / 100 - 0.05;
   const leaf = LEAF[seed % 2];
@@ -368,6 +383,9 @@ export function LowBlock({ x, z, w, d, h, color, seed = 0 }: { x: number; z: num
       {Array.from({ length: rows }, (_, r) => [-1, 1].map((side) => Array.from({ length: Math.max(1, Math.floor(w / 3.4)) }, (_, k) => (
         <B key={`${r}-${side}-${k}`} p={[-w / 2 + 1.7 + k * 3.4, 1.9 + r * 3.2, side * (d / 2 + 0.02)]} s={[1.4, 1.5, 0.05]} m={MAT.glass(seed % 2 ? '#5f7f90' : '#6f8fa0', 0.75)} shadow={false} />
       ))))}
+      {Array.from({length:rows},(_,i) => [-1,1].map(side =>
+        <B key={i+'sill'+side} p={[0,1.11+3.2*i,side*(d/2+.075)]} s={[w+.1,.11,.27]} m={MAT.std('#d0c6b7',.81)} />
+      ))}
       {seed % 3 === 0 && <B p={[w / 4, h + 1, 0]} s={[1.2, 1.4, 1.2]} m={MAT.std('#eceff1', 0.5)} />}
     </group>
   );

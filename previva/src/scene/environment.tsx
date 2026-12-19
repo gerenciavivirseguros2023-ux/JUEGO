@@ -49,6 +49,7 @@ export function IndoorEnvironment({ intensity = 0.9, background = '#1b2420' }: {
 }
 
 // Recorrido diurno de 12 minutos. El cielo y el foco leen el mismo reloj.
+export const night = new URLSearchParams(window.location.search).get('hora') === 'noche';
 const warm = new THREE.Color('#ffcf9a');
 const daylight = new THREE.Color('#fff5e5');
 const haze = new THREE.Color('#ebcdb0');
@@ -86,16 +87,26 @@ export function OutdoorEnvironment() {
   useFrame(({ clock }) => {
     const u = sky.material.uniforms;
     const day = sunDirection(u.sunPosition.value, still ? 0 : clock.elapsedTime);
+    if (night) {
+      u.sunPosition.value.set(-0.8,-0.19,0.55);
+      fog.color.set('#233449');
+      return;
+    }
     fog.color.copy(haze).lerp(air, day);
     u.turbidity.value = 6.5 - day * 2;
   });
   return <>
     <primitive object={sky} />
-    {quality !== 'baja' && <LocalHDR name="city" intensity={0.68} />}
+    {quality !== 'baja' && <LocalHDR name="city" intensity={night ? 0.19 : 0.68} />}
   </>;
 }
 
 export function updateSun(light: THREE.DirectionalLight, day: number) {
+  if (night) {
+    light.intensity = 0.54;
+    light.color.set('#a3c7ff');
+    return;
+  }
   light.color.copy(warm).lerp(daylight, day);
   light.intensity = 1.65 + day * 1.05;
 }

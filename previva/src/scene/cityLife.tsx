@@ -2,6 +2,7 @@
 // personas en las aceras. Todos los nombres de negocios son ficticios.
 import { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
+import { night } from './environment';
 import { GEO, Label } from './kit';
 import { MAT, Plant } from './furniture';
 import { pbr } from './textures';
@@ -196,6 +197,11 @@ function curtainTexture(seed: number) {
     const lit = rnd() < 0.28;
     const base = lit ? `rgb(${220 + rnd() * 30},${200 + rnd() * 30},${150 + rnd() * 40})` : `rgb(${70 + rnd() * 30},${100 + rnd() * 30},${120 + rnd() * 25})`;
     g.fillStyle = base; g.fillRect(x * 32 + 2, y * 32 + 3, 28, 26);
+    if (rnd() < 0.46) {
+      g.fillStyle = 'rgba(19,29,38,0.36)';
+      const end = y*32+6+rnd()*18;
+      for(let h=y*32+3;h<end;h+=2) g.fillRect(x*32+2,h,28,1);
+    }
     g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x * 32 + 2, y * 32 + 3, 28, 6);
   }
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
@@ -209,7 +215,7 @@ function towerMat(seed: number, w: number, h: number) {
   if (!m) {
     const t = curtainTexture(seed).clone(); t.needsUpdate = true;
     t.repeat.set(w / 6, h / 12);
-    m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.15, metalness: 0.55, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 });
+    m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.15, metalness: 0.55, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: night ? 1.55 : 0.085 });
     towerMats.set(k, m);
   }
   return m;

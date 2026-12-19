@@ -27,8 +27,8 @@ export function loadCityKit(): Promise<CityKit> {
           g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
           const mat = (m.material as THREE.MeshStandardMaterial).clone();
           if (mat.map) { mat.map.anisotropy = 8; mat.map.colorSpace = THREE.SRGBColorSpace; }
-          mat.roughness = 0.75;
-          mat.metalness = 0;
+          // Respetar los factores PBR y las texturas definidos por el artista.
+          if (mat.normalMap) mat.normalMap.anisotropy = 4;
           list.push({ geometry: g, material: mat });
           m.castShadow = true;
           m.receiveShadow = true;
