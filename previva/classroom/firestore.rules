@@ -1,0 +1,28 @@
+// Integrar este bloque en las reglas existentes. No sustituir reglas de otros servicios.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /previvaRooms/{code} {
+    function member(){return request.auth != null;}
+    allow create: if member() && code.matches('[A-Z0-9]{10}')
+      && request.resource.data.keys().hasOnly(['host','expires','lesson','seconds'])
+      && request.resource.data.host == request.auth.uid
+      && request.resource.data.expires > request.time
+      && request.resource.data.expires <= request.time + duration.value(65,'m')
+      && request.resource.data.lesson is string && request.resource.data.lesson.size() <= 30
+      && request.resource.data.seconds in [60,120,180,300];
+    allow get: if member() && request.time < resource.data.expires;
+    match /scores/{uid} {
+      function session(){return get(/databases/$(database)/documents/previvaRooms/$(code)).data;}
+      allow list: if member() && session().host == request.auth.uid && request.time < session().expires && request.query.limit <= 100;
+      allow create: if member() && uid == request.auth.uid && request.time < session().expires
+       && request.resource.data.keys().hasOnly(['alias','score','errors','seconds','at'])
+       && request.resource.data.at == request.time
+       && request.resource.data.alias.matches('[A-Za-z0-9 ]{1,24}')
+       && request.resource.data.score in [0,33,67,100]
+       && request.resource.data.errors is string && request.resource.data.errors.size() <= 70
+       && request.resource.data.seconds is int && request.resource.data.seconds >= 0 && request.resource.data.seconds <= session().seconds;
+    }
+  }
+ }
+}

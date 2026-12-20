@@ -49,7 +49,7 @@ export function HUD() {
           </svg>
           <div className="hud-id-text">
             <b>{profile?.name || 'Explorador'}</b>
-            <small>{lv.into}/{lv.next} XP · Explorador de Riesgos</small>
+            <small>{lv.into}/{lv.next} XP · {lv.rank}</small>
             <div className="xp"><div style={{ width: `${(lv.into / lv.next) * 100}%` }} /></div>
           </div>
           <BrandLogo variant="dark" height={22} />

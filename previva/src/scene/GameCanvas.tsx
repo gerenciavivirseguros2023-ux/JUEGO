@@ -5,6 +5,7 @@ import { useGame } from '../game/store';
 import { SPECIAL_SCENES } from '../game/types';
 import { input, world, fpsMeter } from '../game/world';
 import { Player } from './Player';
+import { Campus } from './Campus';
 import { PausaCentro } from './PausaCentro';
 import City from './City';
 import HQ from './HQ';
@@ -58,7 +59,7 @@ function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | 
       {scene === 'hogar' && <Hogar />}
       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
-      {(scene === 'city' || scene === 'barranquilla' || scene === 'capital') && <PausaCentro scene={scene} />}
+      {(scene === 'city' || scene === 'barranquilla' || scene === 'capital') && <><PausaCentro scene={scene} /><Campus scene={scene}/></>}
       <Player lastSpawn={lastSpawn} />
       <ObjectiveBeacon />
       <IncidentFX />
@@ -67,7 +68,7 @@ function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | 
 }
 
 export default function GameCanvas() {
-  const studio = useGame(s => s.panel === 'pausas');
+  const studio = useGame(s => s.panel === 'pausas'||s.panel==='academia');
   const quality = useGame((s) => s.settings.quality);
   const lastSpawn = useRef<Spawn | null>(null);
   const wrap = useRef<HTMLDivElement>(null);

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { world } from '../game/world';
 import { Modal, closePanel } from './common';
+import { insuranceClass } from '../game/campus';
+import { effectiveControls } from '../game/scoring';
 import { useGame, BADGES } from '../game/store';
 import { settle, totals, cop, type PolicyStatus, type Settlement, type LossItem } from '../game/claims';
 import { accidentLosses, accidentConsequences, type AccidentOptions } from '../game/content/accident';
@@ -179,15 +181,17 @@ export function ClaimSimPanel() {
   // prevención: ¿el jugador propuso controles adecuados para el peligro que origina el siniestro?
   const spot = def.spots.find((s) => s.id === sc.spotId);
   const f = m?.findings[sc.spotId];
-  const prevented = !!(spot && f && f.controls.some((c) => spot.controls.find((x) => x.id === c)?.good));
+  const prevented = !!spot && effectiveControls(spot, f);
+  const [verified, verify] = useState(false);
   const factor = prevented ? 1 - sc.preventionCut : 1;
-  const items: { item: LossItem; status: PolicyStatus }[] = sc.losses.map((l) => ({ item: { ...l, amount: Math.round(l.amount * (l.fixed ? 1 : factor)), guarantee: l.guarantee ? { ...l.guarantee, met: prevented } : undefined, uninsuredPayer: l.uninsuredPayer ?? (l.line === 'arl' ? 'El empleador (afiliar a la ARL es obligatorio) o el trabajador sin protección' : undefined) }, status: chosen.has(l.line) ? status : 'sin' }));
+  const items: { item: LossItem; status: PolicyStatus }[] = sc.losses.map((l) => ({ item: { ...l, amount: Math.round(l.amount * (l.fixed ? 1 : factor)), guarantee: l.guarantee ? { ...l.guarantee, met: prevented && verified } : undefined, uninsuredPayer: l.uninsuredPayer ?? (l.line === 'arl' ? 'El empleador (afiliar a la ARL es obligatorio) o el trabajador sin protección' : undefined) }, status: chosen.has(l.line) ? (l.line === 'arl' ? 'vigente' : status) : 'sin' }));
   const list = items.map(({ item, status: st }) => settle(item, st));
   return (
     <Modal title={`Siniestro: ${sc.title}`} onClose={closePanel} wide>
       <p className="note">{sc.story}</p>
-      <p>{prevented ? <b className="ok-text">✔ La prevención funcionó: con los controles que propusiste, la pérdida se redujo un {Math.round(sc.preventionCut * 100)} %.</b> : <b className="warn-text">✖ No propusiste controles para este peligro: la pérdida ocurrió completa.</b>}</p>
-      <p className="small">Los seguros que elegiste en la misión se consideran contratados. Los que no elegiste aparecen como “No tiene”.</p>
+      <p>{prevented ? <b className="ok-text">✔ La prevención funcionó: con los controles que propusiste, la pérdida se redujo un {Math.round(sc.preventionCut * 100)} %.</b> : <b className="warn-text">✖ Faltaron controles o hubo una decisión insegura. Se simula la pérdida completa.</b>}</p>
+      <p className="small">Para este ejercicio se simula que los amparos elegidos fueron contratados. La afiliación laboral se analiza aparte y no vence con las pólizas. Los porcentajes son ficticios.</p>
+      {sc.losses.filter(l=>l.guarantee).map(l=><label className="check" key={l.id}><input type="checkbox" disabled={!prevented} checked={verified} onChange={e=>verify(e.target.checked)}/>Simular evidencia de cumplimiento de esta garantía contractual: {l.guarantee!.text}. Primero completa los controles.</label>)}
       <div className="sel-row"><label>Estado de las pólizas contratadas: <select value={status} onChange={(e) => setStatus(e.target.value as PolicyStatus)}><option value="vigente">Al día</option><option value="vencida">Vencidas (no se renovaron)</option></select></label></div>
       <SettlementTable list={list} />
       <ul>{sc.lessons.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -205,9 +209,9 @@ export function SismoPanel() {
   const [infra, setInfra] = useState(false);
   const [hogar, setHogar] = useState<'vigente' | 'sin'>('sin');
   const list = useMemo(() => QUAKE_LOSSES(status, infra, hogar).map(({ item, status: st }) => settle(item, st)), [status, infra, hogar]);
-  const finish = () => { closePanel(); useGame.setState({ quake: 'done' }); useGame.getState().setObjective(null); award(BADGES.siniestros, { sector: 'simulacro-sismo', company: 'Simulacro de sismo — Conjunto Los Cerezos', score: 100 }); };
+  const finish = () => { useGame.setState({ quake: 'done', panel: null }); useGame.getState().setObjective(null); award(BADGES.siniestros, { sector: 'simulacro-sismo', company: 'Simulacro de sismo — Conjunto Los Cerezos', score: 100 }); };
   return (
-    <Modal title="Simulacro de sismo en Bogotá" onClose={finish} wide>
+    <Modal title="Simulacro de sismo en Bogotá" onClose={closePanel} wide>
       {stage === 'quiz' ? (
         <Quiz prompt="Ya estás en el punto de encuentro. Durante el temblor, ¿qué era lo correcto?" onRight={() => setStage('liq')} options={[
           { text: 'Salir corriendo por las escaleras mientras tiembla', ok: false, why: 'Correr durante el sismo causa caídas y golpes. Se evacúa cuando termina el movimiento.' },
@@ -276,7 +280,7 @@ export function AgenciaPanel() {
       ))}</div>
       {!checked ? <div className="actions"><button className="btn primary" onClick={() => setChecked(true)}>Revisar con el asesor senior</button></div> : (
         <>
-          <p><b>Resultado: {evalCase()}/100.</b> Imprescindibles: {c.required.map(name).join(', ')}. Recomendables: {c.recommended.map(name).join(', ') || '—'}. No aplican: {c.notRelevant.map(name).join(', ')}.</p>
+          <p><b>Resultado: {evalCase()}/100.</b> Prioridades de este caso: {c.required.map(o=>name(o)+' ('+insuranceClass(o)+')').join(', ')}. Recomendables: {c.recommended.map(name).join(', ') || '—'}. No aplican: {c.notRelevant.map(name).join(', ')}.</p>
           {!qok ? <Quiz prompt={c.question.prompt} options={c.question.options} onRight={() => setQok(true)} /> : (
             <>
               <p className="ok-text">✔ {c.closing}</p>

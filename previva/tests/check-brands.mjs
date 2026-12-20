@@ -47,6 +47,15 @@ for (const f of files) {
     if (!inBrand && !isFavicon && !registered) { console.log('IMAGEN FUERA DE /brand (sin licencia registrada):', f); problems++; }
     continue;
   }
+  // Los fotogramas MP3 son datos comprimidos. Validar procedencia y nombre del audio.
+  if (ext === '.mp3') {
+    const dir = path.dirname(f).split(path.sep).join('/');
+    if ((!licenses.includes(dir + '/') && !dir.startsWith('dist/')) || re.test(path.basename(f))) {
+      console.log('AUDIO NO REGISTRADO O CON MARCA:', f);
+      problems++;
+    }
+    continue;
+  }
   if (['.woff', '.woff2', '.ttf'].includes(ext)) continue;
   const text = readFileSync(f, 'utf8');
   const lines = text.split('\n');

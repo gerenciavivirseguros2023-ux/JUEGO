@@ -16,6 +16,7 @@ import { TextMode } from './ui/TextMode';
 import { LoginScreen } from './ui/Login';
 import { CAPITAL_BY_ID } from './game/content/capitals';
 import { ViajePanel, BaqRutaPanel, ArlCasoPanel } from './ui/BaqUI';
+import { Academia } from './ui/Academia';
 import { PausaPanel } from './ui/PausaPanel';
 import { PosipediaPanel } from './ui/PosipediaUI';
 import { useAuth, initAuth } from './game/auth';
@@ -48,6 +49,7 @@ function useKeyboard() {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       const k = e.key.toLowerCase();
+      if(st.screen==='menu'&&k==='escape'&&(st.panel==='academia'||st.panel==='pausas')) st.openPanel(null);
       if (st.screen !== 'game' && st.screen !== 'textmode') return;
       if (k === 'escape') {
         if (st.dialog) st.closeDialog();
@@ -89,7 +91,7 @@ function useKeyboard() {
   }, []);
 }
 
-function ActivePanel() {
+function ActivePanel({webgl}:{webgl:boolean}) {
   const panel = useGame((s) => s.panel);
   const spotId = useGame((s) => s.spotId);
   const spotSector = useGame((s) => s.spotSector);
@@ -134,6 +136,7 @@ function ActivePanel() {
     case 'viaje': return <ViajePanel />;
     case 'baqRuta': return <BaqRutaPanel />;
     case 'arlCaso': return <ArlCasoPanel />;
+    case 'academia': return <Academia webgl={webgl}/>;
     case 'pausas': return <PausaPanel />;
     case 'posipedia': return <PosipediaPanel />;
     case 'reten': return <RetenPanel />;
@@ -152,6 +155,7 @@ export default function App() {
     });
   }, []);
   const settings = useGame((s) => s.settings);
+  const menuModal = useGame(s => s.panel === 'academia' || s.panel === 'pausas');
   const webgl = useMemo(hasWebGL, []);
   const touch = useMemo(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), []);
   useKeyboard();
@@ -171,7 +175,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {screen === 'menu' && <MainMenu webgl={webgl} />}
+      {screen === 'menu' && <><MainMenu webgl={webgl} />{menuModal && <ActivePanel webgl={webgl}/>}</>}
       {screen === 'create' && <CharacterCreator />}
       {screen === 'game' && webgl && (
         <>
@@ -192,7 +196,7 @@ export default function App() {
       {screen === 'textmode' && <TextMode />}
       {(screen === 'game' || screen === 'textmode') && (
         <>
-          <ActivePanel />
+          <ActivePanel webgl={webgl}/>
           <DialogBox />
           <LoadingScreen />
         </>

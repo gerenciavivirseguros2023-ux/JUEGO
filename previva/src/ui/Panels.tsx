@@ -4,6 +4,7 @@ import { Graphics } from './Graphics';
 import { Modal, closePanel } from './common';
 import { Bar } from './ReportPanels';
 import { RiskMatrix } from './HazardPanel';
+import { CampusLink } from './Academia';
 import { useGame, isUnlocked, isStreetUnlocked, getMissionDef, BADGES } from '../game/store';
 import { STREET_MISSIONS, STREET_META } from '../game/content/street';
 import { INSURANCE, INTERMEDIARY_NOTE, DISCLAIMER } from '../game/content/insurance';
@@ -103,19 +104,19 @@ export function MissionsPanel() {
   const settings = useGame((s) => s.settings);
   return (
     <Modal title="Panel de misiones" onClose={closePanel} wide>
-      <PausaAcceso />
+      <CampusLink /><PausaAcceso />
       <div className="mission-list">
         {SECTOR_META.map((m) => {
           const pr = missions[m.id];
           const unlocked = isUnlocked({ missions, settings }, m.id);
-          const status = !unlocked ? 'Bloqueada' : pr?.status === 'completed' ? `Completada · ${pr.score}/100 (mejor ${pr.bestScore})` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length} zonas inspeccionadas` : 'Disponible';
+          const status = !unlocked ? 'Bloqueada' : pr?.status === 'completed' ? `${(pr.score??0)>=PASS_SCORE?'Aprobada':'Por mejorar'} · ${pr.score}/100 (mejor ${pr.bestScore})` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length} zonas inspeccionadas` : 'Disponible';
           return (
             <div key={m.id} className={'mission ' + (unlocked ? '' : 'locked')}>
               <div className="sw" style={{ background: m.roof }} />
               <div className="grow">
                 <b>{m.missionName}</b> <span className="muted">· {m.name}</span>
                 <div className="muted"><small>{status}{!unlocked && ` — requiere completar: ${m.unlockAfter.map((u) => META_BY_ID[u].name).join(' y ')}`}</small></div>
-                <div className="muted"><small>Insignia: {m.badge} (≥ {PASS_SCORE} puntos)</small></div>
+                <div className="muted"><small>Insignia: {m.badge} (≥ {PASS_SCORE} puntos y controles verificados)</small></div>
               </div>
               <button className="btn" disabled={!unlocked} onClick={() => travelToSector(m.id)}>Ir</button>
             </div>
@@ -129,7 +130,7 @@ export function MissionsPanel() {
           const pr = missions[def.id];
           const unlocked = isStreetUnlocked({ missions, settings }, def.id);
           const giver = def.npcs.find((n) => n.manager)!;
-          const status = !unlocked ? `Bloqueada — requiere: ${meta.unlockAfter.map((u) => getMissionDef(u)?.missionName ?? META_BY_ID[u as SectorId]?.missionName ?? u).join(', ')}` : pr?.status === 'completed' ? `Completada · ${pr.score}/100` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length}/${def.spots.length} zonas` : `Disponible · habla con ${giver.name}`;
+          const status = !unlocked ? `Bloqueada — requiere: ${meta.unlockAfter.map((u) => getMissionDef(u)?.missionName ?? META_BY_ID[u as SectorId]?.missionName ?? u).join(', ')}` : pr?.status === 'completed' ? `${(pr.score??0)>=PASS_SCORE?'Aprobada':'Por mejorar'} · ${pr.score}/100` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length}/${def.spots.length} zonas` : `Disponible · habla con ${giver.name}`;
           return (
             <div key={def.id} className={'mission ' + (unlocked ? '' : 'locked')}>
               <div className="sw" style={{ background: def.accent }} />
@@ -172,8 +173,8 @@ export function PerformancePanel() {
   };
   return (
     <Modal title="Panel de desempeño" onClose={closePanel} wide>
-      <p><b>{profile?.name || 'Explorador'}</b> · {specialtyName(profile?.specialty)} · Nivel {lv.level} · {xp} XP</p>
-      <Bar label={`Progreso al nivel ${lv.level + 1}`} v={lv.into} max={lv.next} />
+      <p><b>{profile?.name || 'Explorador'}</b> · {specialtyName(profile?.specialty)} · {lv.rank} · Nivel {lv.level} · {xp} XP</p>
+      <Bar label={lv.level===10?'Nivel máximo':`Progreso al nivel ${lv.level + 1}`} v={lv.into} max={lv.next} />
       <h3>Insignias</h3>
       <div className="badges">{ALL_BADGES.map((b) => <div key={b} className={'badge ' + (badges.includes(b) ? 'on' : '')}>{badges.includes(b) ? '🏅' : '🔒'} {b}</div>)}</div>
       <h3>Misiones</h3>

@@ -65,6 +65,14 @@ export function priorityScore(sector: SectorDef, chosen: string[]): number {
   return Math.min(1, ok / exp.length);
 }
 
+/** Una decisión insegura nunca queda compensada por otra correcta. */
+export function safeControls(spot: SpotDef, f?: Finding) {
+  return !!f && f.identify === 'correct' && f.controls.length > 0 &&
+    f.controls.every(id => spot.controls.some(c => c.id === id && c.good));
+}
+export function effectiveControls(spot: SpotDef, f?: Finding) {
+  return safeControls(spot, f) && spot.controls.every(c => !c.good || f!.controls.includes(c.id));
+}
 export function scoreMission(
   sector: SectorDef,
   findings: Record<string, Finding>,
@@ -103,6 +111,15 @@ export function scoreMission(
   const decisionOk = decision !== undefined && sector.decision.options[decision]?.good ? 1 : 0;
   const informe = 8 * priorityScore(sector, priorities) + 7 * decisionOk;
   const penalizacion = Math.min(10, corrections);
+  const pendientes: string[] = [];
+  if (prevencion < 20 - 1e-8) pendientes.push('Prevención inferior a 20/25. Revisa los controles.');
+  if (proteccion < 12 - 1e-8) pendientes.push('Protección inferior a 12/15. Revisa las coberturas de cada afectado.');
+  if (!decisionOk) pendientes.push('Revisa la decisión final con el responsable.');
+  for (const s of hazards) {
+    const f = findings[s.id];
+    if ((f?.controls.length || s.expected.p * s.expected.c >= 6) && !safeControls(s, f))
+      pendientes.push('Corrige la decisión de seguridad en «' + s.title + '».');
+  }
   const raw = identificacion + valoracion + prevencion + proteccion + informe - penalizacion;
   const r1 = (x: number) => Math.round(x * 10) / 10;
   return {
@@ -112,7 +129,8 @@ export function scoreMission(
     proteccion: r1(proteccion),
     informe: r1(informe),
     penalizacion,
-    total: Math.max(0, Math.min(100, Math.round(raw))),
+    pendientes,
+    total: Math.max(0, Math.min(pendientes.length ? PASS_SCORE - 1 : 100, Math.round(raw))),
   };
 }
 
@@ -120,8 +138,9 @@ export function xpForMission(score: number, hazardsFound: number): number {
   return Math.round(score * 2 + hazardsFound * 10);
 }
 
+export const ranks = ['Explorador de riesgos','Detective de peligros','Guardián de la prevención','Brigadista','Inspector de seguridad','Analista de riesgos','Asesor de protección','Investigador de accidentes','Gerente de riesgos','Maestro de la prevención'];
 export const XP_PER_LEVEL = 300;
 export function levelFromXp(xp: number) {
-  const level = Math.floor(xp / XP_PER_LEVEL) + 1;
-  return { level, into: xp % XP_PER_LEVEL, next: XP_PER_LEVEL };
+  const level = Math.min(ranks.length, Math.floor(xp / XP_PER_LEVEL) + 1);
+  return { level, rank: ranks[level-1], into: level === ranks.length ? XP_PER_LEVEL : xp % XP_PER_LEVEL, next: XP_PER_LEVEL };
 }

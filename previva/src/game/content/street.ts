@@ -180,7 +180,7 @@ const evento: SectorDef = {
       expected: { p: 2, c: 2 },
       explanation: 'Cables sin canalizar generan caídas y riesgo eléctrico; la planta debe estar aislada del público.',
       controls: [c('v2ea', 'Canalizar los cables con protectores de piso y cercar la planta', 'ingenieria', true), c('v2eb', 'Revisión de la instalación eléctrica temporal por personal calificado', 'administrativo', true)],
-      insurance: [ins('rce', 'Lesiones de asistentes, según la póliza.'), ins('equipo-electronico', 'Daños súbitos de equipos, según condiciones.')],
+      insurance: [ins('rce', 'Lesiones de asistentes, según la póliza.'), ins('accidentes-personales','En este caso se ofrece un amparo colectivo que incluye a los asistentes durante la feria.'), ins('equipo-electronico', 'Daños súbitos de equipos, según condiciones.')],
     },
     {
       id: 'v3e', room: 'calle', x: -17.5, z: 12.2, hazard: true, category: 'incendio',

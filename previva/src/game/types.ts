@@ -177,6 +177,7 @@ export interface ScoreBreakdown {
   informe: number;
   penalizacion: number;
   total: number;
+  pendientes?: string[];
 }
 
 export interface Appearance {

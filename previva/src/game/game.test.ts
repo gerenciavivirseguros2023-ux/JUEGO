@@ -114,3 +114,16 @@ describe('evaluación', () => {
     expect(done.size).toBe(SECTOR_META.length);
   });
 });
+
+it('no se aprueba sin protección, con un control peligroso o una mala decisión final', () => {
+  const f = perfect(hotel);
+  const good = hotel.decision.options.findIndex(o => o.good);
+  const pr = expectedPriorities(hotel);
+  const spot = hotel.spots.find(s => s.hazard && s.controls.some(c => !c.good))!;
+  expect(scoreMission(hotel, f, hotel.decision.options.findIndex(o => !o.good), pr).total).toBeLessThan(PASS_SCORE);
+  f[spot.id].controls.push(spot.controls.find(c => !c.good)!.id);
+  expect(scoreMission(hotel, f, good, pr).total).toBeLessThan(PASS_SCORE);
+  f[spot.id].controls.pop();
+  for (const entry of Object.values(f)) entry.insurance = [];
+  expect(scoreMission(hotel, f, good, pr).total).toBeLessThan(PASS_SCORE);
+});

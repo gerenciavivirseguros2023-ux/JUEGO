@@ -36,7 +36,7 @@ export const CLIENT_CASES: ClientCase[] = [
     required: ['multirriesgo', 'arl'], recommended: ['sustraccion', 'rce', 'lucro-cesante'], notRelevant: ['trc', 'transporte-mercancias', 'ambiental'],
     question: { prompt: 'Doña Rosa quiere asegurar la mercancía por $20 millones "para pagar menos", aunque tiene $40 millones. ¿Qué le explicas?', options: [
       { text: 'Está bien: le pagarán hasta $20 millones en cualquier caso', ok: false, why: 'No: con infraseguro, en una pérdida parcial la indemnización se reduce en proporción (aquí, a la mitad).' },
-      { text: 'Debe asegurar por el valor real; si no, hay infraseguro y toda pérdida se paga en proporción', ok: true, why: 'Correcto: asegurar por el valor real evita la regla proporcional.' },
+      { text: 'Debe asegurar por el valor real; si no, hay infraseguro y en este ejemplo se aplica la regla proporcional', ok: true, why: 'Correcto: asegurar por el valor real evita la regla proporcional.' },
     ] },
     closing: 'La ARL de la empleada es obligatoria para el empleador.',
   },
@@ -50,7 +50,7 @@ export const CLIENT_CASES: ClientCase[] = [
       { text: 'Sí, el SOAT cubre todo lo del accidente', ok: false, why: 'El SOAT cubre a las personas lesionadas, no los vehículos ni las cargas.' },
       { text: 'No: la carga se protege con el seguro de transporte de mercancías', ok: true, why: 'Correcto.' },
     ] },
-    closing: 'Como independiente, Don Luis puede afiliarse voluntariamente a la ARL.',
+    closing: 'Verifica el contrato, la duración y la actividad para establecer si debe afiliarse al sistema de riesgos laborales. Ser independiente no determina por sí solo la respuesta.',
   },
   {
     id: 'copropiedad', name: 'Conjunto Residencial Los Cerezos',

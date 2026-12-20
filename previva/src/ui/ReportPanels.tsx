@@ -21,6 +21,7 @@ export function DebriefPanel() {
   const toggle = (id: string) => setPrio(prio.includes(id) ? prio.filter((x) => x !== id) : prio.length < 3 ? [...prio, id] : prio);
   return (
     <Modal title={`Etapa 6 — Informar · ${sector.company}`} onClose={closePanel} wide>
+      <p className="note">Para aprobar necesitas 80/100, un mínimo de 80 % en prevención y protección por separado y corregir las decisiones inseguras.</p>
       <h3>1. ¿Qué tres hallazgos atenderías primero?</h3>
       <p className="note">Prioriza según el nivel de riesgo (probabilidad y consecuencia) y la posibilidad de lesiones graves.</p>
       <div className="options">
@@ -79,7 +80,10 @@ export function ReportPanel() {
           <div className="muted">{sector.economicSector} · Misión “{sector.missionName}”</div>
         </div>
       </div>
-      {sector.outro.map((l, i) => <p key={i} className="lead">“{l}”</p>)}
+      {!passed && <div className="warn-box">Para aprobar necesitas 80 puntos, 20/25 en prevención y 12/15 en protección. Si hay decisiones pendientes, el máximo es 79.
+      <ul>{b.pendientes?.map(reason=><li key={reason}>{reason}</li>)}</ul>
+      <button className="btn" onClick={()=>{const st=useGame.getState();useGame.setState({missions:{...st.missions,[id]:{...m,status:'briefed'}},panel:null});st.setObjective('Revisa las zonas y vuelve con el responsable.') }}>Revisar sin perder hallazgos</button></div>}
+      {passed && sector.outro.map((l, i) => <p key={i} className="lead">“{l}”</p>)}
       <div className="score-row">
         <div className={'score-big ' + (passed ? 'ok' : 'warn')}>{m.score}<small>/100</small><div>{passed ? 'Aprobado' : 'Por mejorar (aprobación: 80)'}</div></div>
         <Bar label="Identificación" v={b.identificacion} max={25} />

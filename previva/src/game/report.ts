@@ -60,7 +60,7 @@ footer{margin-top:16px;font-size:11px;color:#555}
 <div>Sector económico: <b>${esc(sector.economicSector)}</b> · Misión: <b>${esc(sector.missionName)}</b> · Explorador: <b>${esc(profile?.name || 'Explorador de Riesgos')}</b></div>
 <h2>Puntaje y desempeño</h2>
 <div class="score">
- <div><div class="big">${m.score}/100</div>${passed ? 'Aprobado' : 'Por mejorar (aprobación: 80)'}</div>
+ <div><div class="big">${m.score}/100</div>${passed ? 'Aprobado' : 'Por mejorar'}</div><p>Se requieren 80/100, prevención ≥ 20/25 y protección ≥ 12/15. Con decisiones pendientes el máximo es 79.</p>${(b.pendientes??[]).map(x=>'<p>'+esc(x)+'</p>').join('')}
  <div>Identificación<br><b>${b.identificacion}/25</b></div><div>Valoración<br><b>${b.valoracion}/20</b></div>
  <div>Prevención<br><b>${b.prevencion}/25</b></div><div>Protección<br><b>${b.proteccion}/15</b></div>
  <div>Informe y decisiones<br><b>${b.informe}/15</b></div><div>Correcciones<br><b>-${b.penalizacion}</b></div>

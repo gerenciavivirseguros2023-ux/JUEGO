@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Modal } from './common';
 import { useGame } from '../game/store';
 import type { ControlOption, Finding, Level3, SpotDef } from '../game/types';
+import { insuranceClass } from '../game/campus';
 import { INSURANCE_BY_ID } from '../game/content/insurance';
 import { INSURANCE_INSTEAD } from '../game/content/helpers';
 import {
@@ -176,7 +177,7 @@ export function HazardPanel({ spot, sectorKey, distractors, onClose }: { spot: S
                 <div key={id} className={'option ' + (insurance.includes(id) ? 'sel' : '')}>
                   <label className="grow">
                     <input type="checkbox" checked={insurance.includes(id)} onChange={() => toggle(insurance, setInsurance, id, 4)} />
-                    <span><b>{card.name}</b> <small className="muted">· {card.group}</small>{card.mandatory && <span className="tag">obligatorio en casos de ley</span>}</span>
+                    <span><b>{card.name}</b> <small className="muted">· {card.group} · {insuranceClass(id)}</small>{card.mandatory && <span className="tag">obligatorio en casos de ley</span>}</span>
                   </label>
                   <button className="link" onClick={() => setInfoCard(infoCard === id ? null : id)}>{infoCard === id ? 'ocultar' : 'ver ficha'}</button>
                   {infoCard === id && <div className="card-mini"><p>{card.risks}</p><p><small>Ejemplo: {card.example}</small></p></div>}

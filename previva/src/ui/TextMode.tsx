@@ -1,5 +1,6 @@
 // Modo sin 3D: alternativa cuando WebGL no está disponible y opción accesible (lectores de pantalla,
 // teclado). Reutiliza exactamente la misma lógica de misiones, evaluación e informe.
+import { CampusLink } from './Academia';
 import { useGame, isUnlocked } from '../game/store';
 import { SECTOR_META } from '../game/content/sectors';
 import { BrandLogo } from './common';
@@ -27,12 +28,12 @@ export function TextMode() {
             const un = isUnlocked({ missions, settings }, s.id);
             return (
               <button key={s.id} className={'btn ' + (sector?.id === s.id ? 'primary' : '')} disabled={!un || loading.active} onClick={() => void goScene(s.id)}>
-                {s.name} — {s.missionName} {un ? (missions[s.id]?.status === 'completed' ? `✓ ${missions[s.id]!.score}` : '') : '🔒'}
+                {s.name} — {s.missionName} {un ? (missions[s.id]?.status === 'completed' ? `${(missions[s.id]!.score??0)>=80?'✓':'↻'} ${missions[s.id]!.score}` : '') : '🔒'}
               </button>
             );
           })}
         </nav>
-        <section className="tm-content">
+        <section className="tm-content"><CampusLink />
           {loading.active && <p role="status">{loading.label}</p>}
           {!sector && !loading.active && <p>Selecciona una empresa desbloqueada para iniciar su misión.</p>}
           {sector && !loading.active && (

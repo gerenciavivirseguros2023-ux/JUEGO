@@ -23,14 +23,14 @@ export const MISSION_CLAIMS: Record<string, MissionClaim> = {
     story: 'Un sábado en la noche, la grasa acumulada en la campana se incendia mientras la freidora está encendida. El fuego daña la cocina, el humo llega al restaurante y el hotel debe cerrar el área por 20 días. Un cocinero sufre quemaduras.',
     losses: [
       { id: 'inc', label: 'Daños a la cocina, la campana y los equipos', line: 'incendio', who: 'Hotel', amount: 180_000_000, sumInsured: 120_000_000, realValue: 200_000_000, deductible: ded(0.05, 3_000_000), guarantee: { text: 'mantener extintores operativos e inspeccionados y limpiar periódicamente las campanas', met: false } },
-      { id: 'lc', label: 'Ingresos perdidos por el cierre del restaurante (20 días)', line: 'lucro-cesante', who: 'Hotel', amount: 95_000_000, deductible: ded(0, 0) },
+      { id: 'lc', label: 'Pérdida de utilidad amparada por el cierre del restaurante (20 días)', line: 'lucro-cesante', who: 'Hotel', amount: 95_000_000, deductible: ded(0, 0) },
       { id: 'arl', label: 'Atención e incapacidad del cocinero quemado', line: 'arl', who: 'Trabajador', amount: 7_500_000, fixed: true },
       { id: 'rce', label: 'Reclamaciones de huéspedes afectados por el humo', line: 'rce', who: 'Terceros (huéspedes)', amount: 22_000_000, deductible: ded(0.1, 2_000_000) },
     ],
     lessons: [
       'Garantía: muchas pólizas exigen condiciones de seguridad (extintores, limpieza de campanas). Si no se cumplen, la aseguradora puede negar la indemnización.',
       'Infraseguro: si el valor asegurado es menor que el valor real, la indemnización se reduce en la misma proporción. Actualiza los valores asegurados.',
-      'El lucro cesante cubre los ingresos perdidos mientras el negocio no opera, solo si se contrató.',
+      'Revisa si se contrató lucro cesante, la causa cubierta, la utilidad asegurable y el período pactado.',
     ],
   },
   mina: {
@@ -104,8 +104,8 @@ export const MISSION_CLAIMS: Record<string, MissionClaim> = {
     title: 'Hurto en la bodega', spotId: 'v5', preventionCut: 0.8, fx: 'ninguno',
     story: 'De noche, entran por la puerta trasera sin cerradura de seguridad ni alarma y se llevan mercancía y equipos.',
     losses: [
-      { id: 'sus', label: 'Mercancía y equipos hurtados', line: 'sustraccion', who: 'Comercio', amount: 38_000_000, deductible: ded(0.1, 1_500_000), guarantee: { text: 'tener cerraduras de seguridad y alarma operativa en los accesos', met: false } },
-      { id: 'ee', label: 'Computador de facturación robado', line: 'equipo-electronico', who: 'Comercio', amount: 4_500_000, deductible: ded(0.1, 500_000) },
+      { id: 'sus', label: 'Mercancía hurtada sin incluir el computador', line: 'sustraccion', who: 'Comercio', amount: 38_000_000, deductible: ded(0.1, 1_500_000), guarantee: { text: 'tener cerraduras de seguridad y alarma operativa en los accesos', met: false } },
+      { id: 'ee', label: 'Computador declarado con extensión de hurto', line: 'equipo-electronico', who: 'Comercio', amount: 4_500_000, deductible: ded(0.1, 500_000) },
     ],
     lessons: ['El seguro de sustracción suele exigir medidas de seguridad y huellas de violencia en el acceso.', 'Prevenir el hurto también evita la pérdida de clientes y datos.'],
   },

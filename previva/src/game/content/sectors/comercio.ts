@@ -82,7 +82,7 @@ const comercio: SectorDef = {
       decoy: 'Puerta de vidrio decorativa', expected: { p: 2, c: 2 },
       explanation: 'Facilita el ingreso no autorizado fuera del horario.',
       controls: [c('v5a', 'Cerradura de seguridad, alarma monitoreada e iluminación', 'ingenieria', true), c('v5b', 'Procedimiento de cierre con lista de verificación', 'administrativo', true)],
-      insurance: [ins('sustraccion', 'Las aseguradoras suelen exigir garantías de seguridad para amparar el hurto.')],
+      insurance: [ins('equipo-electronico', 'Solo si el equipo está declarado y el contrato incluye esta modalidad de hurto.'), ins('sustraccion', 'Las aseguradoras suelen exigir garantías de seguridad para amparar el hurto.')],
     },
     {
       id: 'v6', room: 'oficina', x: 3, z: -3.5, hazard: true, category: 'transito',

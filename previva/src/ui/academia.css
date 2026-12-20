@@ -1,0 +1,152 @@
+.campus-link {
+  margin: 5px 0 12px;
+  width: 100%;
+}
+.academia .modal-body {
+  background: #f6f8f7;
+}
+.academia .btn {
+  white-space: normal;
+  line-height: 1.27;
+}
+.lab-hero,
+.lab-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.lab-hero {
+  background: linear-gradient(115deg, #093c40, #08664c);
+  padding: 20px;
+  color: white;
+  border-radius: 15px;
+  justify-content: space-between;
+}
+.lab-hero h3 {
+  margin: 5px 0;
+  color: white;
+  font-size: 23px;
+}
+.lab-hero small,
+.lab-cards small {
+  letter-spacing: 1px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.lab-cards,
+.lab-plans,
+.lab-drill {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.lab-cards button {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  text-align: left;
+  border: 1px solid #cddfd8;
+  border-radius: 14px;
+  background: white;
+  padding: 16px;
+  font: inherit;
+  font-size: 14px;
+  color: #38504b;
+  cursor: pointer;
+}
+.lab-cards b {
+  font-size: 18px;
+  color: #14383e;
+}
+.lab-cards button:hover,
+.lab-cards button:focus-visible {
+  border-color: #078663;
+  box-shadow: 0 3px 14px #14383e18;
+}
+.lab-cards small,
+.lab-drill small {
+  color: #086c52;
+  font-weight: 700;
+}
+.lab-stage {
+  height: 300px;
+  background: linear-gradient(#bcdedf, #eaf5e9);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.lab-drill {
+  align-items: center;
+  gap: 18px;
+}
+.lab-drill section:only-child {
+  grid-column: 1/-1;
+}
+.lab-drill .btn {
+  margin: 5px 4px 6px 0;
+}
+.lab-drill .lab-answer {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 15px;
+  border: 1px solid #8fb4a1;
+}
+.lab-result,
+.lab-total {
+  padding: 14px;
+  border-radius: 12px;
+  background: #dff5eb;
+  color: #0a5644;
+  margin: 10px 0;
+}
+.lab-total {
+  font-size: 19px;
+  font-weight: bold;
+}
+.lab-plans .option {
+  margin: 0;
+}
+.academia select,
+.academia input:not([type='checkbox']) {
+  border: 1px solid #a5c4b6;
+  border-radius: 9px;
+  padding: 10px;
+  max-width: 100%;
+  font: inherit;
+  background: white;
+  color: #12352e;
+}
+.academia table {
+  font-size: 14px;
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.academia td,
+.academia th {
+  padding: 9px;
+  border-bottom: 1px solid #ccdcd4;
+}
+@media (max-width: 700px) {
+  .lab-cards,
+  .lab-plans,
+  .lab-drill {
+    grid-template-columns: 1fr;
+  }
+  .lab-stage {
+    height: min(55vw, 235px);
+  }
+  .lab-hero {
+    padding: 12px;
+  }
+  .lab-row .btn {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .academia .modal-body {
+    padding: 12px;
+  }
+}

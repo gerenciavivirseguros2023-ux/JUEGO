@@ -21,7 +21,7 @@ export type Panel =
   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
   | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
-  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia' | 'pausas';
+  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia' | 'pausas' | 'academia';
 
 export interface DialogState {
   speaker: string;
@@ -64,6 +64,7 @@ interface Persisted {
   citiesVisited?: Record<string, true>;
   /** taller de inscripción al curso de 50 horas (Posipedia) completado */
   posipediaDone?: boolean;
+  campus?: Record<string,number>;
 }
 
 export interface DriveState {
@@ -197,7 +198,7 @@ const initialPersisted: Persisted = {
   tutorialSeen: false,
   drive: DEFAULT_DRIVE,
   baqStops: {},
-  cityStops: {},
+  campus: {}, cityStops: {},
   citiesVisited: {},
 };
 
@@ -213,7 +214,7 @@ let toastId = 1;
 
 export function isUnlocked(s: Pick<Persisted, 'missions' | 'settings'>, id: SectorId): boolean {
   if (s.settings.unlockAll) return true;
-  return META_BY_ID[id].unlockAfter.every((d) => s.missions[d]?.status === 'completed' || (s.missions[d]?.bestScore ?? 0) > 0);
+  return META_BY_ID[id].unlockAfter.every((d) => Math.max(s.missions[d]?.bestScore ?? 0,lms.bestScore?.(d) ?? 0) >= PASS_SCORE);
 }
 
 export const useGame = create<GameState>()(
@@ -255,7 +256,8 @@ export const useGame = create<GameState>()(
       setScreen: (screen) => set({ screen }),
 
       newGame: (profile, start) => {
-        set({ ...initialPersisted, settings: get().settings, profile, screen: 'game' });
+        const {profile: previous, campus, xp, badges, history} = get();
+        set({ ...initialPersisted, ...(!previous ? {campus,xp,badges,history} : {}), settings: get().settings, profile, screen: 'game' });
         if (start) start(); else void get().goScene('hq');
       },
 
@@ -283,6 +285,10 @@ export const useGame = create<GameState>()(
       },
 
       openPanel: (panel) => {
+        if (get().panel === 'sismo' && panel !== 'sismo' && get().quake === 'evacuar') {
+          set({quake:'none',panel:null}); get().setObjective(null);
+          get().toast('Simulacro pendiente. Reinícialo desde el mapa.', 'info'); return;
+        }
         if (panel) sfx('open');
         set({ panel });
       },
@@ -329,7 +335,7 @@ export const useGame = create<GameState>()(
         const missions = { ...get().missions, [sector]: { ...m, findings: { ...m.findings, [f.spotId]: f } } };
         const badges = get().badges.includes(BADGES.explorador) ? get().badges : [...get().badges, BADGES.explorador];
         if (badges.length !== get().badges.length) get().toast('Insignia obtenida: ' + BADGES.explorador, 'badge');
-        set({ missions, badges, xp: get().xp + 10 });
+        set({ missions, badges, xp: get().xp + (m.findings[f.spotId] || m.attempts ? 0 : 10) });
         const def = getMissionDef(sector);
         if (def) {
           const pr = missions[sector]!;
@@ -348,7 +354,7 @@ export const useGame = create<GameState>()(
         const score = breakdown.total;
         const passed = score >= PASS_SCORE;
         const found = Object.values(m.findings).length;
-        const gained = xpForMission(score, found);
+        const gained = passed && (m.bestScore ?? 0) < PASS_SCORE ? xpForMission(score, found) : 0;
         const best = Math.max(m.bestScore ?? 0, score);
         const missions = {
           ...get().missions,
@@ -357,7 +363,7 @@ export const useGame = create<GameState>()(
         const badges = new Set(get().badges);
         const before = badges.size;
         if (passed) badges.add(sector.badge);
-        const done = SECTOR_META.filter((s) => missions[s.id]?.status === 'completed');
+        const done = SECTOR_META.filter((s) => (missions[s.id]?.score ?? 0) >= PASS_SCORE);
         const prevAvg = done.length ? done.reduce((a, s) => a + (missions[s.id]!.breakdown!.prevencion / 25), 0) / done.length : 0;
         if (done.length >= 3 && prevAvg >= 0.85) badges.add(BADGES.experto);
         if (SECTOR_META.every((s) => (missions[s.id]?.bestScore ?? 0) >= PASS_SCORE)) badges.add(BADGES.consultor);
@@ -372,7 +378,7 @@ export const useGame = create<GameState>()(
         ].slice(0, 50);
         const unlockedBefore = SECTOR_META.filter((s) => isUnlocked(get(), s.id)).map((s) => s.id);
         set({ missions, badges: newBadges, xp: get().xp + gained, history, reportSector: id });
-        get().showBanner(passed ? 'MISIÓN SUPERADA' : 'MISIÓN COMPLETADA', `${sector.missionName} · ${score}/100${passed ? '' : ' · puedes repetirla para mejorar'}`, passed ? 'passed' : 'retry');
+        get().showBanner(passed ? 'MISIÓN SUPERADA' : 'MISIÓN POR REVISAR', `${sector.missionName} · ${score}/100${passed ? '' : ' · puedes repetirla para mejorar'}`, passed ? 'passed' : 'retry');
         get().setObjective(null);
         SECTOR_META.forEach((s) => {
           if (!unlockedBefore.includes(s.id) && isUnlocked(get(), s.id)) get().toast(`Nueva zona desbloqueada: ${s.name}`, 'ok');
@@ -453,10 +459,12 @@ export const useGame = create<GameState>()(
     {
       name: 'previva-save-v1',
       version: 1,
-      storage: createJSONStorage(() => safeStorage),
+      storage: createJSONStorage(() => lms.name === 'scorm12'
+        ? {getItem: () => null, setItem: () => {}, removeItem: () => {}}
+        : safeStorage),
       partialize: (s) => ({
         profile: s.profile, missions: s.missions, xp: s.xp, badges: s.badges, history: s.history,
-        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited, posipediaDone: s.posipediaDone,
+        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited, posipediaDone: s.posipediaDone, campus: s.campus,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Persisted>;
@@ -493,5 +501,5 @@ export function getMissionDef(id: string): SectorDef | undefined {
 export function isStreetUnlocked(s: Pick<Persisted, 'missions' | 'settings'>, id: string): boolean {
   if (s.settings.unlockAll) return true;
   const m = STREET_META.find((x) => x.id === id);
-  return !!m && m.unlockAfter.every((d) => s.missions[d]?.status === 'completed' || (s.missions[d]?.bestScore ?? 0) > 0);
+  return !!m && m.unlockAfter.every((d) => (s.missions[d]?.bestScore ?? 0) >= PASS_SCORE);
 }
