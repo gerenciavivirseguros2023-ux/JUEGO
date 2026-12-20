@@ -245,7 +245,18 @@ kbd { background: rgba(255, 255, 255, 0.16); color: inherit; border: 1px solid r
 .search { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; margin-top: 8px; }
 .mission-list { display: flex; flex-direction: column; gap: 8px; }
 .mission { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
-.mission.locked { opacity: 0.6; }
+button.mission { background: white; color: var(--ink); font: inherit; width: 100%; text-align: left; cursor: pointer; }
+button.mission:hover, button.mission:focus-visible { border-color: var(--green); background: #f1faf4; }
+button.mission:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+button.mission .grow { min-width: 0; overflow-wrap: anywhere; }
+button.mission .grow > span.muted { display: block; }
+button.mission .btn { flex: none; max-width: 7em; text-align: center; display: grid; align-items: center; background: var(--green-d); color: white; }
+button.mission .sw { flex: none; }
+@media (max-width: 520px) {
+  button.mission { display: grid; grid-template-columns: 6px 1fr; }
+  button.mission .sw { grid-row: span 2; width: 6px; }
+  button.mission .btn { max-width: none; }
+}
 .mission .sw { width: 10px; align-self: stretch; border-radius: 6px; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .badge { border: 1px dashed var(--line); border-radius: 10px; padding: 8px; color: var(--muted); }

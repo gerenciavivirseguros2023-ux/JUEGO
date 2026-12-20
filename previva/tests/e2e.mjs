@@ -233,6 +233,20 @@ try {
   await teleportTo(page, 'door-mina', [0, 1.5]);
   await page.keyboard.press('e'); await page.waitForTimeout(400);
   log((await S(page)).scene === 'city', 'la mina está bloqueada hasta completar el hotel');
+  // Las tarjetas permiten elegir el modo libre sin conceder puntos ni aprobar requisitos.
+  await page.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('missions'));
+  const cards = page.locator('button.mission');
+  log(await cards.count() === 14 && await page.locator('button.mission:disabled').count() === 0, '14 destinos disponibles');
+  const beforeTrip = await S(page);
+  await page.getByRole('button', { name: 'Ir en modo libre · Operación Minera Segura' }).locator('b').click();
+  await waitScene(page, 'city');
+  await page.waitForFunction(() => window.__PREVIVA__.useGame.getState().nearby?.id === 'door-mina');
+  const afterTrip = await S(page);
+  log(afterTrip.xp === beforeTrip.xp && !afterTrip.missions.hotel?.bestScore, 'viajar no regala puntos ni aprueba el hotel');
+  await page.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('missions'));
+  await page.getByRole('checkbox', { name: /Modo libre/ }).uncheck();
+  await page.getByRole('button', { name: 'Ir · Hotel en Alerta', exact: true }).click();
+  await waitScene(page, 'city');
   // entrar al hotel
   await teleportTo(page, 'door-hotel', [0, 1.5]);
   await page.screenshot({ path: `${OUT}/06-puerta-hotel.png` });
@@ -257,7 +271,7 @@ try {
   await waitScene(page, 'hq');
   // ir a la mina por el panel de misiones
   await page.evaluate(() => window.__PREVIVA__.useGame.getState().openPanel('missions'));
-  await page.locator('.mission', { hasText: 'Operación Minera Segura' }).getByRole('button', { name: 'Ir' }).click();
+  await page.getByRole('button', { name: 'Ir · Operación Minera Segura', exact: true }).click();
   await waitScene(page, 'city');
   await teleportTo(page, 'door-mina', [0, 1.5]);
   await page.keyboard.press('e');

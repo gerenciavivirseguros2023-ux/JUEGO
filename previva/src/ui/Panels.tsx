@@ -20,7 +20,7 @@ export function travelToSector(id: SectorId) {
   const meta = META_BY_ID[id];
   const [dx, dz] = doorPosition(meta);
   const side = doorSide(meta);
-  void useGame.getState().goScene('city', { x: dx, z: dz + side * 3, yaw: side > 0 ? Math.PI : 0 });
+  void useGame.getState().goScene('city', { x: dx, z: dz + side * 2, yaw: side > 0 ? Math.PI : 0 });
 }
 
 export function InsuranceLibrary() {
@@ -99,27 +99,57 @@ export function TrainingPanel() {
   );
 }
 
+function MissionLink({ name, color, unlocked = true, onTravel, children }: {
+  name: string; color: string; unlocked?: boolean; onTravel: () => void; children: React.ReactNode;
+}) {
+  const action = unlocked ? 'Ir' : 'Ir en modo libre';
+  function travel() {
+    const game = useGame.getState();
+    if (game.loading.active) return;
+    if (world.drive.inCar) {
+      closePanel();
+      game.toast('Detén el vehículo y baja con E o con el botón de la puerta antes de viajar.', 'info');
+      return;
+    }
+    if (!unlocked) {
+      game.updateSettings({ unlockAll: true });
+      game.toast('Modo libre activado. Puedes volver a la ruta guiada desde Misiones.', 'info');
+    }
+    onTravel();
+  }
+  return (
+    <button type="button" className="mission" aria-label={action + ' · ' + name} onClick={travel}>
+      <span className="sw" style={{ background: color }} />
+      <span className="grow">{children}</span>
+      <span className="btn">{action}</span>
+    </button>
+  );
+}
+
 export function MissionsPanel() {
   const missions = useGame((s) => s.missions);
   const settings = useGame((s) => s.settings);
   return (
     <Modal title="Panel de misiones" onClose={closePanel} wide>
+      <label className="check"><input type="checkbox" checked={settings.unlockAll}
+        onChange={e => useGame.getState().updateSettings({unlockAll: e.target.checked})} />
+        Modo libre · acceder a todas las misiones</label>
+      <p className="note">Toca una tarjeta para viajar. {settings.unlockAll
+        ? 'Desmarca la casilla para volver a la ruta guiada.'
+        : '«Ir en modo libre» abre todas las misiones sin cambiar tus notas.'} Al llegar, usa E o toca el botón de interacción.</p>
       <CampusLink /><PausaAcceso />
       <div className="mission-list">
         {SECTOR_META.map((m) => {
           const pr = missions[m.id];
           const unlocked = isUnlocked({ missions, settings }, m.id);
-          const status = !unlocked ? 'Bloqueada' : pr?.status === 'completed' ? `${(pr.score??0)>=PASS_SCORE?'Aprobada':'Por mejorar'} · ${pr.score}/100 (mejor ${pr.bestScore})` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length} zonas inspeccionadas` : 'Disponible';
+          const status = !unlocked ? 'Ruta guiada' : pr?.status === 'completed' ? `${(pr.score??0)>=PASS_SCORE?'Aprobada':'Por mejorar'} · ${pr.score}/100 (mejor ${pr.bestScore})` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length} zonas inspeccionadas` : 'Disponible';
           return (
-            <div key={m.id} className={'mission ' + (unlocked ? '' : 'locked')}>
-              <div className="sw" style={{ background: m.roof }} />
-              <div className="grow">
-                <b>{m.missionName}</b> <span className="muted">· {m.name}</span>
-                <div className="muted"><small>{status}{!unlocked && ` — requiere completar: ${m.unlockAfter.map((u) => META_BY_ID[u].name).join(' y ')}`}</small></div>
-                <div className="muted"><small>Insignia: {m.badge} (≥ {PASS_SCORE} puntos y controles verificados)</small></div>
-              </div>
-              <button className="btn" disabled={!unlocked} onClick={() => travelToSector(m.id)}>Ir</button>
-            </div>
+            <MissionLink key={m.id} unlocked={unlocked} name={m.missionName} color={m.roof}
+              onTravel={() => travelToSector(m.id)}>
+              <b>{m.missionName}</b> <span className="muted">· {m.name}</span>
+                <span className="muted"><small>{status}{!unlocked && ` — primero aprueba con 80/100: ${m.unlockAfter.map((u) => META_BY_ID[u].name).join(' y ')}`}</small></span>
+                <span className="muted"><small>Insignia: {m.badge} (≥ {PASS_SCORE} puntos y controles verificados)</small></span>
+            </MissionLink>
           );
         })}
       </div>
@@ -130,13 +160,12 @@ export function MissionsPanel() {
           const pr = missions[def.id];
           const unlocked = isStreetUnlocked({ missions, settings }, def.id);
           const giver = def.npcs.find((n) => n.manager)!;
-          const status = !unlocked ? `Bloqueada — requiere: ${meta.unlockAfter.map((u) => getMissionDef(u)?.missionName ?? META_BY_ID[u as SectorId]?.missionName ?? u).join(', ')}` : pr?.status === 'completed' ? `${(pr.score??0)>=PASS_SCORE?'Aprobada':'Por mejorar'} · ${pr.score}/100` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length}/${def.spots.length} zonas` : `Disponible · habla con ${giver.name}`;
+          const status = !unlocked ? `Ruta guiada — primero aprueba con 80/100: ${meta.unlockAfter.map((u) => getMissionDef(u)?.missionName ?? META_BY_ID[u as SectorId]?.missionName ?? u).join(', ')}` : pr?.status === 'completed' ? `${(pr.score??0)>=PASS_SCORE?'Aprobada':'Por mejorar'} · ${pr.score}/100` : pr?.status === 'briefed' ? `En curso · ${Object.keys(pr.findings).length}/${def.spots.length} zonas` : `Disponible · habla con ${giver.name}`;
           return (
-            <div key={def.id} className={'mission ' + (unlocked ? '' : 'locked')}>
-              <div className="sw" style={{ background: def.accent }} />
-              <div className="grow"><b>{def.missionName}</b> <span className="muted">· {def.name}</span><div className="muted"><small>{status}</small></div></div>
-              <button className="btn" disabled={!unlocked} onClick={() => { void useGame.getState().goScene('city', { x: meta.giver.x + Math.sin(meta.giver.face) * 2, z: meta.giver.z + Math.cos(meta.giver.face) * 2, yaw: meta.giver.face + Math.PI }); }}>Ir</button>
-            </div>
+            <MissionLink key={def.id} unlocked={unlocked} name={def.missionName} color={def.accent}
+              onTravel={() => { void useGame.getState().goScene('city', { x: meta.giver.x + Math.sin(meta.giver.face) * 2, z: meta.giver.z + Math.cos(meta.giver.face) * 2, yaw: meta.giver.face + Math.PI }); }}>
+              <b>{def.missionName}</b> <span className="muted">· {def.name}</span><span className="muted"><small>{status}</small></span>
+            </MissionLink>
           );
         })}
       </div>
@@ -152,11 +181,10 @@ function DriveMissionRow() {
   const drive = useGame((s) => s.drive);
   const status = drive.lesson === 'active' ? 'En curso' : drive.lesson === 'done' ? `Completada · ${drive.score ?? 0}/100 (mejor ${drive.bestScore ?? 0})` : 'Disponible · habla con Carlos Medina, el instructor';
   return (
-    <div className="mission">
-      <div className="sw" style={{ background: '#ef6c00' }} />
-      <div className="grow"><b>Conducción Segura</b> <span className="muted">· ciudad, carretera, retén y SOAT</span><div className="muted"><small>{status}</small></div></div>
-      <button className="btn" onClick={() => { if (!world.drive.inCar) void useGame.getState().goScene('city', { x: 16.6, z: 35.2, yaw: 0 }); else closePanel(); }}>Ir</button>
-    </div>
+    <MissionLink name={'Conducción Segura'} color={'#ef6c00'}
+              onTravel={() => { void useGame.getState().goScene('city', { x: 16.6, z: 35.2, yaw: 0 }); }}>
+              <b>Conducción Segura</b> <span className="muted">· ciudad, carretera, retén y SOAT</span><span className="muted"><small>{status}</small></span>
+            </MissionLink>
   );
 }
 
