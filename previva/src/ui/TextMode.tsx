@@ -56,7 +56,7 @@ export function TextMode() {
                         <h3>{r.name}</h3>
                         {spots.map((s, i) => (
                           <button key={s.id} className="btn" onClick={() => openSpot(sector.id, s.id)}>
-                            {m.findings[s.id] ? '✓ Revisar' : 'Inspeccionar'} zona {i + 1}: {describe(s.props.map((p) => p.type))}
+                            {m.findings[s.id] ? '✓ Revisar' : 'Inspeccionar'} zona {i + 1}: {describe(s.props.map((p) => p.type)) || (sector.id==='colegio' ? ({e7:'Extintor detrás de unas cajas',e8:'Alarma con aviso de avería',e9:'Botiquín con faltantes'} as Record<string,string>)[s.id] : 'Entorno')}
                           </button>
                         ))}
                       </div>

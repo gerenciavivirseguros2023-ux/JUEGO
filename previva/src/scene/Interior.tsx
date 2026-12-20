@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { SchoolSafety } from './SchoolSafety';
 import { StaticBatch } from './batch';
 import { Box, Label, GEO } from './kit';
 import { Prop, propCollider } from './props';
@@ -66,6 +67,7 @@ export default function Interior({ sector }: { sector: SectorDef }) {
       {!yard && <DoorFrames layout={layout} sector={sector} />}
       <Decor layout={layout} sector={sector} />
       {yard && <YardSurroundings layout={layout} sector={sector} />}
+      {sector.id === "colegio" && <SchoolSafety layout={layout} sector={sector}/>}
       {sector.spots.map((s) => <Spot key={s.id} sector={sector} spot={s} layout={layout} />)}
       {sector.npcs.map((n) => <SectorNpc key={n.id} sector={sector} npc={n} layout={layout} />)}
       <ExitDoor sector={sector} layout={layout} />
@@ -126,7 +128,7 @@ function RoomLights({ layout, yard }: { layout: InteriorLayout; yard: boolean })
   return (
     <>
       {rooms.map((r) => <pointLight key={r.id} position={[r.cx, 2.3, r.cz]} intensity={6} distance={Math.max(8, r.x1 - r.x0)} decay={1.6} color="#ffe9cc" />)}
-      {layout.rooms.map((r) => <PendantLamp key={r.id} p={[r.cx, layout.wallHeight + 0.2, r.cz]} len={0.75} />)}
+      {layout.rooms.filter(r=>r.id!=="salida"&&r.id!=="rectoria"&&r.id!=="patio").map((r) => <PendantLamp key={r.id} p={[r.cx, layout.wallHeight + 0.2, r.cz]} len={0.75} />)}
     </>
   );
 }
@@ -341,7 +343,11 @@ function ExitDoor({ sector, layout }: { sector: SectorDef; layout: InteriorLayou
       const meta = META_BY_ID[sector.id];
       const [dx, dz] = doorPosition(meta);
       const side = doorSide(meta);
-      void goScene('city', { x: dx, z: dz + side * 2.5, yaw: side > 0 ? 0 : Math.PI });
+      void goScene('city', { x: dx, z: dz + side * 2.5, yaw: side > 0 ? 0 : Math.PI }).then(()=>{
+        if(sector.id==='colegio' && useGame.getState().scene==='city'){
+          useGame.getState().toast('Punto de encuentro en el patio. Acércate al aviso verde para practicar el conteo.', 'info');
+        }
+      });
     },
   }, [ex, ez]);
   return (

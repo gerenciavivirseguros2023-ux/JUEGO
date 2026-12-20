@@ -59,6 +59,19 @@ function Kid({ cx, cz, r, speed, look, seed }: { cx: number; cz: number; r: numb
 
 export function SchoolYard({ kids }: { kids: number }) {
   const { x0, x1, z0, z1 } = SCHOOLYARD;
+  useInteractable({
+    id:'colegio-encuentro',x:-62,z:18.6,r:2.35,kind:'station',mapColor:'#08744e',
+    label:'Simulacro · verificar asistencia',
+    action:()=>{
+      const say=useGame.getState().say;
+      const viva={speaker:'VIVA',role:'Punto de encuentro del colegio'};
+      const practice=()=>say({...viva,lines:['Hay 23 estudiantes en el punto de encuentro y la lista indica 24. ¿Qué haces?'],choices:[
+        {text:'Regreso a buscar a quien falta.',action:()=>say({...viva,lines:['No reingreses ni dejes al grupo sin supervisión. Informa al responsable de la emergencia.'],onDone:practice})},
+        {text:'Mantengo al grupo acompañado y reporto de inmediato la ausencia.',action:()=>say({...viva,lines:['Bien. Comunica el último lugar conocido al coordinador, mantén al grupo reunido y espera instrucciones. Documenta las mejoras del simulacro.']})},
+      ]});
+      practice();
+    },
+  }, []);
   const court = useMemo(() => {
     const out: { p: V3; s: V3 }[] = [];
     const cx = -51.5, cz = 16.6, w = 11, d = 7.4;
@@ -71,6 +84,12 @@ export function SchoolYard({ kids }: { kids: number }) {
   })), [kids]);
   return (
     <group>
+      <group position={[-62,0,18.6]}>
+        <B p={[0,1.42,0]} s={[.09,2.6,.09]} m={MAT.std('#446154')}/>
+        <Label text="PUNTO DE ENCUENTRO" p={[0,2.43,0]} w={3.5} h={.6} bg="#06704b" fg="#ffffff"/>
+        <Label text="PUNTO DE ENCUENTRO" p={[0,2.43,-.01]} r={[0,Math.PI,0]} w={3.5} h={.6} bg="#06704b" fg="#ffffff"/>
+        <Label text="↘  REUNIÓN  ↙" p={[0,.2,-1.05]} r={[-Math.PI/2,0,Math.PI]} w={2.9} h={.85} bg="#06704b" fg="#ffffff"/>
+      </group>
       {/* placa del patio y cancha múltiple */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(x0 + x1) / 2, 0.175, (z0 + z1) / 2]} material={pbr('concrete', [8, 3], { tint: '#cfc8bd' })} receiveShadow>
         <planeGeometry args={[x1 - x0, z1 - z0]} />

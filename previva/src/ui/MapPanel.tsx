@@ -8,6 +8,7 @@ import { SECTOR_META } from '../game/content/sectors';
 import { ROADS, CITY_HALF } from '../game/cityData';
 import { buildLayout, routeTo, toWorld } from '../game/layout';
 import { world } from '../game/world';
+import { walkPath } from '../game/walk';
 import { travelToSector } from './Panels';
 import { HQ_STATIONS } from '../scene/HQ';
 import { BRAND } from '../game/brand';
@@ -25,8 +26,9 @@ export function MapPanel() {
   const sector = useGame((s) => s.sector);
   return (
     <Modal title={scene === 'city' ? 'Mapa de Bogotá' : scene === 'barranquilla' ? 'Mapa de Barranquilla' : scene === 'capital' ? `Mapa de ${CAPITAL_BY_ID[useGame.getState().cityId]?.name ?? ''}` : 'Plano del lugar'} onClose={closePanel} wide>
-      <CampusLink /><PausaAcceso />
+      {!sector && <><CampusLink /><PausaAcceso /></>}
       {scene === 'city' ? <CityMap /> : scene === 'hq' ? <HqMap /> : scene === 'barranquilla' ? <BaqMap /> : scene === 'capital' ? <CapitalMap /> : sector ? <InteriorMap /> : <PlainMap />}
+      {sector && <><CampusLink /><PausaAcceso /></>}
     </Modal>
   );
 }
@@ -158,7 +160,12 @@ function InteriorMap() {
   const layout = useMemo(() => buildLayout(sector), [sector]);
   const yard = sector.kind === 'yard';
   const m = missions[sector.id];
-  const goRoom = (x: number, z: number) => { world.route = routeTo(layout, [world.player.x, world.player.z], [x, z], yard); closePanel(); };
+  const goRoom = (x: number, z: number) => {
+    const path = walkPath(world.player,{x,z,r:1.9},world.bounds,world.colliders);
+    world.walkTarget=null;
+    world.route = path.length ? path : routeTo(layout, [world.player.x, world.player.z], [x, z], yard);
+    closePanel();
+  };
   const pad = 2;
   return (
     <>
@@ -171,6 +178,10 @@ function InteriorMap() {
             <text x={r.cx} y={r.cz} textAnchor="middle" fontSize={1.1} fill="#111">{r.name.length > 22 ? r.name.slice(0, 21) + '…' : r.name}</text>
           </g>
         ))}
+        {sector.id==='colegio'&&<g pointerEvents="none" stroke="#006448" strokeWidth={.26} fill="none">
+          <path d="M17 0 H-17 M-15 -1 L-17 0 L-15 1"/>
+          {layout.rooms.map(r=><path key={r.id} d={`M${r.cx} ${r.door[1]*2} V0`}/>)}
+        </g>}
         {m?.status === 'briefed' && sector.spots.map((s) => {
           const [x, z] = toWorld(layout, s.room, s.x, s.z);
           return <circle key={s.id} cx={x} cy={z} r={0.5} fill={m.findings[s.id] ? '#2e7d32' : '#fdd835'} stroke="#000" strokeWidth={0.1} />;
@@ -179,6 +190,18 @@ function InteriorMap() {
         <circle cx={world.player.x} cy={world.player.z} r={0.6} fill="#1565c0" stroke="#fff" strokeWidth={0.2} />
         <text x={layout.exit[0] + 1} y={layout.exit[1] + 0.4} fontSize={1} fill="#1565c0">SALIDA</text>
       </svg>
+      {sector.id==='colegio'&&<section>
+        <h3>Evacuación · Nuevo Horizonte</h3>
+        <p>La línea verde muestra la salida del colegio ficticio. Sigue las instrucciones de la brigada. Si la ruta está afectada, usa la alternativa segura indicada por el plan de tu sede.</p>
+        <p>Sal al patio exterior y acércate al letrero verde para practicar el conteo. Reúnete con el grupo, verifica la lista e informa ausencias. Espera autorización para volver.</p>
+        <div className="row">
+          <button className="btn" onClick={()=>goRoom(layout.exit[0]+.8,0)}>Caminar a la salida</button>
+          <button className="btn" onClick={()=>goRoom(-2.3,-4.3)}>Extintor del laboratorio</button>
+          <button className="btn" onClick={()=>goRoom(15.4,3.6)}>Alarma de portería</button>
+          <button className="btn" onClick={()=>goRoom(16.9,-3.8)}>Botiquín de rectoría</button>
+        </div>
+        <details><summary>Normas y alcance de la simulación</summary><ul>{sector.regulations.map(r=><li key={r}>{r}</li>)}</ul></details>
+      </section>}
     </>
   );
 }

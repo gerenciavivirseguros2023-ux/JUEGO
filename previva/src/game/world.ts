@@ -22,6 +22,7 @@ export const world = {
   camera: { yaw: 0, pitch: 0.42, dist: 7 },
   /** ruta para el movimiento por puntos */
   route: [] as [number, number][],
+  walkTarget: null as Interactable | null,
   /** personas/vehículos dinámicos para detener vehículos cerca del jugador */
   vehicles: [] as { x: number; z: number; hx?: number; hz?: number; siren?: boolean; len?: number; kind?: string }[],
   highlightUntil: 0,

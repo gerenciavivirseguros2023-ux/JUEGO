@@ -1,3 +1,4 @@
+import { SchoolBus } from './SchoolBus';
 // Biblioteca de objetos 3D procedurales low-poly. Todo se genera con primitivas compartidas,
 // por lo que no se descargan modelos externos (carga inicial mínima).
 import { useRef } from 'react';
@@ -217,7 +218,7 @@ function renderProp(type: string, color?: string, label?: string) {
     case 'cableRun': return <>{[0, 1, 2, 3].map((i) => <Box key={i} p={[i * 0.4 - 0.6, 0.03, Math.sin(i) * 0.2]} s={[0.45, 0.05, 0.06]} r={[0, i * 0.5, 0]} c="#212121" />)}<Ball p={[0.3, 0.06, 0.4]} s={[0.15, 0.1, 0.15]} c="#ffeb3b" m={mat('#ffeb3b', { emissive: '#ffab00' })} /></>;
     case 'haulTruck': return <Vehicle len={6} wid={2.6} body={color ?? '#f9a825'} cab="#424242" bed />;
     case 'truck': return <Vehicle len={7} wid={2.4} body={color ?? '#eceff1'} cab="#1e88e5" />;
-    case 'bus': return <Vehicle len={9} wid={2.5} body="#fbc02d" cab="#fbc02d" busy />;
+    case 'bus': return <SchoolBus />;
     case 'footpath': return <>{[0, 1, 2, 3].map((i) => <Box key={i} p={[0, 0.02, i * 0.8 - 1.2]} s={[0.6, 0.02, 0.3]} c="#e0e0e0" shadow={false} />)}</>;
     case 'ventFan': return <><Cyl p={[0, 1.2, 0]} r={[Math.PI / 2, 0, 0]} s={[2, 1, 2]} c="#607d8b" /><Box p={[0, 1.2, 0.52]} s={[1.6, 0.15, 0.04]} c="#263238" /><Box p={[0, 1.2, 0.52]} s={[0.15, 1.6, 0.04]} c="#263238" /></>;
     case 'fuelDrums': return <>{[-0.45, 0.45].map((x) => <Cyl key={x} p={[x, 0.45, 0]} s={[0.6, 0.9, 0.6]} c="#c62828" />)}<Label text="INFLAMABLE" p={[0, 0.6, 0.31]} w={1} h={0.2} bg="#ffd600" fg="#b71c1c" /></>;

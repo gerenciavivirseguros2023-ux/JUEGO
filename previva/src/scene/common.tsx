@@ -58,10 +58,10 @@ export function Lights({ size = 80, center = [0, 0] as [number, number], indoor 
   const half = indoor ? size / 2 : 28;
   return (
     <>
-      <hemisphereLight args={['#e6f2ff', '#8a7a60', indoor ? 0.35 : night ? 0.26 : 0.65]} />
+      <hemisphereLight args={['#e6f2ff', '#8a7a60', indoor ? (quality === 'baja' ? 2.05 : 0.85) : night ? 0.26 : 0.65]} />
       <directionalLight
         ref={light}
-        intensity={indoor ? 1.6 : 2.6}
+        intensity={indoor ? 2.05 : 2.6}
         color="#fff1dc"
         castShadow={shadows}
         shadow-mapSize-width={mapSize}

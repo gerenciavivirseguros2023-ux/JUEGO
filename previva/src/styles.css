@@ -581,3 +581,35 @@ button:focus-visible {outline:3px solid #1386cd; outline-offset:3px}
   .start-screen .menu-card {padding:18px}
   .creator-preview {height:285px}
 }
+
+/* Compact touch layout. Leave space for browser and phone safe areas. */
+.touch-guide { position:absolute; top:calc(env(safe-area-inset-top) + 6px); left:max(8px,env(safe-area-inset-left)); width:min(310px,calc(100% - 196px - env(safe-area-inset-left) - env(safe-area-inset-right))); color:white; z-index:3 }
+.guide-line { display:flex; align-items:center; background:#0b221ff0; border-radius:14px; box-shadow:0 2px 7px #0003 }
+.guide-line button { color:white; border:0; background:none; cursor:pointer }
+.guide-step { min-width:0; flex:1; text-align:left; line-height:1.2; font-size:12px; padding:6px 0 6px 10px; min-height:46px }
+.guide-step strong {display:block;color:#ffda73}
+.guide-help { width:38px; height:44px; font-size:21px; flex:none }
+.touch-guide section {background:#092821f7;padding:14px;border-radius:14px;margin-top:6px;width:min(320px,87vw);max-height:55dvh;overflow:auto;font-size:14px}
+.move-caption{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;color:white;text-shadow:0 1px 3px #000;background:#10231da6;border-radius:10px;padding:1px 8px;pointer-events:none}
+.app:has(.touch-guide) :is(.hud-id,.hud-place,.tracker,.helpbox,.prompt kbd){display:none}
+.app:has(.touch-guide) .hud-top{justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 6px) max(8px,env(safe-area-inset-right)) 0 0}
+.app:has(.touch-guide) .hud-btns {gap:3px}
+.app:has(.touch-guide) .hud-btns button {width:42px;height:44px;border-radius:13px}
+.app:has(.touch-guide) .minimap{width:78px;height:78px;left:auto;right:max(9px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 57px);bottom:auto}
+.app:has(.touch-guide) .joy{width:96px;height:96px;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));backdrop-filter:none;background:#10272347}
+.app:has(.touch-guide) .knob{width:42px;height:42px;margin:-21px}
+.app:has(.touch-guide) .touch-btns{bottom:max(14px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));gap:7px}
+.touch-btns .tbtn{font-size:12px;width:59px;height:59px;padding:0}
+.touch-btns .big{width:68px;height:68px;font-size:13px}
+.app:has(.touch-guide) .prompt{animation:none;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 75px);right:max(10px,env(safe-area-inset-right));left:auto;transform:none;width:max-content;max-width:calc(100% - 136px);font-size:12px;white-space:normal;padding:8px 12px;text-align:center}
+.app:has(.touch-guide) .objective{bottom:135px;font-size:12px;width:88%;max-width:390px}
+@media(max-width:370px){
+ .touch-guide{width:calc(100% - 100px);top:calc(env(safe-area-inset-top) + 54px)}
+ .app:has(.touch-guide) .hud-top{justify-content:flex-start;padding-left:8px}
+ .app:has(.touch-guide) .minimap{width:68px;height:68px;top:calc(env(safe-area-inset-top) + 6px)}
+}
+@media(max-height:480px){
+ .app:has(.touch-guide) .minimap{width:58px;height:58px}
+ .app:has(.touch-guide) .joy{width:78px;height:78px}
+ .app:has(.touch-guide) .objective{bottom:8px;max-width:45%;font-size:11px}
+}

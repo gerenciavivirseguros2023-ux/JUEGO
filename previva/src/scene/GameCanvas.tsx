@@ -117,7 +117,7 @@ export default function GameCanvas() {
         shadows={quality === 'baja' ? false : { type: THREE.PCFSoftShadowMap }}
         dpr={dpr}
         gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
-        camera={{ fov: 60, near: 0.1, far: quality === 'baja' ? 220 : quality === 'media' ? 400 : 700, position: [0, 6, 10] }}
+        camera={{ fov: window.innerWidth < 540 ? 71 : 60, near: 0.1, far: quality === 'baja' ? 220 : quality === 'media' ? 400 : 700, position: [0, 6, 10] }}
         onCreated={({ gl, scene, camera }) => {
           (window as unknown as { __PREVIVA__?: Record<string, unknown> }).__PREVIVA__ && Object.assign((window as unknown as { __PREVIVA__: Record<string, unknown> }).__PREVIVA__, { gl, scene3d: scene, camera });
           gl.toneMapping = THREE.ACESFilmicToneMapping;

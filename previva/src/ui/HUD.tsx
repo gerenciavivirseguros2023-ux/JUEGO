@@ -1,3 +1,4 @@
+import { TouchGuide } from './TouchGuide';
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../game/store';
 import { world, input, interactNearest, fpsMeter } from '../game/world';
@@ -160,6 +161,12 @@ function Minimap() {
         g.fillStyle = '#e9ece6'; g.fillRect(tx(-15), tz(-11), 30 * scale, 22 * scale);
         g.strokeStyle = '#9aa'; g.lineWidth = 1.5; g.strokeRect(tx(-15), tz(-11), 30 * scale, 22 * scale);
       }
+      if (world.route.length) {
+        g.beginPath(); g.moveTo(0,0);
+        for(const [x,z] of world.route)g.lineTo(tx(x),tz(z));
+        g.strokeStyle='#22372b';g.lineWidth=6;g.stroke();
+        g.strokeStyle='#ffdb48';g.lineWidth=3;g.stroke();
+      }
       // marcadores
       const briefed = scene === 'city' || (st.sector ? st.missions[st.sector.id]?.status === 'briefed' : true);
       world.interactables.forEach((i) => {
@@ -227,6 +234,8 @@ function Minimap() {
 export function TouchControls() {
   const nearby = useGame((s) => s.nearby);
   const blocked = useGame((s) => !!s.panel || !!s.dialog);
+  const [inCar,setInCar]=useState(world.drive.inCar);
+  useEffect(()=>{const timer=setInterval(()=>setInCar(world.drive.inCar),250);return ()=>clearInterval(timer)},[]);
   const [run, setRun] = useState(false);
   const base = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLDivElement>(null);
@@ -249,23 +258,29 @@ export function TouchControls() {
     knob.current!.style.transform = '';
     input.joy.x = 0; input.joy.y = 0;
   };
-  if (blocked) return null;
+  const sector=useGame(s=>s.sector);
+  useEffect(()=>{
+    if(blocked||inCar)setRun(false);
+    return ()=>{active.current=null;input.joy.x=0;input.joy.y=0;input.run=false};
+  },[blocked,inCar]);
+  if (blocked || inCar) return null;
   return (
     <>
+      <TouchGuide sector={sector}/>
       <div
         ref={base}
         className="joy"
-        onPointerDown={(e) => { e.stopPropagation(); active.current = e.pointerId; (e.target as HTMLElement).setPointerCapture(e.pointerId); move(e); }}
+        onPointerDown={(e) => { e.stopPropagation(); active.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
         onPointerMove={(e) => { e.stopPropagation(); move(e); }}
         onPointerUp={(e) => { e.stopPropagation(); end(e); }}
-        onPointerCancel={end}
+        onPointerCancel={end} onLostPointerCapture={end}
         aria-label="Joystick de movimiento"
       >
-        <div ref={knob} className="knob" />
+        <span className="move-caption">Mover</span><div ref={knob} className="knob" />
       </div>
       <div className="touch-btns" onPointerDown={(e) => e.stopPropagation()}>
-        <button className={'tbtn ' + (run ? 'on' : '')} onClick={() => { input.run = !run; setRun(!run); }} aria-pressed={run}>🏃</button>
-        <button className="tbtn big" disabled={!nearby} onClick={() => interactNearest()} aria-label="Interactuar">E</button>
+        <button className={'tbtn ' + (run ? 'on' : '')} onClick={() => { input.run = !run; setRun(!run); }} aria-pressed={run}>{run?'Andar':'Correr'}</button>
+        <button className="tbtn big" disabled={!nearby} onClick={() => interactNearest()} aria-label={nearby?.label??'Acércate para interactuar'}>{nearby?.id.startsWith('spot-')?'Revisar':nearby?.id.startsWith('npc-')?'Hablar':nearby?'Usar':'Acción'}</button>
       </div>
     </>
   );

@@ -35,6 +35,7 @@ export function Player({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn 
       return;
     }
     lastSpawn.current = spawn;
+    world.walkTarget=null;
     if (world.drive.inCar) {
       // el vehículo cambia de escenario con el jugador adentro
       world.drive.x = spawn.x; world.drive.z = spawn.z; world.drive.yaw = spawn.yaw; world.drive.speed = Math.min(world.drive.speed, 8);
@@ -60,6 +61,16 @@ export function Player({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn 
     const blocked = !!st.panel || !!st.dialog || st.loading.active;
     const sens = st.settings.sensitivity;
     // cámara
+    if(input.lookDX || input.lookDY)world.walkTarget=null;
+    const target=world.walkTarget;
+    if(target && !blocked && !world.route.length){
+      const dx=target.x-world.player.x,dz=target.z-world.player.z;
+      const yaw=Math.atan2(-dx,-dz);
+      const delta=yaw-world.camera.yaw;
+      const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+      if(st.settings.reducedMotion||Math.hypot(dx,dz)>target.r||Math.abs(turn)<.03)world.walkTarget=null;
+      else world.camera.yaw+=turn*Math.min(1,rawDt*5);
+    }
     world.camera.yaw -= input.lookDX * 0.005 * sens;
     world.camera.pitch += input.lookDY * 0.004 * sens * (st.settings.invertY ? -1 : 1);
     world.camera.pitch = Math.max(0.12, Math.min(1.25, world.camera.pitch));
@@ -90,6 +101,7 @@ export function Player({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn 
     const running = input.keys.has('shift') || input.run;
     let speed = 0;
     if (mag > 0.05) {
+      world.walkTarget=null;
       world.route = [];
       const m = Math.min(1, mag);
       vx /= mag; vz /= mag;
@@ -149,6 +161,24 @@ export function Player({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn 
       ray.far = dist;
       const hit = ray.intersectObjects(world.occluders as THREE.Object3D[], true).find((h) => !(h.object as THREE.Sprite).isSprite);
       if (hit) dist = Math.max(1.2, hit.distance - 0.3);
+    }
+    // In narrow rooms keep the camera above the near wall and its door lintel.
+    if(st.sector?.kind==='building' && !focus){
+      const player=world.player;
+      const boundary=world.colliders;
+      const dx=tmpV.x,dz=tmpV.z;
+      let clearance=dist;
+      for(const wall of boundary){
+        if(wall.x1-wall.x0>.32 && wall.z1-wall.z0>.32) continue;
+        const tx1=(wall.x0-player.x)/(dx||1e-8),tx2=(wall.x1-player.x)/(dx||1e-8);
+        const tz1=(wall.z0-player.z)/(dz||1e-8),tz2=(wall.z1-player.z)/(dz||1e-8);
+        const near=Math.max(Math.min(tx1,tx2),Math.min(tz1,tz2));
+        if(near>0&&near<=Math.min(Math.max(tx1,tx2),Math.max(tz1,tz2)))clearance=Math.min(clearance,near);
+      }
+      if(clearance<dist){
+        dist=Math.max(1.2,clearance-.24);
+        tmpV.y+=Math.max(0,3.55-dist)*.58/dist;
+      }
     }
     const desired = tmpV.multiplyScalar(dist).add(tmpT);
     desiredLook.copy(tmpT);
