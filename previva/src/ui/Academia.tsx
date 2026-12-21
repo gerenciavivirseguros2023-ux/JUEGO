@@ -118,7 +118,7 @@ export function Academia({ webgl }: { webgl: boolean }) {
               </div>
               {tab === 0 && canRender && (
                 <button className="btn" onClick={() => useGame.getState().openPanel('pausas')}>
-                  Practicar con Laura y Mateo
+                  Practicar con Laura
                 </button>
               )}
             </>

@@ -230,3 +230,224 @@
     width: 155px;
   }
 }
+.pa-preview,
+.pa-studio,
+.pa-live {
+  background:
+    linear-gradient(116deg, #ffffff96 12%, transparent 35%, #ffffff47 44%, transparent 51%),
+    linear-gradient(90deg, #b8d6cd, #f1ebdb 70%, #b3c9bb);
+}
+.pa-room.pa-preview > div:last-child {
+  position: relative;
+  inset: auto;
+  display: block;
+}
+.pa-live {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: #123e39;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  overflow: hidden;
+}
+.pa-live header,
+.pa-live nav,
+.pa-direct {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pa-live header {
+  position: relative;
+  padding: 10px 12px 12px;
+  background: #ffffffbf;
+}
+.pa-live header div,
+.pa-direct strong {
+  flex: 1;
+}
+.pa-live h2 {
+  font-size: clamp(17px, 2.4vw, 24px);
+  margin: 2px 0;
+  line-height: 1.12;
+}
+.pa-live small {
+  font-weight: 750;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #24675d;
+}
+.pa-live b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pa-live button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 14px;
+  background: #ffffffb0;
+  padding: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.pa-live header button {
+  font-size: 25px;
+  min-width: 42px;
+  padding: 0;
+}
+.pa-live progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  accent-color: #07825e;
+  border: none;
+}
+.pa-studio {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  background:
+    linear-gradient(90deg, #f8faf1a0 0 5%, transparent 5% 95%, #805f3a22 95%),
+    linear-gradient(transparent 84%, #f6ebde 84% 85%, #cfaf8c 85%, #efdbc4);
+}
+.pa-studio > div {
+  position: absolute !important;
+  inset: 0;
+}
+.pa-live footer {
+  background: #103d38;
+  color: white;
+  padding: 10px clamp(10px, 3vw, 36px) 12px;
+}
+.pa-direct,
+.pa-live nav,
+.pa-live .pa-sub {
+  width: 100%;
+  max-width: 740px;
+  margin: auto;
+}
+.pa-direct {
+  color: #acf3cf;
+  font-size: 16px;
+}
+.pa-live .pa-sub {
+  display: block;
+  text-align: left;
+  background: none;
+  padding: 5px 0 9px;
+  font-size: 15px;
+  line-height: 1.32;
+  font-weight: 500;
+  min-height: 55px;
+}
+.pa-sub span {
+  color: #acf3cf;
+}
+.pa-live nav button {
+  flex: 1;
+  color: white;
+  background: #ffffff20;
+  font-size: 14px;
+  padding: 6px;
+}
+.pa-live .pa-go,
+.pa-transcript button {
+  background: #acf3cf;
+  color: #0b3a32;
+}
+.pa-transcript {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #102b2980;
+  padding: 16px;
+}
+.pa-transcript section {
+  max-height: 100%;
+  overflow: auto;
+  max-width: 520px;
+  padding: 22px;
+  background: white;
+  border-radius: 22px;
+  line-height: 1.55;
+}
+.pa-transcript button {
+  margin: 3px;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .pa-live {
+    grid-template-columns: 1fr min(42%, 410px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .pa-live header {
+    grid-column: 2;
+    padding: 6px;
+  }
+  .pa-studio {
+    grid-row: 1/3;
+    grid-column: 1;
+  }
+  .pa-live footer {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .pa-live nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pa-live .pa-sub {
+    font-size: 14px;
+  }
+  .pa-direct {
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .pa-live nav {
+    gap: 4px;
+  }
+  .pa-live nav button {
+    font-size: 13px;
+    padding: 3px;
+  }
+  .pa-live header {
+    padding: 6px 8px 9px;
+    gap: 4px;
+  }
+}
+.pa-live .pa-view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.pa-view .pa-studio {
+  position: absolute;
+  inset: 0;
+}
+.pa-live .pa-lens {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 12px;
+  color: #143d35;
+  background: #ffffffdf;
+  box-shadow: 0 2px 12px #132c2520;
+  padding: 8px 12px;
+  min-height: 40px;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .pa-view {
+    grid-row: 1/3;
+    grid-column: 1;
+  }
+}

@@ -111,7 +111,7 @@ export const workshops = [
     'Apoyo preventivo para adaptar el puesto laboral',
     'arl',
     'autos',
-    'Ajusta la frecuencia al plan de la empresa y a las restricciones individuales. Practica con Laura y Mateo.',
+    'Ajusta la frecuencia al plan de la empresa y a las restricciones individuales. Practica con Laura.',
   ),
   lesson(
     'emergencia',

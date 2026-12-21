@@ -88,3 +88,7 @@ Referencias educativas:
 
 - https://intranet.cali.gov.co/pausas-activas/
 - https://www.nhs.uk/live-well/exercise/sitting-exercises/
+
+### Instructora de pausas activas
+- `public/models/laura.glb` fue creado para PREVIVA a partir de la malla, aparejo, expresiones, texturas y vestuario de MakeHuman, distribuidos bajo CC0 1.0 en ara3d-data 1.3.1 (assets/LICENSE.txt). Procedencia https://www.makehumancommunity.org/about/license.html y https://www.npmjs.com/package/ara3d-data/v/1.3.1
+- Generado fuera del navegador con Ara3D CLI 0.30.0. Se optimizaron las texturas, los atributos de vértices y siete expresiones faciales. Se retiraron todos los clips de animación de la exportación. Las poses se calculan en PREVIVA con el reloj de cada rutina. La apertura de la boca usa la intensidad de los audios de Laura a 24 muestras por segundo.

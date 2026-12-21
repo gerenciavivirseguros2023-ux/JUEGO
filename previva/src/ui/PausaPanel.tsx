@@ -1,3 +1,4 @@
+import { Laura } from '../scene/Laura';
 import {
   perfiles,
   programa,
@@ -34,14 +35,6 @@ const laura: HumanLook = {
   skin: '#b47650',
   shirt: '#007662',
   pants: '#143448',
-  outfit: 'casual',
-};
-const mateo: HumanLook = {
-  body: 'm',
-  hairStyle: 'rizado',
-  skin: '#865137',
-  shirt: '#df6332',
-  pants: '#203954',
   outfit: 'casual',
 };
 const intro = '¡Hola! Soy Laura. ¿Hacemos una pausa juntos? ' + pauta + ' ' + cuidado;
@@ -150,37 +143,72 @@ export function PausaAcceso() {
   );
 }
 
-function Sala({ clock, demo }: { clock: { current: number }; demo?: Demostracion }) {
+function Sala({
+  clock,
+  demo,
+  player,
+  preview = false,
+  wide = false,
+}: {
+  clock: { current: number };
+  demo?: Demostracion;
+  player: { current: HTMLAudioElement | null };
+  preview?: boolean;
+  wide?: boolean;
+}) {
+  const seat = demo && sentado(demo.id, demo.silla);
+  const rail =
+    demo && !seat && ['rodillas', 'talones', 'gemelos', 'planta', 'cadera', 'descarga'].includes(demo.id);
   return (
-    <div className="pa-room" aria-label="Laura y Mateo demuestran el ejercicio en 3D">
-      <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 4.5], fov: 29 }} gl={{ alpha: true, antialias: true }}>
-        <hemisphereLight intensity={2.1} color="#fff9ed" groundColor="#c0dee3" />
-        <directionalLight position={[3, 5, 4]} intensity={2.4} />
-        <directionalLight position={[-2, 3, -2]} intensity={2} color="#c8fcee" />
-        <group position={[0, 0.04, 0]}>
-          {[laura, mateo].map((look, i) => (
-            <group key={i} position={[i ? 0.7 : -0.7, -0.91, 0]} rotation={[0, i ? -0.72 : 0.25, 0]}>
-              <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[0.51, 0.66, 1]}>
-                <circleGeometry args={[1, 48]} />
-                <meshBasicMaterial color={i ? '#ffb78a' : '#64d6bb'} />
-              </mesh>
-              {demo && sentado(demo.id, demo.silla) && <Silla />}
-              {demo &&
-                !sentado(demo.id, demo.silla) &&
-                ['rodillas', 'talones', 'gemelos', 'planta', 'cadera', 'descarga'].includes(demo.id) && <Apoyo />}
-              <Human key={demo?.id ?? 'base'} faceDetail look={look} exercise={clock} demo={demo} seed={i} />
-            </group>
+    <div className={preview ? 'pa-room pa-preview' : 'pa-studio'} aria-label="Laura demuestra el ejercicio en 3D">
+      <Canvas dpr={[1, 1.8]} camera={{ position: [0, 1, 4], fov: 26 }} gl={{ alpha: true, antialias: true }}>
+        <hemisphereLight intensity={1.65} color="#fffafa" groundColor="#e2d2c3" />
+        <directionalLight position={[-3, 4, 4]} intensity={2.05} color="#fff4e9" />
+        <directionalLight position={[2, 3, -3]} intensity={2.55} color="#e6ffff" />
+        <directionalLight position={[2, 1, 4]} intensity={0.8} />
+        <Laura
+          wide={wide}
+          clock={clock}
+          demo={demo}
+          preview={preview}
+          player={player}
+          fallback={<Human key={demo?.id ?? 'base'} faceDetail look={laura} exercise={clock} demo={demo} />}
+        />
+        <group
+          rotation={[
+            0,
+            seat ? -0.56 : demo && ['rodillas', 'gemelos', 'cadera', 'descarga'].includes(demo.id) ? -0.77 : -0.18,
+            0,
+          ]}
+        >
+          {seat && <Silla />}
+          {rail && <Apoyo />}
+          {Array.from({ length: 12 }, (_, i) => (
+            <mesh
+              key={i}
+              position={[0, 0.001 * i, 0]}
+              rotation={[-Math.PI / 2, 0, 0]}
+              scale={[0.53 - i * 0.027, 0.38 - i * 0.021, 1]}
+            >
+              <circleGeometry args={[1, 48]} />
+              <meshBasicMaterial transparent opacity={0.035} color="#151615" depthWrite={false} />
+            </mesh>
           ))}
         </group>
       </Canvas>
-      <div>
-        <span>Laura</span>
-        <span>Mateo</span>
-      </div>
     </div>
   );
 }
 
+function captions(line: string) {
+  const parts: string[] = [];
+  for (const word of line.split(' ')) {
+    const prev = parts[parts.length - 1];
+    if (!prev || prev.length + word.length > 68 || (/[.!?]$/.test(prev) && prev.length > 31)) parts.push(word);
+    else parts[parts.length - 1] += ' ' + word;
+  }
+  return parts;
+}
 export function PausaPanel() {
   const [phase, setPhase] = useState<'intro' | 'play' | 'quiz' | 'done'>('intro');
   const [active, run] = useState(false);
@@ -320,6 +348,7 @@ export function PausaPanel() {
   }, [active, duration, audio]);
   function start(length: number) {
     if (world.drive.inCar || !seguro) return;
+    expand();
     inicio.current = new Date();
     marcar([]);
     setHint(false);
@@ -354,21 +383,191 @@ export function PausaPanel() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   }
+  const [read, show] = useState(false);
+  const ownScreen = useRef(false);
+  function expand() {
+    if (!document.fullscreenEnabled || document.fullscreenElement) return;
+    ownScreen.current = true;
+    void document.documentElement.requestFullscreen().catch(() => {
+      ownScreen.current = false;
+    });
+  }
+  useEffect(() => {
+    if (phase !== 'play') return;
+    return () => {
+      if (ownScreen.current && document.fullscreenElement === document.documentElement)
+        void document.exitFullscreen().catch(() => {});
+      ownScreen.current = false;
+    };
+  }, [phase]);
+  const line = actual ? texto(etapa, silla) : move.voz;
+  const parts = captions(line);
+  const [caption, setCaption] = useState(0);
+  const [cue, setCue] = useState('');
+  const [wide, fullBody] = useState(false);
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const update = () => {
+      const a = player.current;
+      const prompt =
+        audio &&
+        a &&
+        !a.paused &&
+        Object.values(avisos).find((v) => a.src === new URL(clips.get(v)!, document.baseURI).href);
+      setCue(prompt || '');
+      const fraction =
+        audio && a && a.src === new URL(clips.get(message)!, document.baseURI).href && a.duration
+          ? a.currentTime / a.duration
+          : (clock.current % intervalo) / Math.min(intervalo, parts.length * 4);
+      const n = fraction * line.length;
+      let pos = 0;
+      const i = parts.findIndex((p) => (pos += p.length + 1) > n);
+      setCaption(i < 0 ? parts.length - 1 : i);
+    };
+    update();
+    const timer = setInterval(update, 100);
+    return () => clearInterval(timer);
+  }, [message, audio, phase]);
+  useEffect(() => {
+    show(false);
+    fullBody(false);
+  }, [phase]);
+  if (phase === 'play') {
+    const toggle = () => {
+      if (active) stop(true);
+      else if (audio) speak(message, true);
+      run(!active);
+      show(false);
+    };
+    return (
+      <div className="pa-live" role="dialog" aria-modal="true" aria-label="Pausa activa con Laura">
+        <header>
+          <div>
+            <small>
+              LAURA　/　
+              {actual
+                ? 'PASO ' + (Math.floor(elapsed / 60) + 1) + ' DE 9'
+                : 'RONDA ' + (1 + Math.floor(elapsed / ronda)) + ' DE ' + duration / ronda}
+            </small>
+            <h2>{actual ? etapa.titulo : move.titulo}</h2>
+          </div>
+          <b>
+            <Reloj s={duration - elapsed} />
+          </b>
+          {document.fullscreenEnabled && (
+            <button
+              aria-label="Pantalla completa"
+              onClick={() => {
+                if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+                else expand();
+              }}
+            >
+              ⛶
+            </button>
+          )}
+          <button aria-label="Cerrar" onClick={closePanel}>
+            ×
+          </button>
+          <progress max={duration} value={elapsed} aria-label="Avance de la rutina" />
+        </header>
+        <div className="pa-view">
+          <Sala wide={wide} player={player} clock={clock} demo={actual ? { id: etapa.id, silla } : undefined} />
+          {actual &&
+            ['inicio', 'cierre', 'aire', 'vista', 'cuello', 'hombros', 'apertura', 'munecas', 'agarre'].includes(
+              etapa.id,
+            ) && (
+              <button className="pa-lens" onClick={() => fullBody(!wide)}>
+                {wide ? 'Acercar' : 'Cuerpo entero'}
+              </button>
+            )}
+        </div>
+        <footer aria-hidden={read} style={{visibility: read ? "hidden" : "visible"}}>
+          <div className="pa-direct">
+            <strong>
+              {active ? (actual ? guia(etapa, silla, elapsed % 60) : 'Sigue el movimiento') : 'En pausa'}
+            </strong>
+            <b>{intervalo - (elapsed % intervalo)} s</b>
+          </div>
+          <button
+            className="pa-sub"
+            aria-label="Leer instrucciones completas"
+            onClick={() => {
+              if (active) toggle();
+              show(true);
+            }}
+          >
+            {cue || parts[caption] || parts[0]} <span>＋</span>
+          </button>
+          {error && <small>Audio no disponible. Toca el texto para leer la guía.</small>}
+          <nav>
+            <button className="pa-go" onClick={toggle}>
+              {active ? 'Pausar' : 'Continuar'}
+            </button>
+            <button
+              aria-label={audio ? 'Silenciar voz' : 'Activar voz'}
+              aria-pressed={audio}
+              onClick={() => {
+                stop();
+                if (!audio) speak(message);
+                setAudio(!audio);
+              }}
+            >
+              {audio ? 'Silenciar' : 'Con voz'}
+            </button>
+            <button
+              aria-label="Repetir audio"
+              onClick={() => {
+                setAudio(true);
+                speak(message);
+              }}
+            >
+              Repetir
+            </button>
+            <button
+              onClick={() => {
+                stop();
+                run(false);
+                clock.current = 0;
+                setElapsed(0);
+                confirmar(false);
+                setPhase('intro');
+              }}
+            >
+              Detener
+            </button>
+          </nav>
+        </footer>
+        {read && (
+          <div className="pa-transcript" role="dialog" aria-label="Instrucciones completas">
+            <section>
+              <h2>{actual ? etapa.titulo : move.titulo}</h2>
+              <p>{line}</p>
+              {actual && (
+                <p>
+                  {etapa.beneficio}{' '}
+                  {etapa.id === 'inicio' &&
+                    'Pide ajustes en privado. Puedes descansar en silencio por salud, creencias o preferencias.'}
+                </p>
+              )}
+              <button autoFocus onClick={toggle}>Continuar</button>
+              <button onClick={() => show(false)}>Cerrar guía</button>
+            </section>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <Modal title="Centro de pausas activas" wide onClose={closePanel} className="pa-panel">
       <div className={'pa-grid pa-' + phase}>
         <div className="pa-stage">
-          <Sala
-            clock={clock}
-            demo={actual ? { id: etapa.id, silla } : phase === 'play' ? undefined : { id: 'inicio', silla: false }}
-          />
-          {actual && <div className="pa-cue">{guia(etapa, silla, elapsed % 60)}</div>}
+          <Sala preview player={player} clock={clock} demo={{ id: 'inicio', silla: false }} />
         </div>
         <section>
           <strong>{city} · Bienestar laboral</strong>
           {phase === 'intro' && (
             <>
-              <h3>Muévete con Laura y Mateo</h3>
+              <h3>Muévete con Laura</h3>
               <div className="pa-choice">
                 {perfiles.map((name, i) => (
                   <button
@@ -459,55 +658,6 @@ export function PausaPanel() {
                   </button>
                 </div>
               </details>
-            </>
-          )}
-          {phase === 'play' && (
-            <>
-              <h3>
-                {actual ? Math.floor(elapsed / 60) + 1 + ' / 9 · ' + etapa.titulo : step + 1 + '. ' + move.titulo}
-              </h3>
-              {actual ? (
-                <div className="pa-time">
-                  <Reloj s={duration - elapsed} /> restantes · {60 - (elapsed % 60)} s en este paso
-                </div>
-              ) : (
-                <div className="pa-time">
-                  Ronda {1 + Math.floor(elapsed / ronda)} de {duration / ronda} · {segundos - (elapsed % segundos)}{' '}
-                  s
-                </div>
-              )}
-              <progress max={duration} value={elapsed} aria-label="Avance de la rutina" />
-              <p aria-live="polite">{actual ? texto(etapa, silla) : move.voz}</p>
-              {actual && (
-                <small className="pa-note">
-                  {etapa.beneficio}{' '}
-                  {etapa.id === 'inicio' &&
-                    'Pide los ajustes en privado. Puedes descansar en silencio por salud, creencias o preferencias.'}
-                </small>
-              )}
-              <button
-                className="btn primary"
-                onClick={() => {
-                  if (active) stop(true);
-                  else if (audio) speak(message, true);
-                  run(!active);
-                }}
-              >
-                {active ? 'Pausar' : 'Continuar'}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  stop();
-                  run(false);
-                  clock.current = 0;
-                  setElapsed(0);
-                  confirmar(false);
-                  setPhase('intro');
-                }}
-              >
-                Detener
-              </button>
             </>
           )}
           {phase === 'quiz' && (
