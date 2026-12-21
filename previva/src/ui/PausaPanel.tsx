@@ -18,10 +18,10 @@ import './pausa.css'
 
 const laura: HumanLook = { body:'f', hairStyle:'recogido', skin:'#b47650', shirt:'#007662', pants:'#143448', outfit:'casual' }
 const mateo: HumanLook = { body:'m', hairStyle:'rizado', skin:'#865137', shirt:'#df6332', pants:'#203954', outfit:'casual' }
-const intro = pauta + ' ' + cuidado
-const pregunta = 'Según la pauta de esta misión, ¿cada cuánto conviene hacer una pausa activa durante el trabajo?'
+const intro = '¡Hola! Soy Laura. ¿Hacemos una pausa juntos? ' + pauta + ' ' + cuidado
+const pregunta = '¡Muy bien! Ahora, una pregunta. Según la guía de esta misión, ¿cada cuánto conviene hacer una pausa activa durante el trabajo?'
 
-const final = '¡Misión cumplida! '+pauta
+const final = '¡Lo lograste! Gracias por compartir esta pausa con nosotros. '+pauta
 const clips = new Map([
   [intro,clip0], [pregunta,clip4], [pauta,clip5], [final,clip6],
   ...ejercicios.map((m,i):[string,string]=>[m.titulo+'. '+m.voz,[clip1,clip2,clip3][i]])
@@ -69,39 +69,57 @@ export function PausaPanel() {
   const message = phase==='intro' ? intro : phase==='quiz' ? pregunta : phase==='done' ? final : move.titulo+'. '+move.voz
   const speech = useRef<SpeechSynthesisUtterance | null>(null)
   const player = useRef<HTMLAudioElement | null>(null)
-  function backup(text:string) {
-    const url=clips.get(text)
-    if(!url){setError(true);return}
-    const sound=player.current ??= new Audio()
-    sound.src=url
-    const src=sound.src
-    sound.play().catch(e=>{if(sound.src===src && e.name!=='AbortError') setError(true)})
+  const request = useRef(0)
+  const pausedAt = useRef<string | null>(null)
+
+  function stop(pause = false) {
+    request.current++
+    const sound = player.current
+    pausedAt.current = pause && sound && !sound.error && !speech.current ? sound.src : null
+    sound?.pause()
+    if (speech.current) {
+      speech.current = null
+      window.speechSynthesis?.cancel()
+    }
   }
-  function stop() {
-    player.current?.pause()
-    if (!speech.current) return
-    speech.current = null
-    window.speechSynthesis?.cancel()
-  }
-  function speak(text:string) {
-    stop()
-    setError(false)
+
+  function fallback(text: string, id: number) {
+    if (id !== request.current) return
     try {
       const synth = window.speechSynthesis
+      const voices = synth.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang))
+      const voice = voices.find(v => /natural|neural|premium|enhanced/i.test(v.name))
+        ?? voices.find(v => /^es[-_]CO$/i.test(v.lang)) ?? voices[0]
       const line = new SpeechSynthesisUtterance(text)
-      const voices = synth.getVoices().filter(v=>/^es[-_]/i.test(v.lang))
-      const voice = voices.find(v=>v.lang==='es-CO') ?? voices.find(v=>v.localService) ?? voices[0]
-      if(!voice){backup(text);return}
-      line.voice=voice
-      line.lang=voice?.lang ?? 'es-CO'
-      line.rate=0.96
-      speech.current=line
-      line.onerror=()=>{ if(speech.current===line) backup(text) }
+      if (voice) line.voice = voice
+      line.lang = voice?.lang ?? 'es-CO'
+      line.rate = 0.95
+      speech.current = line
+      line.onerror = () => { if (id === request.current) setError(true) }
       synth.speak(line)
-    } catch { backup(text) }
+    } catch { setError(true) }
+  }
+
+  // Reutilizar el reproductor que el usuario inició con un toque en el celular.
+  function speak(text: string, resume = false) {
+    const previous = pausedAt.current
+    stop()
+    setError(false)
+    const id = request.current
+    const url = clips.get(text)
+    if (!url) return fallback(text, id)
+    try {
+      const sound = player.current ??= new Audio()
+      if (resume && previous === new URL(url, document.baseURI).href) {
+        if (sound.ended) return
+      } else {
+        sound.src = url
+      }
+      sound.play().catch(() => fallback(text, id))
+    } catch { fallback(text, id) }
   }
   useEffect(()=> {
-    const hide=()=>{ if(document.hidden){ run(false); stop() } }
+    const hide=()=>{ if(document.hidden){ run(false); stop(true) } }
     document.addEventListener('visibilitychange',hide)
     return ()=>{ stop(); document.removeEventListener('visibilitychange',hide) }
   },[])
@@ -155,7 +173,7 @@ export function PausaPanel() {
           <div className="pa-time">Ronda {1+Math.floor(elapsed/ronda)} de {duration/ronda} · {segundos-elapsed%segundos} s</div>
           <progress max={duration} value={elapsed} aria-label="Avance de la rutina"/>
           <p aria-live="polite">{move.voz}</p>
-          <button className="btn primary" onClick={()=>{stop(); if(!active && audio) speak(message); run(!active)}}>{active?'Pausar':'Continuar'}</button>
+          <button className="btn primary" onClick={()=>{if(active) stop(true); else if(audio) speak(message,true); run(!active)}}>{active?'Pausar':'Continuar'}</button>
         </>}
         {phase==='quiz' && <>
           <h3>Reto final</h3><p>{pregunta}</p>

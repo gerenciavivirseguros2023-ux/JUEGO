@@ -77,8 +77,14 @@ Archivos oficiales entregados por Vivir Seguros (18-11-2026) en `public/brand/`:
 ## Centro de pausas activas
 
 Los siete archivos MP3 de `src/art/pausas/` contienen guiones originales
-sintetizados con meSpeak 2.0.2 (es-la) para dispositivos sin síntesis en
-español. No se incluye el motor de síntesis. Referencias educativas:
+narrados mediante Kokoro-82M v1.0 (ONNX q8, voz ef_dora de kokoro-js 1.2.1).
+Se generaron fuera del navegador con fonética es-419 y pausas entre indicaciones.
+Solo se distribuyen los audios finales. La voz del dispositivo sirve de respaldo.
+
+- https://huggingface.co/hexgrad/Kokoro-82M
+- https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+
+Referencias educativas:
 
 - https://intranet.cali.gov.co/pausas-activas/
 - https://www.nhs.uk/live-well/exercise/sitting-exercises/
