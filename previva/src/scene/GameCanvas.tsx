@@ -5,6 +5,7 @@ import { useGame } from '../game/store';
 import { SPECIAL_SCENES } from '../game/types';
 import { input, world, fpsMeter } from '../game/world';
 import { Player } from './Player';
+import { Market } from './Feria';
 import { Campus } from './Campus';
 import { PausaCentro } from './PausaCentro';
 import City from './City';
@@ -42,6 +43,7 @@ function FpsProbe() {
 type Spawn = ReturnType<typeof useGame.getState>['spawn'];
 function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | null> }) {
   const scene = useGame((s) => s.scene);
+  const cityId = useGame(s=>s.cityId);
   const sector = useGame((s) => s.sector);
   const loading = useGame((s) => s.loading.active);
   if (loading) return null;
@@ -59,7 +61,7 @@ function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | 
       {scene === 'hogar' && <Hogar />}
       {!(SPECIAL_SCENES as readonly string[]).includes(scene) && sector && <Interior key={sector.id} sector={sector} />}
       {(scene === 'city' || scene === 'carretera') && <PlayerCar key={scene} />}
-      {(scene === 'city' || scene === 'barranquilla' || scene === 'capital') && <><PausaCentro scene={scene} /><Campus scene={scene}/></>}
+      {(scene === 'city' || scene === 'barranquilla' || scene === 'capital') && <><PausaCentro scene={scene} /><Campus scene={scene}/><Market key={scene+cityId} city={scene==="capital"?cityId:scene==="city"?"bogota":"barranquilla"}/></>}
       <Player lastSpawn={lastSpawn} />
       <ObjectiveBeacon />
       <IncidentFX />
@@ -68,7 +70,7 @@ function SceneSwitch({ lastSpawn }: { lastSpawn: React.MutableRefObject<Spawn | 
 }
 
 export default function GameCanvas() {
-  const studio = useGame(s => s.panel === 'pausas'||s.panel==='academia');
+  const studio = useGame(s => s.panel==='feria'||s.panel === 'pausas'||s.panel==='academia');
   const quality = useGame((s) => s.settings.quality);
   const lastSpawn = useRef<Spawn | null>(null);
   const wrap = useRef<HTMLDivElement>(null);

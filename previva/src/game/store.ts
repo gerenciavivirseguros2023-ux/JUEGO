@@ -21,7 +21,7 @@ export type Panel =
   | 'performance' | 'history' | 'training' | 'hazard' | 'report' | 'debrief' | 'help' | 'goto'
   | 'docs' | 'seguros' | 'reten' | 'driveReport' | 'insurers' | 'metroDest'
   | 'accHeridos' | 'accLlamar' | 'accSoat' | 'accAviso' | 'siniestroVial' | 'claimSim' | 'sismo' | 'agencia' | 'proteccion' | 'soatFalso'
-  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia' | 'pausas' | 'academia';
+  | 'viaje' | 'baqRuta' | 'arlCaso' | 'posipedia' | 'pausas' | 'academia' | 'feria';
 
 export interface DialogState {
   speaker: string;
@@ -64,6 +64,7 @@ interface Persisted {
   citiesVisited?: Record<string, true>;
   /** taller de inscripción al curso de 50 horas (Posipedia) completado */
   posipediaDone?: boolean;
+  stamps?: Record<string,true>;
   campus?: Record<string,number>;
 }
 
@@ -198,7 +199,7 @@ const initialPersisted: Persisted = {
   tutorialSeen: false,
   drive: DEFAULT_DRIVE,
   baqStops: {},
-  campus: {}, cityStops: {},
+  stamps: {}, campus: {}, cityStops: {},
   citiesVisited: {},
 };
 
@@ -256,8 +257,8 @@ export const useGame = create<GameState>()(
       setScreen: (screen) => set({ screen }),
 
       newGame: (profile, start) => {
-        const {profile: previous, campus, xp, badges, history} = get();
-        set({ ...initialPersisted, ...(!previous ? {campus,xp,badges,history} : {}), settings: get().settings, profile, screen: 'game' });
+        const {profile: previous, stamps, campus, xp, badges, history} = get();
+        set({ ...initialPersisted, ...(!previous ? {stamps,campus,xp,badges,history} : {}), settings: get().settings, profile, screen: 'game' });
         if (start) start(); else void get().goScene('hq');
       },
 
@@ -464,7 +465,7 @@ export const useGame = create<GameState>()(
         : safeStorage),
       partialize: (s) => ({
         profile: s.profile, missions: s.missions, xp: s.xp, badges: s.badges, history: s.history,
-        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited, posipediaDone: s.posipediaDone, campus: s.campus,
+        practice: s.practice, settings: s.settings, tutorialSeen: s.tutorialSeen, drive: s.drive, baqStops: s.baqStops, cityStops: s.cityStops, citiesVisited: s.citiesVisited, posipediaDone: s.posipediaDone, campus: s.campus, stamps: s.stamps,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Persisted>;

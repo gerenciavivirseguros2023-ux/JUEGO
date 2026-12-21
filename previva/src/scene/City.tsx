@@ -16,6 +16,7 @@ import { SectorFacade, HQExterior } from './buildings';
 import { useCityKit, KitInstances, type CityKit, type Placement } from './cityKit';
 import { SECTOR_META, doorSide, doorPosition, type SectorMeta } from '../game/content/sectors';
 import { ROADS, ROAD_W, CITY_HALF, BUILDING, HQ_DOOR, fillerBuildings, treePositions } from '../game/cityData';
+import { HillChurch } from './landmarks';
 import { setColliders, world, registerInteractable, unregisterInteractable } from '../game/world';
 import { useGame, isUnlocked, isStreetUnlocked } from '../game/store';
 import { STREET_MISSIONS, STREET_META } from '../game/content/street';
@@ -73,7 +74,7 @@ export default function City() {
   const kit = useCityKit();
   const allFillers = useFillerPlacements();
   const fillers = useMemo(() => (quality === 'baja' ? allFillers.filter((f) => f.s !== 5) : allFillers), [allFillers, quality]);
-  const trees = useMemo(() => treePositions().filter(([x, z]) => !(x > OFFICE_RECT.x0 - 1 && x < OFFICE_RECT.x1 + 1 && z > OFFICE_RECT.z0 - 1.5 && z < OFFICE_RECT.z1 + 1)), []);
+  const trees = useMemo(() => treePositions().filter(([x, z]) => !(Math.abs(x - 10) < 3 && z >= 13 && z < 24) && !(x > OFFICE_RECT.x0 - 1 && x < OFFICE_RECT.x1 + 1 && z > OFFICE_RECT.z0 - 1.5 && z < OFFICE_RECT.z1 + 1)), []);
   const occ = useRef<THREE.Group>(null!);
   world.groundY = cityGround; // antes del primer render de los NPC
   const shops = useMemo(() => shopUnits(SHOP_BLOCKS), []);
@@ -91,6 +92,7 @@ export default function City() {
       box(f.x, f.z, swap ? sz.z : sz.x, swap ? sz.x : sz.z);
     });
     trees.forEach(([x, z]) => box(x, z, 0.6, 0.6));
+    box(10, 13, 6, 2.64);
     box(0, 19, 4.2, 4.2); // fuente
     box(-8.2, 14.2, 2.1, 0.8); // tótem con el logo
     [...schoolyardColliders(), ...metroColliders(), ...vendorColliders()].forEach((r) => cols.push(r));
@@ -109,6 +111,8 @@ export default function City() {
 
   return (
     <StaticBatch>
+      <HillChurch x={204} z={0}/>
+      <Label text="MONSERRATE" p={[169,41,0]} r={[0,-Math.PI/2,0]} w={26} h={3.8} bg="#31503d" fg="#ffffff"/>
       <OutdoorEnvironment />
       <Lights />
       <Ground />

@@ -138,6 +138,7 @@ export default function Barranquilla() {
     TOWERS.forEach((t) => box(t.x, t.z, t.w + 0.6, t.d + 0.6));
     palms.forEach(([x, z]) => box(x, z, 0.7, 0.7));
     BAQ_KIOSKS.forEach((_, i) => box(-88, KIOSK_Z[i], 3.6, 5.2));
+    box(-89,15,6,2.64);
     box(0, 15, 9, 9); // monumento
     STALLS.forEach((s) => box(s.x, s.z, 3.2, 1.8));
     const m = BAQ.mall; box(m.x, m.z, m.w, m.d);

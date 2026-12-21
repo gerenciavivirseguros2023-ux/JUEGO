@@ -1,3 +1,4 @@
+import { FeriaLink } from './FeriaPanel';
 import { useState } from 'react';
 import { CampusLink } from './Academia';
 import { useGame } from '../game/store';
@@ -30,7 +31,7 @@ export function MainMenu({ webgl }: { webgl: boolean }) {
           {profile && webgl && <button className="btn primary big" onClick={() => { setScreen('game'); void goScene('hq'); }}>Continuar como {profile.name || 'Explorador'}</button>}
           {webgl && <button className={'btn big ' + (profile ? '' : 'primary')} onClick={() => setScreen('create')}>{profile ? 'Nueva partida' : 'Comenzar'}</button>}
           <button className="btn" onClick={() => { if (!profile) useGame.setState({ profile: { name: '', specialty: 'explorador', appearance: { skin: '#c68e6a', hair: '#3b2a1f', hairStyle: 'corto', shirt: BRAND.green, pants: '#2f3b4c', vest: true } } }); setScreen('textmode'); }}>Modo sin 3D (accesible)</button>
-          <CampusLink /><button className="btn big taller-btn" onClick={() => startTallerMadres(webgl)}>🎓 Soy madre comunitaria: aprender a inscribirme al curso de 50 horas del SG-SST</button>
+          <FeriaLink/><CampusLink /><button className="btn big taller-btn" onClick={() => startTallerMadres(webgl)}>🎓 Soy madre comunitaria: aprender a inscribirme al curso de 50 horas del SG-SST</button>
         </div>
         <p className="motto">{BRAND.motto}</p>
         <p className="fine">{DISCLAIMER} {INTERMEDIARY_NOTE} Videojuego educativo con recursos originales; empresas y personajes ficticios.</p>

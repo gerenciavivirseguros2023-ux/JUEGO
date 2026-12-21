@@ -1,3 +1,4 @@
+import { FeriaLink } from './FeriaPanel';
 import { PausaAcceso } from './PausaPanel';
 import { useMemo } from 'react';
 import { Modal, closePanel } from './common';
@@ -26,7 +27,7 @@ export function MapPanel() {
   const sector = useGame((s) => s.sector);
   return (
     <Modal title={scene === 'city' ? 'Mapa de Bogotá' : scene === 'barranquilla' ? 'Mapa de Barranquilla' : scene === 'capital' ? `Mapa de ${CAPITAL_BY_ID[useGame.getState().cityId]?.name ?? ''}` : 'Plano del lugar'} onClose={closePanel} wide>
-      {!sector && <><CampusLink /><PausaAcceso /></>}
+      {!sector && <><FeriaLink/><CampusLink /><PausaAcceso /></>}
       {scene === 'city' ? <CityMap /> : scene === 'hq' ? <HqMap /> : scene === 'barranquilla' ? <BaqMap /> : scene === 'capital' ? <CapitalMap /> : sector ? <InteriorMap /> : <PlainMap />}
       {sector && <><CampusLink /><PausaAcceso /></>}
     </Modal>

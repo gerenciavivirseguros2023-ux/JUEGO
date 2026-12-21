@@ -16,6 +16,7 @@ import { TextMode } from './ui/TextMode';
 import { LoginScreen } from './ui/Login';
 import { CAPITAL_BY_ID } from './game/content/capitals';
 import { ViajePanel, BaqRutaPanel, ArlCasoPanel } from './ui/BaqUI';
+import { FeriaPanel } from './ui/FeriaPanel';
 import { Academia } from './ui/Academia';
 import { PausaPanel } from './ui/PausaPanel';
 import { PosipediaPanel } from './ui/PosipediaUI';
@@ -49,7 +50,7 @@ function useKeyboard() {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       const k = e.key.toLowerCase();
-      if(st.screen==='menu'&&k==='escape'&&(st.panel==='academia'||st.panel==='pausas')) st.openPanel(null);
+      if(st.screen==='menu'&&k==='escape'&&(st.panel==='feria'||st.panel==='academia'||st.panel==='pausas')) st.openPanel(null);
       if (st.screen !== 'game' && st.screen !== 'textmode') return;
       if (k === 'escape') {
         if (st.dialog) st.closeDialog();
@@ -136,6 +137,7 @@ function ActivePanel({webgl}:{webgl:boolean}) {
     case 'viaje': return <ViajePanel />;
     case 'baqRuta': return <BaqRutaPanel />;
     case 'arlCaso': return <ArlCasoPanel />;
+    case 'feria': return <FeriaPanel webgl={webgl}/>;
     case 'academia': return <Academia webgl={webgl}/>;
     case 'pausas': return <PausaPanel />;
     case 'posipedia': return <PosipediaPanel />;
@@ -155,7 +157,7 @@ export default function App() {
     });
   }, []);
   const settings = useGame((s) => s.settings);
-  const menuModal = useGame(s => s.panel === 'academia' || s.panel === 'pausas');
+  const menuModal = useGame(s => s.panel === 'feria' || s.panel === 'academia' || s.panel === 'pausas');
   const webgl = useMemo(hasWebGL, []);
   const touch = useMemo(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), []);
   useKeyboard();

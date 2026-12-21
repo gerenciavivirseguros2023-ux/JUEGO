@@ -1,4 +1,5 @@
 // Paneles de Barranquilla: viaje entre ciudades, Ruta Barranquilla y caso de accidente de trabajo (ARL).
+import { FeriaLink } from './FeriaPanel';
 import { useMemo, useState } from 'react';
 import { Modal, closePanel } from './common';
 import { Quiz } from './ClaimsUI';
@@ -80,6 +81,7 @@ export function ViajePanel() {
   return (
     <Modal title="✈ Elegir ciudad" onClose={closePanel} wide>
       <p className="note">Viaja a cualquiera de las 32 capitales de Colombia (Bogotá y las capitales de los departamentos). Cada ciudad tiene sus sitios emblemáticos, su clima, su gente y lecciones de prevención y seguros según sus riesgos. Punto rojo: dónde estás; verde: ciudades visitadas.</p>
+      <FeriaLink/>
       <CityPicker current={here} onPick={(id) => { if (id !== here) travelTo(id); }} />
       <p className="note">Antes de viajar: revisa si tu tarjeta de crédito o tu póliza incluye <b>asistencia en viaje</b> (urgencias médicas, equipaje, regreso anticipado). Las coberturas dependen de cada póliza.</p>
     </Modal>

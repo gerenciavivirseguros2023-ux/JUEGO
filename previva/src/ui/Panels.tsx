@@ -1,3 +1,4 @@
+import { FeriaLink } from './FeriaPanel';
 import { PausaAcceso } from './PausaPanel';
 import { useMemo, useState } from 'react';
 import { Graphics } from './Graphics';
@@ -137,7 +138,7 @@ export function MissionsPanel() {
       <p className="note">Toca una tarjeta para viajar. {settings.unlockAll
         ? 'Desmarca la casilla para volver a la ruta guiada.'
         : '«Ir en modo libre» abre todas las misiones sin cambiar tus notas.'} Al llegar, usa E o toca el botón de interacción.</p>
-      <CampusLink /><PausaAcceso />
+      <FeriaLink/><CampusLink /><PausaAcceso />
       <div className="mission-list">
         {SECTOR_META.map((m) => {
           const pr = missions[m.id];

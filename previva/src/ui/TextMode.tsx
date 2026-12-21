@@ -1,5 +1,6 @@
 // Modo sin 3D: alternativa cuando WebGL no está disponible y opción accesible (lectores de pantalla,
 // teclado). Reutiliza exactamente la misma lógica de misiones, evaluación e informe.
+import { FeriaLink } from './FeriaPanel';
 import { CampusLink } from './Academia';
 import { useGame, isUnlocked } from '../game/store';
 import { SECTOR_META } from '../game/content/sectors';
@@ -33,7 +34,7 @@ export function TextMode() {
             );
           })}
         </nav>
-        <section className="tm-content"><CampusLink />
+        <section className="tm-content"><FeriaLink/><CampusLink />
           {loading.active && <p role="status">{loading.label}</p>}
           {!sector && !loading.active && <p>Selecciona una empresa desbloqueada para iniciar su misión.</p>}
           {sector && !loading.active && (

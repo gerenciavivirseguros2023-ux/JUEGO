@@ -4,6 +4,7 @@
 // cuadrantes para los sitios emblemáticos, mercado al sur y centro comercial al sureste.
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { feria } from '../game/content/feria';
 import { Label, GEO } from './kit';
 const SPHERE = GEO.sphere;
 import { MAT, Plant } from './furniture';
@@ -237,6 +238,7 @@ function CityView({ c }: { c: CityDef }) {
     shopRects(L.insurers).forEach((q) => r.push(q));
     L.fillers.forEach((f) => box(f.x, f.z, f.w, f.d));
     palms.forEach(([x, z]) => box(x, z, 0.7, 0.7));
+    box(12,6,6,2.64);
     box(CAP.mall.x, CAP.mall.z, CAP.mall.w, CAP.mall.d);
     for (let x = CAP.market.x0 + 4; x <= CAP.market.x1 - 4; x += 8) for (let z = CAP.market.z0 + 8; z <= CAP.market.z1 - 4; z += 9) if (!(Math.abs(x) < 3 && z < CAP.market.z0 + 9)) box(x, z, 3.2, 1.8);
     landmarkCols(c).forEach((q) => r.push(q));
@@ -282,6 +284,7 @@ function CityView({ c }: { c: CityDef }) {
         <Slab x0={22} x1={30} z0={-118} z1={118} y={0.033} m={asphalt} />
         {/* plaza principal */}
         <Slab x0={-22} x1={22} z0={-22} z1={22} y={0.05} m={pavers} />
+        <PlazaEdges city={c.id} />
         {palms.map(([x, z], i) => <Palm key={i} x={x} z={z} seed={i} h={7 + (i % 3)} />)}
         {!warm && [[-15, -15], [15, -15], [-15, 15], [15, 15]].map(([x, z], i) => (
           <group key={i} position={[x, 0, z]}>
@@ -419,4 +422,36 @@ function TravelPoint() {
       <Marker x={0} z={0} y={3.2} symbol="✈" color="#1e88e5" range={18} />
     </group>
   );
+}
+
+// La plaza usa la misma paleta del puesto local. Las piezas se agrupan en StaticBatch.
+function PlazaEdges({ city }: { city: string }) {
+  const { color, accent } = feria[city];
+  const iron = MAT.std('#283936');
+  const ivory = MAT.std('#f8ebce');
+  const paint = MAT.std('#e7af43');
+  const lanes = Array.from({ length: 37 }, (_, i) => (i - 18) * 5).filter(x => Math.abs(Math.abs(x) - 26) > 9);
+  return <>{[0, 1, 2, 3].map(side => (
+    <group key={side} rotation={[0, side * Math.PI / 2, 0]}>
+      {lanes.map(x => <mesh key={x} geometry={GEO.box} material={paint} position={[x, .043, 26]} scale={[2.7, .009, .14]} />)}
+      {[-18, 18].map(x => <group key={x} position={[x, .042, 26]}>
+        {Array.from({ length: 10 }, (_, i) =>
+          <mesh key={i} geometry={GEO.box} material={ivory} position={[0, 0, (i - 4.5) * .76]} scale={[3, .01, .43]} />)}
+      </group>)}
+      <mesh geometry={GEO.box} material={ivory} position={[0, .064, 21.8]} scale={[43.6, .046, .36]} />
+      <mesh geometry={GEO.box} material={MAT.std(color)} position={[0, .061, 20.86]} scale={[41.72, .012, .86]} />
+      {Array.from({ length: 23 }, (_, i) =>
+        <mesh key={i} geometry={GEO.box} material={i % 2 ? ivory : MAT.std(accent)}
+          position={[(i - 11) * 1.8, .071, 20.86]} rotation={[0, Math.PI / 4, 0]} scale={[.48, .01, .48]} />)}
+      <group position={[19.9, .05, 19.9]}>
+        <mesh geometry={GEO.cyl} material={iron} position={[0, .28, 0]} scale={[.38, .56, .38]} />
+        <mesh geometry={GEO.cyl} material={iron} position={[0, 1.98, 0]} scale={[.13, 3.8, .13]} />
+        <mesh geometry={GEO.box} material={iron} position={[0, 3.77, 0]} scale={[1.8, .1, .13]} />
+        {[-.72, .72].map(x => <group key={x} position={[x, 3.5, 0]}>
+          <mesh geometry={GEO.cyl} material={iron} position={[0, .15, 0]} scale={[.49, .12, .49]} />
+          <mesh geometry={SPHERE} material={MAT.emissive('#ffdf98', 1.45)} scale={[.4, .43, .4]} />
+        </group>)}
+      </group>
+    </group>
+  ))}</>;
 }
