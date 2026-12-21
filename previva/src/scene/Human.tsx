@@ -1,3 +1,4 @@
+import { demostrar, type Demostracion } from './rutinaPose'
 import { segundos, ronda } from '../game/pausas';
 import { useDetails } from './details';
 // Personaje humano procedural con jerarquía de articulaciones (esqueleto), rostro, manos, cabello,
@@ -300,7 +301,7 @@ const FACE_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
 const SKIN_LOW = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 // ---------------- componente ----------------
-export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: boolean; seed?: number; exercise?: {current:number} }>(function Human({ look, faceDetail = false, seed = 0, exercise }, ref) {
+export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: boolean; seed?: number; exercise?: {current:number}; demo?:Demostracion }>(function Human({ look, faceDetail = false, seed = 0, exercise, demo }, ref) {
   const L = useMemo(() => ({ ...DEFAULT_HUMAN, ...look, helmet: !!look?.helmet, badge: !!look?.badge }) as Required<Omit<HumanLook, 'helmet' | 'badge' | 'hat'>> & { helmet: boolean; badge: boolean; hat?: HumanLook['hat'] }, [look]);
   const face = useDetails(faceDetail)?.Face.geometry;
   const B = useMemo(() => buildHuman(L,face), [L,face]);
@@ -401,7 +402,7 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
       j['wrist' + side].rotation.x = -0.1 + w.interact * (side === 'R' ? 0.5 : 0);
     }
     // Los dos instructores comparten un reloj. La marcha alterna los apoyos.
-    if (exercise) {
+    if (exercise && !demo) {
       const time = exercise.current % ronda;
       const step = Math.floor(time / segundos);
       const wave = (1 - Math.cos(time * Math.PI / 2)) / 2;
@@ -432,6 +433,7 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
     j.neck.rotation.y = k(hy * 0.4, j.neck.rotation.y, 5);
     j.head.rotation.y = k(hy * 0.6, j.head.rotation.y, 5);
     j.head.rotation.x = k(hx, j.head.rotation.x, 5);
+    if (demo && exercise) demostrar(j,demo,exercise.current % 60,d.hipH)
     // parpadeo y boca
     s.blinkT -= dt;
     let eyeS = 1;

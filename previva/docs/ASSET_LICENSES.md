@@ -76,7 +76,7 @@ Archivos oficiales entregados por Vivir Seguros (18-11-2026) en `public/brand/`:
 
 ## Centro de pausas activas
 
-Los siete archivos MP3 de `src/art/pausas/` contienen guiones originales
+Los archivos MP3 de `src/art/pausas/` y `src/art/pausas/guia/` contienen guiones originales
 narrados mediante Kokoro-82M v1.0 (ONNX q8, voz ef_dora de kokoro-js 1.2.1).
 Se generaron fuera del navegador con fonética es-419 y pausas entre indicaciones.
 Solo se distribuyen los audios finales. La voz del dispositivo sirve de respaldo.
