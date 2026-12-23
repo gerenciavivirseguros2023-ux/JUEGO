@@ -1,5 +1,5 @@
 import { demostrar, type Demostracion } from './rutinaPose'
-import { segundos, ronda } from '../game/pausas';
+import { gestoBreve } from './ritmo';
 import { useDetails } from './details';
 // Personaje humano procedural con jerarquía de articulaciones (esqueleto), rostro, manos, cabello,
 // vestimenta y animación procedural mezclada: reposo, caminar, correr, girar, interactuar,
@@ -401,24 +401,6 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
       j['elbow' + side].rotation.x = ex;
       j['wrist' + side].rotation.x = -0.1 + w.interact * (side === 'R' ? 0.5 : 0);
     }
-    // Los dos instructores comparten un reloj. La marcha alterna los apoyos.
-    if (exercise && !demo) {
-      const time = exercise.current % ronda;
-      const step = Math.floor(time / segundos);
-      const wave = (1 - Math.cos(time * Math.PI / 2)) / 2;
-      const pulse = Math.sin(time * Math.PI);
-      j.hips.rotation.z = 0;
-      j.hips.position.x = step === 2 ? -0.044 * pulse : 0;
-      for (const side of ['L','R'] as const) {
-        const sign = side === 'L' ? 1 : -1;
-        const lift = step === 2 ? Math.max(0, sign * pulse) ** 2 : 0;
-        j['thigh'+side].rotation.x = -0.66 * lift;
-        j['knee'+side].rotation.x = 1.03 * lift;
-        j['ankle'+side].rotation.x = -0.37 * lift;
-        j['shoulder'+side].rotation.set(step === 0 ? -1.42 * wave : step === 2 ? 0.28 * sign * pulse : 0, 0, sign * 0.14);
-        j['elbow'+side].rotation.x = -0.14 - (step === 1 ? 2.02 * wave : step === 2 ? 0.36 * pulse * pulse : 0);
-      }
-    }
     // cabeza: mirada y asentimiento
     let hy = Math.sin(t * 0.37) * 0.15 * (1 - mv) * (1 - w.talk), hx = -0.04 * mv + 0.32 * w.inspect + Math.sin(t * 3.1) * 0.04 * w.talk;
     if (s.look) {
@@ -433,7 +415,10 @@ export const Human = forwardRef<HumanHandle, { look?: HumanLook; faceDetail?: bo
     j.neck.rotation.y = k(hy * 0.4, j.neck.rotation.y, 5);
     j.head.rotation.y = k(hy * 0.6, j.head.rotation.y, 5);
     j.head.rotation.x = k(hx, j.head.rotation.x, 5);
-    if (demo && exercise) demostrar(j,demo,exercise.current % 60,d.hipH)
+    if (exercise) {
+      demostrar(j, demo ?? {id:'inicio',silla:false}, exercise.current % 60,d.hipH)
+      if (!demo) gestoBreve(j,exercise.current)
+    }
     // parpadeo y boca
     s.blinkT -= dt;
     let eyeS = 1;

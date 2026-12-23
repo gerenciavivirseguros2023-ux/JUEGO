@@ -1,3 +1,4 @@
+import { gestoBreve, manos, dedo, tramo } from './ritmo';
 import { useEffect, useMemo, useState, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -79,23 +80,44 @@ function rig(root: Object3D) {
     });
   }
   const fingers = Object.values(bones)
-    .filter((b) => /Hand(Index|Middle|Ring|Pinky)[123]$/.test(b.name))
-    .map((b) => ({ bone: b, base: b.quaternion.clone() }));
+    .filter((b) => /Hand(Thumb|Index|Middle|Ring|Pinky)[123]$/.test(b.name))
+    .map((b) => {
+      const right = b.name.startsWith('Right');
+      const name = right ? 'RightHand' : 'LeftHand';
+      const index = ['Index', 'Middle', 'Ring', 'Pinky'].findIndex((k) => b.name.includes(k));
+      const axis = bones[name + 'Index1']
+        .getWorldPosition(new Vector3())
+        .sub(bones[name + 'Pinky1'].getWorldPosition(new Vector3()))
+        .normalize()
+        .multiplyScalar(right ? 1 : -1);
+      // El pulgar rota hacia la palma, los otros dedos se cierran sobre ella.
+      if (index < 0) {
+        const pivot = b.getWorldPosition(new Vector3());
+        axis
+          .copy(b.children[0].getWorldPosition(new Vector3()).sub(pivot))
+          .cross(bones[name + 'Ring1'].getWorldPosition(new Vector3()).sub(pivot))
+          .normalize();
+      }
+      axis.applyQuaternion(b.getWorldQuaternion(new Quaternion()).invert());
+      return { bone: b, base: b.quaternion.clone(), index, right, axis };
+    });
   const hip = bones.Hips.position.clone();
   const shoulders = [bones.LeftShoulder.position.clone(), bones.RightShoulder.position.clone()];
   return {
     j,
     meshes,
-    apply(curl: number) {
-      for (const { bone, base } of fingers) {
+    apply(curl: number, demo: Demostracion | undefined, t: number) {
+      for (const { bone, base, index, right, axis } of fingers) {
         bone.quaternion.copy(base);
-        bone.rotateX(curl);
+        const tap = dedo(demo, t, index, right);
+        if (index < 0) bone.rotateOnAxis(axis, 0.13 * curl + 0.33 * tap);
+        else bone.rotateOnAxis(axis, 0.055 + (0.66 + 0.04 * index) * curl + 0.77 * tap);
       }
       for (const rotate of links) rotate();
       bones.Hips.position.copy(j.hips.position).z += hip.z;
       bones.LeftShoulder.position.copy(shoulders[0]).y += j.shoulderL.position.y;
       bones.RightShoulder.position.copy(shoulders[1]).y += j.shoulderR.position.y;
-      bones.Spine2.scale.z = j.spine.scale.z;
+      bones.Spine2.scale.copy(j.spine.scale);
     },
     height: hip.y,
   };
@@ -136,20 +158,8 @@ function Modelo({ root, demo, clock, player }: Props & { root: Object3D }) {
     const t = clock.current,
       now = wall.elapsedTime;
     demostrar(j, demo ?? { id: 'inicio', silla: false }, t % 60, height);
-    if (!demo) {
-      const step = Math.floor(t / 20) % 3;
-      const wave = (1 - Math.cos((t * Math.PI) / 2)) / 2,
-        pulse = Math.sin(t * Math.PI);
-      for (const k of ['L', 'R']) {
-        const s = k === 'L' ? 1 : -1,
-          lift = step === 2 ? Math.max(0, s * pulse) ** 2 : 0;
-        j['thigh' + k].rotation.x = -0.66 * lift;
-        j['knee' + k].rotation.x = 1.03 * lift;
-        j['ankle' + k].rotation.x = -0.37 * lift;
-        j['shoulder' + k].rotation.x = step === 0 ? -1.42 * wave : step === 2 ? 0.28 * s * pulse : 0;
-        j['elbow' + k].rotation.x = -0.14 - (step === 1 ? 2.02 * wave : step === 2 ? 0.36 * pulse * pulse : 0);
-      }
-    }
+    if (!demo) gestoBreve(j, t);
+    const local = t % 60;
     const sound = player.current;
     if (sound && sound.src !== state.src) {
       state.src = sound.src;
@@ -162,7 +172,20 @@ function Modelo({ root, demo, clock, player }: Props & { root: Object3D }) {
     const intensity =
       sound && !sound.paused ? parseInt(state.env[Math.floor(sound.currentTime * 24)] ?? '0', 16) / 15 : 0;
     state.mouth = MathUtils.damp(state.mouth, intensity, 30, dt);
-    const blink = Math.max(0, 1 - Math.abs((now % 4.17) - 3.8) * 10);
+    const voiceTime = sound?.currentTime ?? 0;
+    const visual = demo?.id === 'vista';
+    const scan =
+      demo?.id === 'alerta' && !demo.silla
+        ? 0.29 * (tramo(local, 1, 2, 5, 7) - tramo(local, 10, 12, 16, 18))
+        : 0;
+    const gaze =
+      visual && !demo.silla ? 0.23 * (tramo(local, 1, 3, 19, 21) + tramo(local, 40, 42, 58, 60)) : 0;
+    const blink =
+      visual && demo.silla
+        ? tramo(local, 5, 6, 10, 11)
+        : visual && local >= 20 && local < 40
+          ? tramo(local % 2.8, 0, 0.16, 0.25, 0.44)
+          : Math.max(0, 1 - Math.abs((now % 4.17) - 3.8) * 10);
     for (const mesh of meshes) {
       const w = mesh.morphTargetInfluences;
       if (!w) continue;
@@ -170,23 +193,22 @@ function Modelo({ root, demo, clock, player }: Props & { root: Object3D }) {
       w[2] = 0.07 + 0.1 * state.mouth;
       w[3] = 0.18 + 0.03 * Math.sin(now * 2);
       w[4] = 0.42 * state.mouth;
-      w[5] = 0.105 * state.mouth * (1 + Math.sin(now * 12));
-      w[6] = 0.12 * state.mouth * (1 + Math.cos(now * 15));
+      w[5] = 0.105 * state.mouth * (1 + Math.sin(voiceTime * 12));
+      w[6] = 0.12 * state.mouth * (1 + Math.cos(voiceTime * 15));
     }
     j.head.rotation.set(
       0.026 * Math.sin(now * 2.2) + 0.022 * state.mouth,
-      0.037 * Math.sin(now * 1.2),
+      scan + gaze + 0.018 * Math.sin(now * 1.2),
       0.018 * Math.sin(now),
     );
     if (demo?.id !== 'aire') j.spine.scale.z = 1 + 0.018 * Math.sin(now * 1.62);
-    if (demo && seatHands(demo)) {
+    if (demo && (seatHands(demo) || (demo.id === 'agarre' && demo.silla))) {
       for (const k of ['L', 'R']) {
         j['shoulder' + k].rotation.set(-0.35, 0, k === 'L' ? 0.06 : -0.06);
         j['elbow' + k].rotation.set(-0.66, 0, 0);
       }
     }
-    const grip = demo && ['agarre', 'munecas', 'descarga'].includes(demo.id);
-    apply(grip ? 0.17 + 0.14 * Math.sin(t * 2.1) : 0.065);
+    apply(demo ? manos(demo, local) : 0, demo, local);
   });
   return <primitive object={root} dispose={null} />;
 }
@@ -222,7 +244,7 @@ export function Laura(props: Props & { fallback: React.ReactNode }) {
   const center = (close ? 1.28 : upper ? 1.14 : seat ? 0.59 : 0.81) - (seat && (close || upper) ? 0.41 : 0);
   useFrame(() => {
     const extent = Math.max(span, ((close ? 0.64 : upper ? 1.26 : seat ? 1.14 : 1.08) * height) / width);
-    camera.position.set(0, center, extent / (2 * Math.tan((camera.fov * Math.PI) / 360)));
+    camera.position.set(0, center + (seat && upper ? 0.55 : 0), extent / (2 * Math.tan((camera.fov * Math.PI) / 360)));
     camera.lookAt(0, center, 0);
   });
   return <group rotation={[0, yaw, 0]}>{root ? <Modelo {...props} root={root} /> : props.fallback}</group>;
